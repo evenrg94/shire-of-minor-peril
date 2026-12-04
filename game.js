@@ -203,7 +203,7 @@ const NC={
 };
 const MAXADV=30,VER=2;
 let S=null,L=[],isMod=false;
-const bagMax=()=>isMod?500:40+perk('bag')*10+eqBag();
+const bagMax=()=>isMod?500:100+perk('bag')*10+eqBag();
 const eqBag=()=>{let n=0;if(S&&S.eq)for(const k in S.eq){const it=S.eq[k];if(it&&it.mods&&it.mods.bag)n+=it.mods.bag}return n};
 const M=k=>k==='inf'||(isMod&&S.mod&&S.mod[k]); // adventures are unlimited for everyone
 const canEq=it=>!(hc('naked')&&(it.slot==='head'||it.slot==='body'||it.slot==='legs'))&&(isMod||S.lv>=it.req);
@@ -956,6 +956,7 @@ function ascH(){ascInit(S);const A=S.asc,tab=S.ascTab||'ascend',rw=ascReward(),c
  return`<div class="ph"><h1>Ascension</h1>${seg}</div>${body}`}
 // ---------- what's new ----------
 const NEWS=[
+ {v:36,d:'Dec 4',t:'Bigger bags, better bulk',i:['Your bag now holds 100 items (up from 40), plus any extra space from perks and gear.','Bulk sell and bulk salvage now have a checkbox for every rarity, from Common to Raid, with a count of how many of each you are carrying. Tick the ones you want gone. Keep upgrades still protects anything better than what you are wearing, and you are warned before selling Set, Legendary, Ultra Rare or Raid items.']},
  {v:35,d:'Dec 4',t:'Auto-adventure fix',i:['Fixed: Auto ×5, ×10 and Until stopped did nothing when your bag was full. They now keep going and new loot goes to Lost & Found (up to 100 items). They only stop when both are full.','When auto-adventure stops early (defeated, out of potions, everything full), a message now pops up telling you why.']},
  {v:34,d:'Dec 4',t:'The monsters are learning',i:['Monsters now learn from how the whole Shire fights them. If players beat a monster too easily, it evolves (up to ★★★): it learns to resist your favourite kind of attack (and becomes weak to another), and picks up tricks. If it starts winning too often, it backs off.','Evolved monsters use tricks: drinking potions, throwing sticky buns (you deal less damage), pocket sand (you might miss), smoke bombs, pot-lid shields, parry stances, rusty shivs (bleeding), munching your MP, slapping a potion out of your hand (you get it back), and flying into a rage. Every trick is announced a round ahead. Stun the monster to cancel it.','Monsters learn mid-fight too: use the same kind of attack three times in a row and it gets used to it. Mix it up! Move sets reshuffle every week.','Fair play: brand-new heroes and easy fights well below your level are never affected, and if a zone beats you twice in a row, its monsters hold back until you win.']},
  {v:33,d:'Dec 4',t:'Monsters are 1.5x tougher',i:['Every monster in the Shire now has 1.5x health and hits 1.5x harder: zones, zone bosses, dungeons, the Abyss, the mob, Ultra Rare strangers and Grumblesnatch. Raid bosses hit 1.5x harder, but their shared health bar is unchanged.','Bring potions, upgrade your gear, and maybe do not fight the goats while Beaten Up.']},
@@ -1599,14 +1600,16 @@ SQ.push(
   done:[['doug2','You went into the Abyss?! I went to look at it and got scared of the edge.'],['doug2','Fine. You\'re Doug. I\'ll be... Doug Prime. Take this. It\'s my best thing. It was my mum\'s.']],r:{xp:3000,item:{r:'unique',il:18}}});
 
 // ---------- bulk sell / salvage by rarity ----------
-const BULKR=[['magic','Common and Magic'],['rare','Rare and below'],['set','Set and below'],['unique','Everything (incl. Legendary)']];
-function bulkList(){const t=S.bulkR||'magic',keep=S.bulkKeep!==false;
- return S.bag.filter(x=>x.r!=='ultra'&&x.r!=='raid'&&RORD[x.r]>=RORD[t]&&!(keep&&canEq(x)&&gearDelta(x)>0))}
-function bulkH(kind){const t=S.bulkR||'magic',keep=S.bulkKeep!==false,L0=bulkList(),tot=L0.reduce((a,x)=>a+(kind==='sell'?x.v:salv(x)),0),cf=S.bulkCf===kind;
- return`<div class="bulk"><select data-c="bulkR" aria-label="Rarities to ${kind}">${BULKR.map(([k,n])=>`<option value="${k}" ${t===k?'selected':''}>${n}</option>`).join('')}</select>
- <label class="chk"><input type="checkbox" data-c="bulkKeep" ${keep?'checked':''}> Keep upgrades</label>
- ${cf?`<span class="bulkcf"><b>${kind==='sell'?'Sell':'Salvage'} ${L0.length} item${L0.length===1?'':'s'} for ${tot.toLocaleString()} ${kind==='sell'?'buttons':'scrap'}?</b>${['set','unique'].includes(t)?' <span class="dmg">Includes Set'+(t==='unique'?' and Legendary':'')+' items.</span>':''} <button class="btn sm pri" data-a="bulkgo" data-v="${kind}">Yes, ${kind}</button><button class="btn sm" data-a="bulkno">Cancel</button></span>`
- :`<button class="btn sm" data-a="bulkask" data-v="${kind}" ${L0.length?'':'disabled'}>${kind==='sell'?'Sell':'Salvage'} ${L0.length} · ${tot.toLocaleString()} ${kind==='sell'?'buttons':'scrap'}</button>`}</div>`}
+const BULKO=['normal','magic','rare','set','unique','ultra','raid'];
+function bulkSel(){if(!S.bulkSel){const t=S.bulkR||'magic';S.bulkSel={};for(const r of BULKO)if(r!=='ultra'&&r!=='raid'&&RORD[r]>=RORD[t])S.bulkSel[r]=1}return S.bulkSel}
+function bulkList(){const sel=bulkSel(),keep=S.bulkKeep!==false;
+ return S.bag.filter(x=>sel[x.r]&&!x.lock&&!(keep&&canEq(x)&&gearDelta(x)>0))}
+function bulkH(kind){const sel=bulkSel(),keep=S.bulkKeep!==false,L0=bulkList(),tot=L0.reduce((a,x)=>a+(kind==='sell'?x.v:salv(x)),0),cf=S.bulkCf===kind,cnt={};S.bag.forEach(x=>cnt[x.r]=(cnt[x.r]||0)+1);
+ const pricey=BULKO.filter(r=>sel[r]&&['set','unique','ultra','raid'].includes(r)&&L0.some(x=>x.r===r));
+ return`<div class="bulk"><div class="bulkr" role="group" aria-label="Rarities to ${kind}">${BULKO.map(r=>`<label class="rchk r-b-${r} ${sel[r]?'on':''}"><input type="checkbox" data-c="bulkSel" value="${r}" ${sel[r]?'checked':''}><span class="r-${r}">${RL[r]}</span><span class="soft">${cnt[r]||0}</span></label>`).join('')}</div>
+ <div class="bulkb"><label class="chk"><input type="checkbox" data-c="bulkKeep" ${keep?'checked':''}> Keep upgrades</label>
+ ${cf?`<span class="bulkcf"><b>${kind==='sell'?'Sell':'Salvage'} ${L0.length} item${L0.length===1?'':'s'} for ${tot.toLocaleString()} ${kind==='sell'?'buttons':'scrap'}?</b>${pricey.length?` <span class="dmg">Includes ${pricey.map(r=>RL[r]).join(', ')} items.</span>`:''} <button class="btn sm pri" data-a="bulkgo" data-v="${kind}">Yes, ${kind}</button><button class="btn sm" data-a="bulkno">Cancel</button></span>`
+ :`<button class="btn sm" data-a="bulkask" data-v="${kind}" ${L0.length?'':'disabled'}>${kind==='sell'?'Sell':'Salvage'} ${L0.length} · ${tot.toLocaleString()} ${kind==='sell'?'buttons':'scrap'}</button>`}</div></div>`}
 function bulkAct(a,v){if(a==='bulkask'){S.bulkCf=v;return}if(a==='bulkno'){S.bulkCf=null;return}
  if(a==='bulkgo'){const L0=new Set(bulkList());let n=0,t=0;S.bag=S.bag.filter(x=>{if(!L0.has(x))return true;gemsBack(x);if(v==='sell')t+=x.v;else t+=salv(x);n++;return false});
   if(v==='sell'){S.btn+=t;cntInc('sold',n);S.log=[`<p>Gerald buys ${n} items for ${t.toLocaleString()} buttons. He doesn't ask. He never asks.</p>`]}else{S.scrap=(S.scrap||0)+t;toast(`<p>${n} items become ${t} Grim Scrap. Dennis weeps with joy.</p>`)}
@@ -2800,7 +2803,8 @@ document.addEventListener('change',e=>{const t=e.target.closest('[data-c]');if(!
  if(t.dataset.c==='dsel'){S.dsel=S.dsel||{};S.dsel[t.dataset.v]=+t.value}
  if(t.dataset.c==='bagS'){S.bagS=t.value;render()}
  if(t.dataset.c==='bulkR'){S.bulkR=t.value;S.bulkCf=null;render()}
- if(t.dataset.c==='bulkKeep'){S.bulkKeep=t.checked;S.bulkCf=null;render()}});
+ if(t.dataset.c==='bulkKeep'){S.bulkKeep=t.checked;S.bulkCf=null;render()}
+ if(t.dataset.c==='bulkSel'){const o=bulkSel();if(t.checked)o[t.value]=1;else delete o[t.value];S.bulkCf=null;render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='chatin'){e.preventDefault();sendChat();render();return}if(e.key==='Escape'&&menuOpen){menuOpen=false;render()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');
  if(menuOpen&&!e.target.closest('#menu')&&!(b&&b.dataset.a==='menu')){menuOpen=false;if(!b){render();return}}
