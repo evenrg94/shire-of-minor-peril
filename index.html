@@ -296,6 +296,7 @@ button.dslot{border-style:solid}button.dslot.empty{border-style:dashed}
 .regl .townb .soft .ic{width:14px;height:14px;vertical-align:-2px}
 .loc-row{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:12px 14px}.loc-row>span{display:grid;gap:2px}.loc-row .soft .ic{width:14px;height:14px;vertical-align:-2px}
 .rmap .mk .lbl{font-size:12px}
+.bulk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 12px}.bulk .chk{display:flex;align-items:center;gap:6px;font-size:14px}.bulkcf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}
 </style>
 </head>
 <body>
@@ -306,7 +307,7 @@ button.dslot{border-style:solid}button.dslot.empty{border-style:dashed}
 <script>
 // Online mode: Supabase accounts, saves, arena, chat and crier, shaped like the capabilities the game already uses.
 (function(){
-const SB_URL='https://crtzczfsftlvwnwmzxba.supabase.co',SB_KEY='sb_publishable_9VDfrCvpjxOJYwSt2Z-74g_5jD3KeiQ',VERSION='1796365356';
+const SB_URL='https://crtzczfsftlvwnwmzxba.supabase.co',SB_KEY='sb_publishable_9VDfrCvpjxOJYwSt2Z-74g_5jD3KeiQ',VERSION='1796367369';
 let sb=null,UID=null,EMAIL='',REV=0;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

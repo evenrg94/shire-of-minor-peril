@@ -936,6 +936,7 @@ function ascH(){ascInit(S);const A=S.asc,tab=S.ascTab||'ascend',rw=ascReward(),c
  return`<div class="ph"><h1>Ascension</h1>${seg}</div>${body}`}
 // ---------- what's new ----------
 const NEWS=[
+ {v:25,d:'Dec 4',t:'Bulk selling for hoarders',i:['Bag and Forge: sell or salvage in bulk up to any rarity: Common and Magic, Rare and below, Set and below, or everything including Legendaries.','"Keep upgrades" (on by default) never sells anything that would raise your Gear Power. Ultra Rares are never bulk-sold.','You always get a confirmation showing how many items and what you\'ll get before anything goes.']},
  {v:24,d:'Dec 4',t:'Adventure forever',i:['Adventures are now unlimited for everyone. No more 30-a-day limit.','Sleep still starts a new day: full HP and MP, a fresh shop, new bounties, and daily bosses come back.','Auto-adventure\'s "Until tired" is now "Until stopped". It keeps going until you stop it, your bag fills up, or things get dangerous.']},
  {v:23,d:'Dec 4',t:'The Kingdom gets bigger. Much bigger.',i:['The map is now a Kingdom of 8 regions. Tap a region to open its own map: Pumpernickel Village, the Suspicious Fields, the Murkwood, the Lumpy Mountains, the Soggy Coast, the Isle of Feuds, the Underneath and the Grim Badlands.','31 new zones, for 44 places and over 100 areas in total. Every region has its own scenery, monsters and odd little events.','Complexes unlock like puzzles: Gravy Manor\'s rooms each hide the key to the next, the Moth Hole goes deeper the more you fight, and the Lost Village of Brunch needs four relics before its Ziggurat opens.','18 new zone bosses, once per day each, with guaranteed loot and a shot at Legendaries.','The Isle of Feuds needs a ferry ticket. Try the beach, or the lighthouse.']},
  {v:22,d:'Dec 4',t:'The mob, the Stranger and your trousers',i:['Six new gear slots: Off-hand, Pants, Necklace, Earrings and two Rings. Old characters keep all their gear and simply gain the empty slots.','New zone: Gutterborough. Fight whole mobs at once, raise the Unrest, unlock new streets and face Big Marge in the Grievance Hall. Spend Grievance Tokens at the Black-Market Barrel.','Ultra Rares: about 1 in 600 fights, a Suspiciously Well-Dressed Stranger appears instead of a monster. He leaves after 5 rounds. Beat him first.','Mr. Knickknack\'s Emporium (in the village) trades only in Mr. Knickknacks, for exclusive curios. There is a Curio of the Month. There is a display case.','Three new main story chapters and 14 new side quests, plus a new local, Agnes Picket.','You can change your name: tap Rename on your hero card, or visit the Deed Poll Office in Town Hall.']},
@@ -1093,7 +1094,7 @@ function forgeH(){const tab=S.forgeTab||'enh',sel=S.fsel&&findIt(S.fsel);S.scrap
  <p class="soft" style="margin:-6px 0 6px">"I hit things until they're better. Sometimes they're worse. That's smithing." · Dennis, who has never once worn a shirt</p>
  <div class="card pad" style="margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>${ic('bag')} ${S.scrap} Grim Scrap</b><span class="soft" style="flex:1 1 180px">Salvage gear you don't need to get more.</span><button class="btn sm" data-a="fbuys" ${S.btn<40&&!isMod?'disabled':''}>Buy 1 scrap · 40</button></div>`;
  if(tab==='salv'){const junk=S.bag.filter(x=>x.r==='normal'||x.r==='magic');
-  return head+`<div class="actbar" style="margin:0 0 12px"><button class="btn" data-a="salvj" ${junk.length?'':'disabled'}>Salvage all Common and Magic (${junk.length}) · +${junk.reduce((a,x)=>a+salv(x),0)} scrap</button></div>`+(S.bag.length?`<div class="list">${S.bag.slice().sort((a,b)=>RORD[a.r]-RORD[b.r]).map(it=>`<div class="it"><div class="ith"><div class="itb">${ico(it.slot)}<span><b class="r-${it.r}">${enm(it)}</b><span class="soft">${sumLine(it)}</span></span></div><button class="btn sm" data-a="salv" data-v="${it.id}">+${salv(it)} scrap</button></div></div>`).join('')}</div>`:'<div class="card empty">Your bag is empty.</div>')+'<p class="soft" style="margin-top:10px">Gems in salvaged gear go back to your pouch.</p>'}
+  return head+`<div style="margin:0 0 12px">${bulkH('salvage')}</div>`+(S.bag.length?`<div class="list">${S.bag.slice().sort((a,b)=>RORD[a.r]-RORD[b.r]).map(it=>`<div class="it"><div class="ith"><div class="itb">${ico(it.slot)}<span><b class="r-${it.r}">${enm(it)}</b><span class="soft">${sumLine(it)}</span></span></div><button class="btn sm" data-a="salv" data-v="${it.id}">+${salv(it)} scrap</button></div></div>`).join('')}</div>`:'<div class="card empty">Your bag is empty.</div>')+'<p class="soft" style="margin-top:10px">Gems in salvaged gear go back to your pouch.</p>'}
  const items=[...Object.values(S.eq).filter(Boolean).map(x=>[x,1]),...S.bag.map(x=>[x,0])];
  let panel='';
  if(sel){const n=sel.enh||0;
@@ -1552,6 +1553,20 @@ SQ.push(
  {id:'rematch',g:'doug2',t:'Doug vs. Doug: The Rematch',lv:16,o:{t:'abyssc',n:1},go:'map',
   offer:[['doug2','Rematch! I\'ve been training. I fought a goose. I won this time. It was a small goose.'],['doug2','First to clear an Abyss tier wins the name. For REAL this time. No take-backs.']],
   done:[['doug2','You went into the Abyss?! I went to look at it and got scared of the edge.'],['doug2','Fine. You\'re Doug. I\'ll be... Doug Prime. Take this. It\'s my best thing. It was my mum\'s.']],r:{xp:3000,item:{r:'unique',il:18}}});
+
+// ---------- bulk sell / salvage by rarity ----------
+const BULKR=[['magic','Common and Magic'],['rare','Rare and below'],['set','Set and below'],['unique','Everything (incl. Legendary)']];
+function bulkList(){const t=S.bulkR||'magic',keep=S.bulkKeep!==false;
+ return S.bag.filter(x=>x.r!=='ultra'&&RORD[x.r]>=RORD[t]&&!(keep&&canEq(x)&&gearDelta(x)>0))}
+function bulkH(kind){const t=S.bulkR||'magic',keep=S.bulkKeep!==false,L0=bulkList(),tot=L0.reduce((a,x)=>a+(kind==='sell'?x.v:salv(x)),0),cf=S.bulkCf===kind;
+ return`<div class="bulk"><select data-c="bulkR" aria-label="Rarities to ${kind}">${BULKR.map(([k,n])=>`<option value="${k}" ${t===k?'selected':''}>${n}</option>`).join('')}</select>
+ <label class="chk"><input type="checkbox" data-c="bulkKeep" ${keep?'checked':''}> Keep upgrades</label>
+ ${cf?`<span class="bulkcf"><b>${kind==='sell'?'Sell':'Salvage'} ${L0.length} item${L0.length===1?'':'s'} for ${tot.toLocaleString()} ${kind==='sell'?'buttons':'scrap'}?</b>${['set','unique'].includes(t)?' <span class="dmg">Includes Set'+(t==='unique'?' and Legendary':'')+' items.</span>':''} <button class="btn sm pri" data-a="bulkgo" data-v="${kind}">Yes, ${kind}</button><button class="btn sm" data-a="bulkno">Cancel</button></span>`
+ :`<button class="btn sm" data-a="bulkask" data-v="${kind}" ${L0.length?'':'disabled'}>${kind==='sell'?'Sell':'Salvage'} ${L0.length} · ${tot.toLocaleString()} ${kind==='sell'?'buttons':'scrap'}</button>`}</div>`}
+function bulkAct(a,v){if(a==='bulkask'){S.bulkCf=v;return}if(a==='bulkno'){S.bulkCf=null;return}
+ if(a==='bulkgo'){const L0=new Set(bulkList());let n=0,t=0;S.bag=S.bag.filter(x=>{if(!L0.has(x))return true;gemsBack(x);if(v==='sell')t+=x.v;else t+=salv(x);n++;return false});
+  if(v==='sell'){S.btn+=t;cntInc('sold',n);S.log=[`<p>Gerald buys ${n} items for ${t.toLocaleString()} buttons. He doesn't ask. He never asks.</p>`]}else{S.scrap=(S.scrap||0)+t;toast(`<p>${n} items become ${t} Grim Scrap. Dennis weeps with joy.</p>`)}
+  S.bulkCf=null;openItem=null}}
 // ---------- the Kingdom map: regions → locations → zones → areas ----------
 Object.assign(SP,{
  rat:'<ellipse cx="48" cy="66" rx="26" ry="16"/><circle cx="76" cy="56" r="10"/><circle cx="74" cy="44" r="5"/><circle cx="82" cy="46" r="5"/><path d="M22 66q-20 4-22 -14"/><path d="M84 58l12 2M84 61l11 5"/><circle cx="79" cy="54" r="1.4" fill="currentColor"/><path d="M36 80v8M58 80v8"/>',
@@ -2042,7 +2057,7 @@ function bagH(){const f=S.bagF||'all',so=S.bagS||'rarity',cs=Object.keys(CONS).f
  const crafts=it=>S.lv>=ABYLV||S.sig||isMod?Object.keys(CRAFT).filter(k=>canCraft(it,k)).map(k=>`<button class="btn sm" data-a="craft" data-v="${it.id}:${k}" ${(S.sig||0)<CRAFT[k][0]&&!isMod?'disabled':''}>${ic('gem')}${CRAFT[k][1]} · ${CRAFT[k][0]}</button>`).join(''):'';
  return`${dunBanner()}<div class="ph"><h1>Bag</h1><span class="soft">${S.bag.length} / ${bagMax()} items${S.sig?` · ${S.sig} Abyss Sigils`:''}</span></div>${gemCount()?`<button class="card pad townb" style="width:100%;margin-bottom:12px" data-a="view" data-v="gems">${gdot(Object.keys(S.gems).find(k=>S.gems[k]>0),24)}<span><b>Gem pouch: ${gemCount()} gems</b><span class="soft">Socket them at Grizelda's Gem Grinder</span></span></button>`:''}
  <div class="tools"><div class="chipsrow">${fl.map(([k,n])=>`<button data-a="tab" data-v="bagF:${k}" aria-pressed="${f===k}">${n}</button>`).join('')}</div>
- ${f!=='pot'?`<select data-c="bagS" aria-label="Sort items"><option value="rarity" ${so==='rarity'?'selected':''}>Sort: rarity</option><option value="level" ${so==='level'?'selected':''}>Sort: item level</option><option value="value" ${so==='value'?'selected':''}>Sort: value</option></select><button class="btn sm" data-a="sellj">Sell Common and Magic</button>`:''}</div>
+ ${f!=='pot'?`<select data-c="bagS" aria-label="Sort items"><option value="rarity" ${so==='rarity'?'selected':''}>Sort: rarity</option><option value="level" ${so==='level'?'selected':''}>Sort: item level</option><option value="value" ${so==='value'?'selected':''}>Sort: value</option></select>`:''}</div>${f!=='pot'?bulkH('sell'):''}
  ${f==='all'||f==='pot'?(cs.length?`<div class="list" style="margin-bottom:12px">${cs.map(k=>`<div class="it"><div class="ith"><div class="itb">${ico(k)}<span><b>${CONS[k].n} ×${S.cons[k]}</b><span class="soft">${CONS[k].d}</span></span></div><button class="btn sm" data-a="use" data-v="${k}">Use</button></div></div>`).join('')}</div>`:f==='pot'?'<div class="card empty">No potions. Gerald sells them.</div>':''):''}
  ${f!=='pot'?(g.length?`<div class="list">${g.map(it=>itemRow(it,{quick:`<button class="btn sm pri" data-a="eq" data-v="${it.id}" ${canEq(it)?'':'disabled'}>Equip</button>`,more:`<button class="btn sm" data-a="sell" data-v="${it.id}">Sell for ${it.v}</button><button class="btn sm" data-a="salv" data-v="${it.id}">Salvage · +${salv(it)} scrap</button><button class="btn sm" data-a="fopen" data-v="${it.id}">Enhance</button><button class="btn sm" data-a="stash" data-v="${it.id}">Move to stash</button>${crafts(it)}`},`<div>${cmp(it)}</div>`)).join('')}</div>`:'<div class="card empty">Nothing here yet. Monsters drop gear; Champions and bosses drop more, and better.</div>'):''}`}
 
@@ -2082,7 +2097,9 @@ function render(){
 loadRos();bootT=ROS.savedAt||0;
 document.addEventListener('change',e=>{const t=e.target.closest('[data-c]');if(!t||!S)return;
  if(t.dataset.c==='dsel'){S.dsel=S.dsel||{};S.dsel[t.dataset.v]=+t.value}
- if(t.dataset.c==='bagS'){S.bagS=t.value;render()}});
+ if(t.dataset.c==='bagS'){S.bagS=t.value;render()}
+ if(t.dataset.c==='bulkR'){S.bulkR=t.value;S.bulkCf=null;render()}
+ if(t.dataset.c==='bulkKeep'){S.bulkKeep=t.checked;S.bulkCf=null;render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='chatin'){e.preventDefault();sendChat();render();return}if(e.key==='Escape'&&menuOpen){menuOpen=false;render()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');
  if(menuOpen&&!e.target.closest('#menu')&&!(b&&b.dataset.a==='menu')){menuOpen=false;if(!b){render();return}}
@@ -2125,6 +2142,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');
  if(['emsplit','emglue','emb'].includes(a))empAct(a,v);
  if(['renm','renmgo','renmok'].includes(a))renameAct(a);
  if(a==='mobbuy')mobBuy(v);
+ if(['bulkask','bulkno','bulkgo'].includes(a))bulkAct(a,v);
  if(['gsel','gbuy','gfuse','gins','gpop','gpops','gdrill'].includes(a)){S.gems=S.gems||{};gemAct(a,v)}
  if(a==='townv'){const[vw,tb]=v.split(':');S.view=vw;S.storyTab=tb;S.fight=null;S.log=[]}
  if(a==='fbuy'){fleaBuy(+v);return}
