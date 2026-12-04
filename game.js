@@ -131,8 +131,8 @@ const ML={bag:' bag slots',brawn:' Brawn',weird:' Weird',sass:' Sass',gum:' Gump
 const fm=(k,v)=>`${v>0?'+':''}${v}${ML[k]}`;
 const SLOTN={weapon:'Weapon',offhand:'Off-hand',head:'Hat',body:'Body',legs:'Pants',neck:'Necklace',ear:'Earrings',ring:'Ring',ring1:'Ring',ring2:'Ring',trinket:'Trinket'};
 const JEWEL=['trinket','neck','ear','ring'];
-const RL={normal:'Common',magic:'Magic',rare:'Rare',set:'Set',unique:'Legendary',ultra:'Ultra Rare'};
-const RORD={ultra:-1,unique:0,set:1,rare:2,magic:3,normal:4};
+const RL={normal:'Common',magic:'Magic',rare:'Rare',set:'Set',unique:'Legendary',ultra:'Ultra Rare',raid:'Raid'};
+const RORD={raid:-2,ultra:-1,unique:0,set:1,rare:2,magic:3,normal:4};
 const BASES={
  weapon:[['Rusty Ladle',1,[2,5]],['Umbrella',3,[3,8]],['Rolling Pin',6,[5,11]],['Office Stapler',9,[7,14]],['War Baguette',12,[10,19]],['Enchanted Spatula',18,[16,28]],['Cleaver of Reckoning',25,[24,40]]],
  head:[['Colander',1,2],['Tinfoil Hat',3,4],['Traffic Cone',6,7],['Saucepan Helm',10,11],['Wok Helm',16,16],['Dutch Oven Helm',24,22]],
@@ -233,7 +233,7 @@ function clamp(){const d=D();S.hp=Math.min(S.hp,d.hp);S.mp=Math.min(S.mp,d.mp)}
 function gainXP(n){if(S.lv>=LVCAP){S.xp=0;return''}n=Math.round(n*(1+perk('xp')*.03+(rested()?home().xp/100:0)));S.xp+=n;let out='';while(S.lv<LVCAP&&S.xp>=xpNeed()){S.xp-=xpNeed();try{navigator.vibrate&&navigator.vibrate(20)}catch(e){};S.lv++;S.sp+=5;S.skp++;const d=D();S.hp=d.hp;S.mp=d.mp;out+=`<p class="good">Level up! You are now level ${S.lv}. ${pick(LVL)} You gain 5 stat points and 1 skill point.</p>`}if(S.lv>=LVCAP){S.xp=0;out+=`<p class="r-unique"><b>Level ${LVCAP}! That's the cap.</b> The Reincarnation Clerk would like a word (⋯ → Ascension).</p>`}return out}
 
 // ---------- loot ----------
-function mk(it){if(!it.id)it.id=Math.random().toString(36).slice(2,10);if(it.sock==null&&it.slot)it.sock=sockRoll(it.r);if(!it.gems)it.gems=[];it.v=Math.round((4+it.ilvl*2)*{normal:1,magic:2.5,rare:5,set:8,unique:12,ultra:40}[it.r]);return it}
+function mk(it){if(!it.id)it.id=Math.random().toString(36).slice(2,10);if(it.sock==null&&it.slot)it.sock=sockRoll(it.r);if(!it.gems)it.gems=[];it.v=Math.round((4+it.ilvl*2)*{normal:1,magic:2.5,rare:5,set:8,unique:12,ultra:40,raid:30}[it.r]);return it}
 function rollR(mf){const u=1.5*(1+mf/250),s=3*(1+mf/250),r=9*(1+mf/150),m=30*(1+mf/100);let x=Math.random()*(u+s+r+m+55);
  if((x-=u)<0)return'unique';if((x-=s)<0)return'set';if((x-=r)<0)return'rare';if((x-=m)<0)return'magic';return'normal'}
 function genItem(il,mf=0,rar,slot,all){rar=rar||rollR(mf);
@@ -253,7 +253,7 @@ function genItem(il,mf=0,rar,slot,all){rar=rar||rollR(mf);
 function scaleU(it,il,lv){const k=Math.min(1.8,1+Math.max(0,il-lv-3)/30);if(k>1.01){for(const x in it.mods)if(it.mods[x]>0&&x!=='bag')it.mods[x]=Math.round(it.mods[x]*k);if(it.armor)it.armor=Math.round(it.armor*k);if(it.min){it.min=Math.round(it.min*k);it.max=Math.round(it.max*k)}}return it}
 function addItem(it){if(S.bag.length<bagMax()){S.bag.push(it);return true}S.mail=S.mail||[];if(S.mail.length>=100)return false;S.mail.push(it);S.mailNew=(S.mailNew||0)+1;if(S.fight)L.push(`<p class="soft">Your bag is full, so ${it.name} went to your Lost &amp; Found (in the Bag).</p>`);return true}
 function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-const bossy=f=>!!(f&&(f.boss||f.zboss||f.marge||f.dboss));
+const bossy=f=>!!(f&&(f.raid||f.boss||f.zboss||f.marge||f.dboss));
 function restock(){S.stock=[0,1,2,3].map(i=>genItem(Math.max(1,S.lv),0,i<2?'normal':'magic'))}
 
 // ---------- adventure & combat ----------
@@ -345,6 +345,7 @@ function act(a){const f=S.fight;if(!f||f.over)return;const d=D(),c=CLS[S.cls];L=
  enemy(d);if(S.hp<=0)return lose();
  if(f.dot){f.hp-=f.dot[0];L.push(`<p>${f.n} depreciates for <span class="dmg">${f.dot[0]}</span>.</p>`);if(--f.dot[1]<=0)f.dot=null;if(f.hp<=0)return win()}
  if(d.hpr||d.mpr)heal(d.hpr,d.mpr);if(f.shield)f.shield--;if(f.weak)f.weak--;if(f.expose)f.expose--;if(f.pep)f.pep--;
+ if(f.raid&&f.round>=RAIDR&&!f.over)raidEnd(0);
  if(f.round>=60&&!f.over){f.over=true;f.fled=1;L.push('<p class="soft">Sixty rounds in, you and your opponent are both exhausted. It wanders off to lie down. So do you.</p>')}
  S.log=S.log.concat(L)}
 function enemy(d){const f=S.fight;if(cur('regen')&&f.hp>0&&f.hp<f.max){const h=Math.ceil(f.max*.02);f.hp=Math.min(f.max,f.hp+h)}
@@ -352,7 +353,7 @@ function enemy(d){const f=S.fight;if(cur('regen')&&f.hp>0&&f.hp<f.max){const h=M
  if(f.boss&&/^Grumblesnatch/.test(f.n)&&f.round%3===0&&f.hp<f.max){const h=Math.round(f.max*.1);f.hp=Math.min(f.max,f.hp+h);L.push(`<p>${f.n} eats a whole slice of the Shire\'s toast and heals <span class="good">${h}</span>. <span class="soft">(Stun him to stop his toast breaks.)</span></p>`);return}
  if((f.spc==='heal'&&f.hp<f.max*.5&&Math.random()<.3)||(f.spc==='boss'&&f.hp<f.max*.3&&!f.healed)){const h=Math.round(f.max*.2);f.hp+=h;f.healed=1;L.push(`<p>${f.n} eats a snack and heals <span class="good">${h}</span>.</p>`);return}
  if(f.dboss&&!f.rage&&f.hp<f.max*.5){f.rage=1;f.atk=Math.round(f.atk*1.4);L.push(`<p class="dmg"><b>${f.n} becomes enraged!</b></p>`)}
- const mbn=f.mob?mobRound(f):0;if(f.ultra&&f.round>=5){f.over=true;L.push(`<p class="soft">${f.n} checks a pocket watch, sighs, and leaves. Whatever it was carrying, it took with it.</p>`);return}
+ if(f.raid)raidMech(f);const mbn=f.mob?mobRound(f):0;if(f.ultra&&f.round>=5){f.over=true;L.push(`<p class="soft">${f.n} checks a pocket watch, sighs, and leaves. Whatever it was carrying, it took with it.</p>`);return}
  const n=mbn||(((f.spc==='double'&&Math.random()<.25)||(f.spc==='boss'&&Math.random()<.3)||(has(f,'fast')&&Math.random()<.35))?2:1);if(n>1&&!f.mob)L.push(`<p>${f.n} attacks twice!</p>`);
  for(let i=0;i<n;i++){if(Math.random()*100<d.dodge){L.push(`<p>${fill(pick(DODGE),{n:f.n})}</p>`);continue}
   let x=f.atk*R(80,120)/100*(f.weak?.75:1)*(has(f,'fire')?1.3:1)*(1-(f.pvp?d.red:d.armor/(d.armor+40+BAL.arm*Math.max(0,f.lv))));if(f.shield)x*=.5;x=Math.max(1,Math.round(x));if(M('god'))x=0;
@@ -362,7 +363,7 @@ function enemy(d){const f=S.fight;if(cur('regen')&&f.hp>0&&f.hp<f.max){const h=M
   if(d.refl&&x){const r=Math.max(1,Math.round(x*d.refl/100));f.hp-=r;L.push(`<p class="soft">${r} damage is reflected back.</p>`)}}
  if(f.spc==='steal'&&Math.random()<.3&&S.btn>0){const b=Math.min(S.btn,R(1,f.lv*2));S.btn-=b;L.push(`<p>${f.n} steals ${b} buttons!</p>`)}
  if((has(f,'drain')||has(f,'curse'))&&Math.random()<.3&&S.mp>0){const m=Math.min(S.mp,3+f.lv);S.mp-=m;L.push(`<p>${f.n} drains ${m} MP.</p>`)}}
-function win(){if(S.fight.pvp)return pvpEnd(true);const f=S.fight,d=D();f.over=true;f.hp=0;const b=Math.round(R(...f.b)*(1+d.gf/100));S.btn+=b;
+function win(){if(S.fight.pvp)return pvpEnd(true);if(S.fight.raid){raidEnd(0);S.log=S.log.concat(L);return}const f=S.fight,d=D();f.over=true;f.hp=0;const b=Math.round(R(...f.b)*(1+d.gf/100));S.btn+=b;
  if(S.lv>f.lv+3)f.xp=Math.max(1,Math.round(f.xp*Math.max(.1,1-(S.lv-f.lv-3)*.15)));
  L.push(`<p>${fill(pick(KILL),{n:f.n})}</p><p class="good">You gain ${f.xp} XP and ${b} buttons.</p>`);
  storyKill(f);bountyKill(f);if(f.mob||f.marge)mobWin(f,d);zoneWin(f);if(f.ultra)ultraWin(f);
@@ -377,7 +378,7 @@ function win(){if(S.fight.pvp)return pvpEnd(true);const f=S.fight,d=D();f.over=t
  if(RUN){RUN.wins++;RUN.xp+=f.xp}petDrops(f);L.push(petXP(f.xp));L.push(gainXP(f.xp));
  if(f.boss&&!f.dun&&!f.marge&&!S.won){S.won=true;L.push('<p class="good"><b>The Shire is saved! Mostly. The Endless Queue has opened for the truly dedicated.</b></p>')}
  S.log=S.log.concat(L)}
-function lose(){if(S.fight.pvp)return pvpEnd(false);const f=S.fight;S.hp=0;f.over=true;if(S.dun){S.dun.dead=1;L.push('<p class="dmg">You are dragged out of the dungeon by a passing janitor. The run is over.</p>')}const lost=Math.floor(S.btn*.1);S.btn-=lost;L.push(`<p class="dmg">${pick(DEATH)} You wake up Beaten Up, ${lost} buttons lighter.</p>`);S.log=S.log.concat(L)}
+function lose(){if(S.fight.pvp)return pvpEnd(false);if(S.fight.raid){raidEnd(1);S.log=S.log.concat(L);return}const f=S.fight;S.hp=0;f.over=true;if(S.dun){S.dun.dead=1;L.push('<p class="dmg">You are dragged out of the dungeon by a passing janitor. The run is over.</p>')}const lost=Math.floor(S.btn*.1);S.btn-=lost;L.push(`<p class="dmg">${pick(DEATH)} You wake up Beaten Up, ${lost} buttons lighter.</p>`);S.log=S.log.concat(L)}
 
 // ---------- story ----------
 const splat=(x,y,r)=>`<path class="k-blood" stroke="none" d="M${x} ${y}m-${r} 0q0-${r} ${r}-${r}t${r} ${r}q${r*.4} ${r*.6} ${r*.9} ${r*.3}q-${r*.2} ${r*.7}-${r*.9} ${r*.5}q-${r*.6} ${r*.8}-${r*1.4} ${r*.2}q-${r} ${r*.3}-${r*.8}-${r*.5}z"/><circle class="k-blood" stroke="none" cx="${x+r*1.8}" cy="${y-r*.6}" r="${r*.22}"/><circle class="k-blood" stroke="none" cx="${x-r*1.5}" cy="${y+r*.4}" r="${r*.15}"/>`;
@@ -747,9 +748,9 @@ Object.assign(SP,{
 const WPOS={spoon:[72,10],acct:[82,14],bard:[24,46],chef:[82,36],goose:[78,10],dance:[76,24]};
 
 // ---------- gear auras ----------
-function gearFx(eq){const g=Object.values(eq||{}).filter(Boolean),leg=g.filter(x=>x.r==='unique'||x.r==='ultra').length,sets={};
- g.forEach(x=>{if(x.r==='set'&&x.set)sets[x.set]=(sets[x.set]||0)+1});const setN=Object.values(sets).reduce((a,b)=>Math.max(a,b),0),enh=g.reduce((a,x)=>Math.max(a,x.enh||0),0),w=eq&&eq.weapon;
- return{leg,setN,enh,wleg:w&&(w.r==='unique'||w.r==='ultra'),wenh:w?(w.enh||0):0}}
+function gearFx(eq){const g=Object.values(eq||{}).filter(Boolean),leg=g.filter(x=>x.r==='unique'||x.r==='ultra'||x.r==='raid').length,sets={};
+ g.forEach(x=>{if((x.r==='set'||x.r==='raid')&&x.set)sets[x.set]=(sets[x.set]||0)+1});const setN=Object.values(sets).reduce((a,b)=>Math.max(a,b),0),enh=g.reduce((a,x)=>Math.max(a,x.enh||0),0),w=eq&&eq.weapon;
+ return{leg,setN,enh,wleg:w&&(w.r==='unique'||w.r==='ultra'||w.r==='raid'),wenh:w?(w.enh||0):0}}
 function fxLayers(k,fx,small){let back='',front='';const[wx,wy]=WPOS[k]||[70,20];
  if(fx.leg){back+=`<g class="fx-leg"><circle cx="50" cy="50" r="47" class="fx-ring"/><circle cx="50" cy="50" r="40" class="fx-ring fx-ring2"/></g>`;
   if(!small)front+=`<g class="fx-embers">${[18,30,44,58,70,84].map((x,i)=>`<circle cx="${x}" cy="${88-i%3*4}" r="${1.2+(i%2)*.6}" style="animation-delay:${(i*.37).toFixed(2)}s"/>`).join('')}</g>`}
@@ -766,9 +767,9 @@ const PU_LINES={unique:['The item hums with ancient grudges. You feel overqualif
  set:['It recognises its siblings. Family reunion energy, but with stabbing.','The set is coming together. So is your enemies\' funeral.','It clicks into place like a coffin lid.'],
  enh:['Dennis would be proud. Dennis is always proud. It\'s concerning.','It glows like a bad decision you will never regret.','The edge is sharp enough to cut through small talk.']};
 let puT=0;
-function powerUp(it,setBefore,ttl){if(!it)return;const t=it.r==='unique'||it.r==='ultra'?'unique':it.r==='set'?'set':(it.enh||0)>=4?'enh':null;if(!t)return;
+function powerUp(it,setBefore,ttl){if(!it)return;const t=it.r==='unique'||it.r==='ultra'||it.r==='raid'?'unique':it.r==='set'?'set':(it.enh||0)>=4?'enh':null;if(!t)return;
  const setNow=gearFx(S.eq).setN,woke=t==='set'&&setNow>=2&&setBefore<2;
- const title=ttl||(t==='unique'?(it.r==='ultra'?'Ultra Rare equipped':'Legendary equipped'):t==='set'?(woke?'Set bonus awakened':'Set piece equipped'):`+${it.enh} gear equipped`);
+ const title=ttl||(t==='unique'?(it.r==='raid'?'Raid gear equipped':it.r==='ultra'?'Ultra Rare equipped':'Legendary equipped'):t==='set'?(woke?'Set bonus awakened':'Set piece equipped'):`+${it.enh} gear equipped`);
  const old=document.getElementById('pu');if(old)old.remove();
  const d=document.createElement('div');d.id='pu';d.className='pu pu-'+t;d.setAttribute('role','status');
  d.innerHTML=`<div class="pu-card"><div class="pu-burst">${heroSpr(S.cls,190,S.eq)}<span class="pu-ring"></span><span class="pu-ring r2"></span></div><div class="pu-t">${title}</div><div class="pu-n r-${it.r}">${esc(enm(it))}</div><div class="pu-l">${pick(PU_LINES[t])}</div><div class="soft" style="font-size:13px;margin-top:8px">Tap to close</div></div>`;
@@ -951,6 +952,7 @@ function ascH(){ascInit(S);const A=S.asc,tab=S.ascTab||'ascend',rw=ascReward(),c
  return`<div class="ph"><h1>Ascension</h1>${seg}</div>${body}`}
 // ---------- what's new ----------
 const NEWS=[
+ {v:28,d:'Dec 4',t:'World Raid and a clearer map',i:['New: the World Raid (level 15+). One giant boss shares a single health bar across every player in the Shire. You get 3 attempts a day, 8 rounds each. You can\'t run, but you can\'t lose buttons either. Find it at the top of the map.','Three raid bosses rotate: the Grumbling Colossus, Big Soup the Colossal Stockpot, and the Tax Leviathan. Each has its own every-third-round trick.','When a boss falls, everyone who hit it gets new Raid-rarity gear: a piece of the 6-piece Colossal Regalia set, plus buttons and sigils. The top 3 are guaranteed a raid weapon for their class, and everyone else has a 20% chance. Raid gear scales to your level.','The map has been redesigned. A Where to next panel shows your story, quests and good areas for your level. Regions and places show level ranges and are coloured by how hard they are for you. Every place gets a short description and tags.']},
  {v:27,d:'Dec 4',t:'Beefier dungeons',i:['Dungeon monsters now have about 2× HP, scaled to your gear: a typically geared hero gets 2×, under-geared heroes as low as 1.5×, heavily geared heroes up to 3×. Upgrades still pay off.','The multiplier locks in when you enter a dungeon and shows in the fight screen. The Abyss is unchanged.']},
  {v:26,d:'Dec 4',t:'The Big Fix: bugs, balance and a lot of new stuff',i:[
 'Fixed: items from some events broke your buttons forever (and existing broken saves are repaired). Sleep can no longer be used mid-fight or mid-dungeon. Rare items no longer need a level above 35.',
@@ -1052,7 +1054,7 @@ const gk=(t,i)=>t+':'+i,gp=k=>{const[t,i]=String(k).split(':');return GEMS[t]&&G
 const gname=k=>{const g=gp(k);return g?`${GT[g.i]?GT[g.i]+' ':''}${GEMS[g.t].n}`:'?'};
 const gdot=(k,s=14)=>{const g=gp(k);return`<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-hidden="true" style="flex:none;vertical-align:-2px"><path d="M4 2h8l3 4-7 9-7-9z" fill="${g?GEMS[g.t].c:'none'}" stroke="${g?'#0008':'currentColor'}" stroke-width="1.2" ${g?'':'stroke-dasharray="2 2"'}/>${g&&g.i>=3?'<path d="M4 2l4 4 4-4" fill="none" stroke="#fff8" stroke-width="1"/>':''}</svg>`};
 const gslotK=sl=>sl==='weapon'?'w':JEWEL.includes(sl)?'t':'a';
-const sockRoll=r=>({normal:Math.random()<.25?1:0,magic:R(0,1),rare:R(1,2),set:R(1,2),unique:R(2,3),ultra:3}[r]||0);
+const sockRoll=r=>({normal:Math.random()<.25?1:0,magic:R(0,1),rare:R(1,2),set:R(1,2),unique:R(2,3),ultra:3,raid:3}[r]||0);
 function gemMods(it){const m={};if(!it||!it.gems)return m;const add=o=>{for(const k in o)m[k]=(m[k]||0)+o[k]};
  for(const k of it.gems){const g=gp(k);if(g)add(GEMS[g.t][gslotK(it.slot)](GV[g.i]))}
  const r=riteOf(it);if(r){const f=Math.max(.2,(Math.min(...it.gems.map(k=>gp(k).i))+1)/5);for(const k in r.m)m[k]=(m[k]||0)+Math.max(1,Math.round(r.m[k]*f))}
@@ -1104,7 +1106,7 @@ function gemsBack(it){for(const k of (it&&it.gems)||[])S.gems[k]=(S.gems[k]||0)+
 // ---------- Dennis's Grim Forge: enhancement + salvage ----------
 const EMAX=10,ECH=[100,100,95,85,75,65,55,45,35,25];
 const eScrap=n=>2+n*2,eBtn=it=>((it.enh||0)+1)*(30+it.ilvl*10);
-const salv=it=>({normal:1,magic:2,rare:5,set:8,unique:12,ultra:40}[it.r]||1)+Math.floor(it.ilvl/10);
+const salv=it=>({normal:1,magic:2,rare:5,set:8,unique:12,ultra:40,raid:30}[it.r]||1)+Math.floor(it.ilvl/10);
 const enm=it=>(it.enh?`+${it.enh} `:'')+it.name;
 function enhApply(it){if(!it.b0)it.b0={min:it.min,max:it.max,armor:it.armor,mods:{...it.mods}};const e=it.enh||0,b=it.b0;
  if(b.min!=null){it.min=Math.round(b.min*(1+.1*e));it.max=Math.round(b.max*(1+.1*e))}
@@ -1349,7 +1351,7 @@ function gearAct(a,v){
  if(a==='autoeq'){const sb0=gearFx(S.eq).setN,r=autoEquip();
   if(!r.items.length){toast('<p>Nothing in your bag beats what you are wearing.</p>');return}
   const top=r.items.slice().sort((a,b)=>RORD[a.r]-RORD[b.r])[0];
-  if(top&&(top.r==='unique'||top.r==='set'||top.enh>=4))setTimeout(()=>powerUp(top,sb0),60);
+  if(top&&(top.r==='raid'||top.r==='unique'||top.r==='set'||top.enh>=4))setTimeout(()=>powerUp(top,sb0),60);
   toast(`<p><b>Equipped ${r.items.length} item${r.items.length>1?'s':''}.</b> Gear power ${r.before.toLocaleString()} → ${r.after.toLocaleString()}.</p><p class="soft">${pick(AUTOQ)}</p>`)}}
 
 function upB(it){if(!S.bag.includes(it)||!canEq(it))return'';const dl=gearDelta(it);return dl>0?` <button class="btn sm pri upb" data-a="eq" data-v="${it.id}">Equip · ▲${dl}</button>`:''}
@@ -1587,7 +1589,7 @@ SQ.push(
 // ---------- bulk sell / salvage by rarity ----------
 const BULKR=[['magic','Common and Magic'],['rare','Rare and below'],['set','Set and below'],['unique','Everything (incl. Legendary)']];
 function bulkList(){const t=S.bulkR||'magic',keep=S.bulkKeep!==false;
- return S.bag.filter(x=>x.r!=='ultra'&&RORD[x.r]>=RORD[t]&&!(keep&&canEq(x)&&gearDelta(x)>0))}
+ return S.bag.filter(x=>x.r!=='ultra'&&x.r!=='raid'&&RORD[x.r]>=RORD[t]&&!(keep&&canEq(x)&&gearDelta(x)>0))}
 function bulkH(kind){const t=S.bulkR||'magic',keep=S.bulkKeep!==false,L0=bulkList(),tot=L0.reduce((a,x)=>a+(kind==='sell'?x.v:salv(x)),0),cf=S.bulkCf===kind;
  return`<div class="bulk"><select data-c="bulkR" aria-label="Rarities to ${kind}">${BULKR.map(([k,n])=>`<option value="${k}" ${t===k?'selected':''}>${n}</option>`).join('')}</select>
  <label class="chk"><input type="checkbox" data-c="bulkKeep" ${keep?'checked':''}> Keep upgrades</label>
@@ -1876,21 +1878,21 @@ Z('tower','The Tower of Unanswered Questions',28,[28,32],'bad','A tower built by
 
 // ---------- regions ----------
 const REG=[
- {id:'village',n:'Pumpernickel Village',s:'Village',biome:'town',lv:1,x:200,y:220,d:'The heart of the Shire. Shops, quests, a manor nobody should enter, and a hedge nobody should go behind.',
+ {id:'village',n:'Pumpernickel Village',s:'Village',biome:'town',lv:1,x:195,y:215,d:'The heart of the Shire. Shops, quests, a manor nobody should enter, and a hedge nobody should go behind.',
   locs:[['town',200,150],['camp',90,220],['arena',320,90],['hedge',300,220],['manor',90,90]]},
- {id:'fields',n:'The Suspicious Fields',s:'Fields',biome:'field',lv:1,x:150,y:310,d:'Rolling fields around the village. The grass watches. The pumpkins remember. Something lives in a hole.',
+ {id:'fields',n:'The Suspicious Fields',s:'Fields',biome:'field',lv:1,x:150,y:305,d:'Rolling fields around the village. The grass watches. The pumpkins remember. Something lives in a hole.',
   locs:[['meadow',70,230],['laundry',190,250],['socks',250,280],['pumpkin',90,130],['grave',310,220],['moth',190,150],['tax',320,110],['vault',360,40],['leek',40,50]]},
- {id:'woods',n:'The Murkwood',s:'Murkwood',biome:'woods',lv:3,x:60,y:200,d:'Dark, whispering woods west of the village. The trees gossip. A lost village of brunch waits in the deep.',
+ {id:'woods',n:'The Murkwood',s:'Murkwood',biome:'woods',lv:3,x:55,y:205,d:'Dark, whispering woods west of the village. The trees gossip. A lost village of brunch waits in the deep.',
   locs:[['whisper',80,230],['tavern',200,250],['compost',310,220],['maze',150,140],['brunch',300,70]]},
- {id:'mtns',n:'The Lumpy Mountains',s:'Mountains',biome:'mtn',lv:1,x:170,y:70,d:'Big, lumpy and cold. Beginners train at the bottom. Goats rule the middle. Nobody rules the top.',
+ {id:'mtns',n:'The Lumpy Mountains',s:'Mountains',biome:'mtn',lv:1,x:225,y:62,d:'Big, lumpy and cold. Beginners train at the bottom. Goats rule the middle. Nobody rules the top.',
   locs:[['beginner',60,250],['goat',170,200],['mine',300,240],['lodge',290,120],['peak',160,60]]},
- {id:'coast',n:'The Soggy Coast',s:'Coast',biome:'coast',lv:10,x:340,y:230,d:'East of the Shire, the land gives up and the sea takes over. Crabs, pirates and a lighthouse that keeps things in jars.',
+ {id:'coast',n:'The Soggy Coast',s:'Coast',biome:'coast',lv:10,x:345,y:205,d:'East of the Shire, the land gives up and the sea takes over. Crabs, pirates and a lighthouse that keeps things in jars.',
   locs:[['beach',90,240],['light',60,100],['cove',200,160],['shallows',320,230],['reef',340,90]]},
- {id:'isle',n:'The Isle of Feuds',s:'Isle',biome:'isle',lv:16,x:350,y:360,need:'ferry',d:'An island where the druids and the rugby club have feuded for 300 years. Also, a volcano. Needs a ferry ticket.',
+ {id:'isle',n:'The Isle of Feuds',s:'Isle',biome:'isle',lv:16,x:345,y:355,need:'ferry',d:'An island where the druids and the rugby club have feuded for 300 years. Also, a volcano. Needs a ferry ticket.',
   locs:[['druids',80,220],['rugby',320,220],['battle',200,150],['volcano',200,50]]},
- {id:'under',n:'The Underneath',s:'Underneath',biome:'sewer',lv:8,x:220,y:390,d:'Beneath the Shire: sewers, the mob, the Bottomless Pantry, the Abyss, and a dark so deep it has its own weather.',
+ {id:'under',n:'The Underneath',s:'Underneath',biome:'sewer',lv:8,x:225,y:390,d:'Beneath the Shire: sewers, the mob, the Bottomless Pantry, the Abyss, and a dark so deep it has its own weather.',
   locs:[['sewer',80,80],['mob',230,90],['pantry',340,150],['fungus',120,200],['abyss',260,240],['deepdark',60,260]]},
- {id:'bad',n:'The Grim Badlands',s:'Badlands',biome:'bad',lv:9,x:60,y:80,d:'North-west of everything good. Grumblesnatch\'s lair, the Endless Queue, and a tower full of questions.',
+ {id:'bad',n:'The Grim Badlands',s:'Badlands',biome:'bad',lv:9,x:62,y:72,d:'North-west of everything good. Grumblesnatch\'s lair, the Endless Queue, and a tower full of questions.',
   locs:[['lair',80,230],['queue',220,240],['ruins',320,170],['wastes',120,110],['tower',260,50]]}];
 const LOCMETA={town:['Pumpernickel Village','Village Square','town'],camp:['The Campground','Campground','camp'],arena:['The Arena','Arena','arena'],abyss:['The Abyss','Abyss','abyss'],socks:['The Sock Catacombs','Catacombs','dun'],vault:['The Audit Vaults','Vaults','dun'],pantry:['The Bottomless Pantry','Pantry','dun']};
 const SHORT=n=>n.replace(/^The /,'').replace(/ of .*/,'').replace(/ \(.*\)/,'');
@@ -1919,30 +1921,50 @@ function zoneWin(f){if(f.dun||!f.sub)return;const s=subOf(f.z,f.sub);if(!s)retur
  const kq=s.key;if(kq&&!S.keys[kq.id]&&zk(f.z)>=kq.after&&(Math.random()<kq.ch||M('mf'))){S.keys[kq.id]=1;L.push(`<p class="r-set"><b>You found ${KEYS[kq.id].n}!</b> ${KEYS[kq.id].d}</p>`)}}
 
 // ---------- maps ----------
-const KMAP=(()=>{const tr=Array.from({length:26},(_,i)=>[(i*97)%400,(i*61)%430]).filter(([x,y])=>!(x>300&&y>180));
- return`<svg viewBox="0 0 400 430" class="wsvg" aria-hidden="true"><defs><radialGradient id="kglow" cx="45%" cy="45%" r="70%"><stop offset="0" stop-color="#1b2418"/><stop offset="1" stop-color="#0a0d0a"/></radialGradient></defs>
- <rect width="400" height="430" fill="url(#kglow)"/><path d="M300 0Q280 120 300 200T260 430H400V0z" fill="#10283a"/><path d="M300 0Q280 120 300 200T260 430" fill="none" stroke="#2b5b7a" stroke-width="3"/>
- <ellipse cx="350" cy="360" rx="34" ry="24" fill="#2f5a3a" stroke="#d9b56c" stroke-width="2"/><path d="M350 350l8-14 8 14z" fill="#6b3a2c"/>
- <path d="M90 20l30-40 30 40zM130 40l40-60 40 60zM190 30l30-44 30 44zM150 100l20-30 20 30z" fill="#3a4152" stroke="#6b7486"/><path d="M162 0l8-12 8 12z" fill="#e8eef8"/>
- <path d="M0 140q60-30 120 0v120q-60 30-120 0z" fill="#1d3320"/>${Array.from({length:10},(_,i)=>`<path d="M${10+i*10} ${150+(i%3)*30}l7-16 7 16z" fill="#2a4a2c"/>`).join('')}
- <path d="M0 0h120q-10 60-60 120H0z" fill="#3b2a1c" opacity=".8"/><path d="M40 60l6-12 6 12z" fill="#6b4a2c"/>
- <path d="M150 260q60-20 120 20t-40 70q-80 10-90-40z" fill="#2f4a2a" opacity=".8"/>
- <circle cx="220" cy="395" r="24" fill="#0a0707" stroke="#34452f" stroke-width="3"/><path d="M210 395h20M214 402h12" stroke="#34452f" stroke-width="2"/>
- ${tr.map(([x,y])=>`<path d="M${x} ${y}l5-12 5 12z" class="mtree"/>`).join('')}
+// ---------- map UI: context first ----------
+const SVG_IC={story:'<path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/>'};
+function locRange(id){const z=ZN.find(q=>q.id===id),g=DUN.find(q=>q.id===id);if(z&&z.ml){const s=SUBZ[z.id]||[];return[z.ml[0],z.ml[1]+Math.max(0,...s.map(q=>(q.lv||0)+(q.boss?2:0)))]}if(z&&z.mob)return[Math.max(8,S.lv),Math.max(8,S.lv)+3];if(z&&z.post)return[S.lv,S.lv+2];if(z&&z.boss)return[10,10];if(g)return[g.lv,g.lv+4];if(id==='abyss')return[ABYLV,ABYLV+10];return null}
+function fit(rg){if(!rg)return'';const[a,b]=rg;return b<S.lv-4?'easy':a>S.lv+2?'hard':'good'}
+const FITL={easy:'Easy for you',good:'Good for your level',hard:'Tough for you'};
+function locLv(L){const rg=locRange(L.id);if(!rg)return'';return L.id==='abyss'?`Lv ${rg[0]}+ · endless`:L.k==='dun'?`Lv ${rg[0]}+ · harder modes deeper`:rg[0]===rg[1]?`Lv ${rg[0]}`:`Lv ${rg[0]}–${rg[1]}`}
+function goals(){const y=story(),out={};const add=(id,txt)=>{if(!id||!LOCS.find(l=>l.id===id))return;(out[id]=out[id]||[]).push(txt)};
+ const mc=CH[y.mq.ch];if(mc){const o=mc.o||{};add(o.z&&o.t!=='zboss'?o.z:o.d||mc.go||o.z,`Story: ${mc.t}`)}
+ for(const q of SQ){const s=y.sq[q.id];if(s&&s.state==='active')add(q.o.z||q.o.d||q.go,`Quest: ${q.t}`)}
+ if(S.bounty&&S.bounty.day===today())for(const b of S.bounty.list)if(!b.claimed&&b.z)add(b.z,'Bounty');return out}
+function regInfo(r){const locs=LOCS.filter(l=>l.reg===r.id),rgs=locs.filter(l=>l.k==='zone'||l.k==='dun').map(l=>locRange(l.id)).filter(Boolean),g=goals();if(!rgs.length)rgs.push([r.lv,r.lv]);
+ return{locs,lo:Math.min(...rgs.map(x=>x[0])),hi:Math.max(...rgs.map(x=>x[1])),goals:locs.filter(l=>g[l.id]).length,story:locs.some(l=>(g[l.id]||[]).some(t=>t.startsWith('Story'))),good:locs.filter(l=>!locLock(l)&&fit(locRange(l.id))==='good').length}}
+function nextH(){const g=goals(),recs=[];
+ for(const[id,ts]of Object.entries(g)){const L=LOCS.find(l=>l.id===id);recs.push({L,why:ts[0],more:ts.length-1,pri:ts[0].startsWith('Story')?0:1})}
+ recs.sort((a,b)=>a.pri-b.pri);
+ if(recs.length<3){const good=LOCS.filter(l=>l.k==='zone'&&!locLock(l)&&fit(locRange(l.id))==='good'&&!g[l.id]).sort((a,b)=>locRange(b.id)[0]-locRange(a.id)[0]);for(const L of good.slice(0,3-recs.length))recs.push({L,why:'Good for your level',more:0,pri:2})}
+ if(!recs.length)return'';
+ return`<div class="card pad nextp"><h3 style="margin:0 0 8px">Where to next</h3><div class="nextl">${recs.slice(0,4).map(r=>{const reg=REG.find(q=>q.id===r.L.reg);return`<button class="nextb ${r.pri===0?'story':''}" data-a="loc" data-v="${r.L.id}">${r.pri===0?`<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SVG_IC.story}</svg>`:ic(r.pri===1?'story':'map')}<span><b>${esc(r.L.n)}</b><span class="soft">${esc(r.why)}${r.more?` +${r.more} more`:''} · ${esc(reg?reg.s:'')} · ${locLv(r.L)}</span></span><span class="go">›</span></button>`}).join('')}</div></div>`}
+const KMAP=(()=>{const P={village:'#7a5a3a',fields:'#3d6b35',woods:'#1f4a2a',mtns:'#5a6476',coast:'#2b5b7a',isle:'#2f5a3a',under:'#3a2f27',bad:'#6b4a2c'};
+ return`<svg viewBox="0 0 400 430" class="wsvg" aria-hidden="true"><rect width="400" height="430" fill="#0c100c"/>
+ <path d="M300 0Q280 120 300 200T260 430H400V0z" fill="#0f2434"/>${[60,140,220,300,380].map((y,i)=>`<path d="M${330+i%2*20} ${y}q8-5 16 0" stroke="#3a6f8f" fill="none" opacity=".6"/>`).join('')}
  <path d="M200 220Q120 210 60 200M200 220Q190 140 170 70M200 220Q280 230 340 230M200 220Q180 280 150 310M200 220Q210 320 220 390M200 220Q120 140 60 80M340 230Q350 300 350 360" class="mroad"/>
- <g transform="translate(200 220)"><rect x="-22" y="-8" width="16" height="14" class="mhouse"/><path d="M-24 -8l10-10 10 10z" class="mroof"/><rect x="2" y="-12" width="18" height="18" class="mhouse"/><path d="M0 -12l11-11 11 11z" class="mroof"/></g></svg>`})();
-function kingdomH(){return`<div class="ph"><h1>The Kingdom of the Shire</h1><span class="soft">${REG.length} regions · ${LOCS.length} places · ${ZN.reduce((a,z)=>a+(SUBZ[z.id]||[{}]).length,0)+DUN.length*3} areas to explore</span></div>
- ${recentH()}<div class="wmap">${KMAP}${REG.map(r=>{const lk=regLock(r);return`<button class="mk ${lk?'lk':''} mk-zone ${r.x<60?'el':r.x>340?'er':''}" style="left:${r.x/4}%;top:${r.y/4.3}%" data-a="reg" data-v="${r.id}" aria-label="${r.n}${lk?`, locked: ${lk}`:''}"><span class="dot"></span><span class="lbl">${lk?ic('lock'):''}${r.s}</span></button>`}).join('')}</div>
- <div class="regl">${REG.slice().sort((a,b)=>a.lv-b.lv).map(r=>{const lk=regLock(r),n=LOCS.filter(l=>l.reg===r.id).length;return`<button class="card pad townb" data-a="reg" data-v="${r.id}">${ic('map')}<span><b>${r.n}</b><span class="soft">${lk?`${ic('lock')}${lk}`:`${n} places · from level ${r.lv}`}</span></span></button>`}).join('')}</div>
+ ${REG.map(r=>`<circle cx="${r.x}" cy="${r.y}" r="${r.id==='village'?40:46}" fill="${P[r.id]}" opacity=".35"/><circle cx="${r.x}" cy="${r.y}" r="${r.id==='village'?40:46}" fill="none" stroke="${P[r.id]}" stroke-width="2" opacity=".8"/>`).join('')}</svg>`})();
+function kingdomH(){const nreg=REG.slice().sort((a,b)=>a.lv-b.lv);
+ const pins=REG.map(r=>{const lk=regLock(r),i=regInfo(r),f=lk?'':fit([i.lo,i.hi]);return`<button class="kpin ${lk?'lk':f} ${r.x<70?'el':r.x>330?'er':''}" style="left:${r.x/4}%;top:${r.y/4.3}%" data-a="reg" data-v="${r.id}" aria-label="${r.n}, levels ${i.lo} to ${i.hi}${lk?', locked: '+lk:''}${i.story?', story quest here':''}">${i.story?`<svg class="ic star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SVG_IC.story}</svg>`:''}${lk?ic('lock'):''}<b>${r.s}</b><small>Lv ${i.lo}–${i.hi}</small></button>`}).join('');
+ const cards=nreg.map(r=>{const lk=regLock(r),i=regInfo(r),f=lk?'':fit([i.lo,i.hi]);return`<button class="card regc ${lk?'lk':''}" data-a="reg" data-v="${r.id}"><svg class="regart" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sceneGen(r.biome,r.id.length*13)}</svg><span class="regb"><b>${r.n}</b><span class="soft">Levels ${i.lo}–${i.hi} · ${i.locs.length} places</span><span class="chips">${lk?`<span class="lockc">${ic('lock')}${lk}</span>`:`<span class="fit ${f}">${FITL[f]}</span>`}${i.story?'<span class="storyc">★ Story</span>':''}${i.goals&&!i.story?`<span>${i.goals} quest${i.goals>1?'s':''}</span>`:''}</span></span></button>`}).join('');
+ return`<div class="ph"><div><h1>The Kingdom of the Shire</h1><span class="soft">Pick a region, then a place. Green means good for your level (${S.lv}).</span></div></div>
+ ${raidBan()}${nextH()}${recentH()}<div class="wmap kmap">${KMAP}${pins}</div>
+ <div class="legend"><span><i class="lg good"></i>Good for you</span><span><i class="lg easy"></i>Easy</span><span><i class="lg hard"></i>Tough</span><span><i class="lg lk"></i>Locked</span><span>★ Story quest</span></div>
+ <h3 class="sh" style="margin:18px 0 8px">Regions</h3><div class="regl">${cards}</div>
  <p class="soft" style="margin-top:12px">${pick(FACT)} Adventures are unlimited. Sleep (in the ⋯ menu) to heal up and start a new day.</p>`}
-function locLv(L){const z=ZN.find(q=>q.id===L.id),g=DUN.find(q=>q.id===L.id);if(z&&z.ml){const s=SUBZ[z.id]||[];return`Lv ${z.ml[0]}–${z.ml[1]+Math.max(0,...s.map(q=>q.lv||0))}`}if(z&&z.mob)return'Lv 8+';if(z&&z.post)return'Your level';if(z&&z.boss)return'Boss';if(g)return`Dungeon · lv ${g.lv}+`;return''}
-function regionH(id){const r=REG.find(q=>q.id===id);if(!r)return kingdomH();const lk=regLock(r),locs=LOCS.filter(l=>l.reg===r.id);
- const back=`<button class="btn sm ghost" data-a="regback">← Kingdom map</button>`;
- if(lk)return`<div class="ph"><div>${back}<h1 style="margin-top:4px">${r.n}</h1></div></div><div class="card pad"><span class="lock">${ic('lock')}${lk}</span><p style="margin-bottom:0">${r.d}</p>${r.need==='ferry'?'<p class="soft">Ferry tickets turn up on the Soggy Coast: on the beach, or in the lighthouse.</p>':''}</div>`;
- return`<div class="ph"><div>${back}<h1 style="margin-top:4px">${r.n}</h1><span class="soft">${r.d}</span></div></div>
- ${recentH()}<div class="wmap rmap"><svg viewBox="0 0 400 300" class="wsvg" aria-hidden="true" preserveAspectRatio="xMidYMid slice">${sceneGen(r.biome,r.id.length*13).replace('<rect width="400" height="160"','<rect width="400" height="300"').replace('y="132" width="400" height="30"','y="200" width="400" height="100"')}${locs.map(l=>`<path d="M200 150L${l.x} ${l.y}" class="mroad"/>`).join('')}</svg>${locs.map(L=>{const l2=locLock(L);return`<button class="mk ${l2?'lk':''} mk-${L.k} ${L.x<70?'el':L.x>330?'er':''}" style="left:${L.x/4}%;top:${L.y/3}%" data-a="loc" data-v="${L.id}" aria-label="${L.n}${l2?`, locked: ${l2}`:''}"><span class="dot"></span><span class="lbl">${l2?ic('lock'):''}${L.s}</span></button>`}).join('')}</div>
- <div class="list" style="margin-top:12px">${locs.slice().sort((a,b)=>locMin(a)-locMin(b)).map(L=>{const l2=locLock(L),z=ZN.find(q=>q.id===L.id),subs=z?(SUBZ[z.id]||[]):[],open=subs.filter(s=>!subLock(z,s)).length;
-  return`<button class="it townb loc-row" data-a="loc" data-v="${L.id}"><span><b>${L.n}</b><span class="soft">${l2?`${ic('lock')}${l2}`:`${locLv(L)}${subs.length?` · ${open}/${subs.length} areas open`:''}`}</span></span></button>`}).join('')}</div>`}
+function regionH(id){const r=REG.find(q=>q.id===id);if(!r)return kingdomH();const lk=regLock(r),i=regInfo(r),g=goals();
+ const back=`<button class="btn sm ghost" data-a="regback">← Kingdom</button>`;
+ const hd=`<div class="ph"><div>${back}<h1 style="margin-top:4px">${r.n}</h1><span class="soft">Levels ${i.lo}–${i.hi} · ${i.locs.length} places</span></div></div><div class="card regban"><svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sceneGen(r.biome,r.id.length*13)}</svg><p>${r.d}</p></div>`;
+ if(lk)return hd+`<div class="card pad"><span class="lock">${ic('lock')}${lk}</span></div>`;
+ const locs=i.locs.slice().sort((a,b)=>locMin(a)-locMin(b));
+ const KT={zone:'Zone',dun:'Dungeon',town:'Town',camp:'Home',arena:'PvP',abyss:'Endless dungeon'};
+ const pins=locs.map((L,n)=>{const l2=locLock(L),f=l2?'lk':fit(locRange(L.id)),st=(g[L.id]||[]).some(t=>t.startsWith('Story'));return`<button class="rpin ${f} ${L.x<60?'el':L.x>340?'er':''}" style="left:${L.x/4}%;top:${L.y/3}%" data-a="loc" data-v="${L.id}" aria-label="${n+1}. ${L.n}"><span class="num">${n+1}</span>${st?'<span class="pst">★</span>':''}<span class="pl">${L.s}</span></button>`}).join('');
+ const rows=locs.map((L,n)=>{const l2=locLock(L),rg=locRange(L.id),f=l2?'':fit(rg),z=ZN.find(q=>q.id===L.id),gd=DUN.find(q=>q.id===L.id),subs=z?(SUBZ[z.id]||[]):[],open=subs.filter(s=>!subLock(z,s)).length,boss=subs.find(s=>s.boss),bossUp=boss&&!subLock(z,boss),gl=g[L.id]||[];
+  const d=(z&&z.d||gd&&gd.d||'').split(/(?<=[.!?])\s/)[0];
+  return`<button class="card locc ${l2?'lk':''}" data-a="loc" data-v="${L.id}"><span class="num ${f||'lk'}">${n+1}</span><span class="locb"><span class="loct"><b>${esc(L.n)}</b><span class="tag">${KT[L.k]||'Place'}</span></span><span class="soft">${esc(d)}</span><span class="chips">${l2?`<span class="lockc">${ic('lock')}${l2}</span>`:`${rg?`<span class="fit ${f}">${locLv(L)}</span>`:''}${subs.length>1?`<span>${open}/${subs.length} areas open</span>`:''}${bossUp?'<span class="bossc">Boss ready</span>':''}`}${gl.map(t=>`<span class="${t.startsWith('Story')?'storyc':''}">${esc(t.startsWith('Story')?'★ '+t:t)}</span>`).join('')}</span></span><span class="go">›</span></button>`}).join('');
+ return hd+`<div class="wmap rmap"><svg viewBox="0 0 400 300" class="wsvg" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="400" height="300" fill="#0c100c"/><g opacity=".55">${sceneGen(r.biome,r.id.length*13+5).replace('<rect width="400" height="160"','<rect width="400" height="300"').replace('y="132" width="400" height="30"','y="200" width="400" height="100"')}</g>${locs.map(l=>`<path d="M200 150L${l.x} ${l.y}" class="mroad"/>`).join('')}</svg>${pins}</div>
+ <div class="legend"><span><i class="lg good"></i>Good for you</span><span><i class="lg easy"></i>Easy</span><span><i class="lg hard"></i>Tough</span><span><i class="lg lk"></i>Locked</span></div>
+ <div class="list" style="margin-top:10px">${rows}</div>`}
 function keysH(){const k=Object.keys(S.keys||{}).filter(x=>KEYS[x]);if(!k.length)return'';return`<div class="card pad" style="margin-top:14px"><h3 style="margin:0 0 6px">Keys and relics</h3><div class="chips">${k.map(x=>`<span title="${KEYS[x].d}">${KEYS[x].n}</span>`).join('')}</div></div>`}
 
 // non-combat stat gains are capped per real day (unlimited adventures made them farmable)
@@ -2042,6 +2064,104 @@ function noteRecent(id,sub){if(id==='lair'||id==='queue')return;const k=id+':'+(
 // ---------- display case reward ----------
 function curatorH(){const all=[...ULTRA,...CURIO],got=all.filter(u=>(S.found||{})[u.name]).length;if(S.curator)return'<p class="good" style="margin:8px 0 0"><b>Curator of the Shire:</b> +15% magic find and +15% buttons found, forever.</p>';
  return got>=all.length?'<div class="actbar"><button class="btn pri" data-a="curator">Claim the Curator\'s reward</button></div>':`<p class="soft" style="margin:8px 0 0">Fill the whole case (${got}/${all.length}) to become Curator of the Shire: +15% magic find and +15% buttons found, forever.</p>`}
+// ---------- World Raid: one shared boss for the whole Shire, raid gear ----------
+const RAIDLV=15,RAIDR=8,RAIDA=3;
+Object.assign(SP,{
+ colossus:'<circle cx="50" cy="14" r="10"/><path d="M44 12h3M53 12h3"/><path d="M44 19q6-4 12 0"/><path d="M50 24v34"/><path d="M28 30h44"/><path d="M28 30q-12 14-14 30M72 30q12 14 14 30"/><circle cx="13" cy="62" r="5"/><circle cx="87" cy="62" r="5"/><path d="M50 58l-14 36M50 58l14 36"/><path d="M30 94h-8M70 94h8"/><path d="M40 2l4 4M60 2l-4 4M50 0v4"/><path d="M38 40l24 6M40 48l20-4" stroke-dasharray="2 3"/>',
+ stockpot:'<path d="M18 40h64l-6 50H24z"/><path d="M14 40h72"/><path d="M10 46q-6 0-6 8t8 6M90 46q6 0 6 8t-8 6"/><path d="M30 40q4-16 20-16t20 16"/><circle cx="50" cy="22" r="3"/><circle cx="38" cy="60" r="4"/><circle cx="62" cy="60" r="4"/><circle cx="39" cy="61" r="1.5" fill="currentColor"/><circle cx="61" cy="61" r="1.5" fill="currentColor"/><path d="M40 76q10-6 20 0"/><path d="M30 18q-4-8 2-14M50 12q-4-8 2-12M70 18q-4-8 2-14" stroke-dasharray="3 3"/>',
+ leviathan:'<path d="M6 70q14-30 34-20t30-12q16-10 24 4q-10 2-12 10q6 6 2 10q-10-2-16 6q-8 14-30 12T6 70z"/><circle cx="78" cy="42" r="3"/><path d="M84 52l6 2M82 56l6 4" /><path d="M24 62l4-8 4 8 4-8 4 8"/><path d="M70 30l-4-12h18l-4 12"/><path d="M68 30h18"/><path d="M14 80q-8 8-12 4M30 82q-2 10-8 12"/><rect x="40" y="70" width="14" height="10" rx="1"/><path d="M43 74h8M43 77h6"/>'});
+const RAIDB=[
+ {n:'The Grumbling Colossus',sp:'colossus',bio:'mtn',d:'A giant made of every complaint the Shire ever filed. It has been asleep under the Lumpy Mountains. It is awake now, and it has notes.',mech:'Every third round it stomps, shaking the ground for damage your armor can\'t block.',wpn:'Colossus Knuckle'},
+ {n:'Big Soup, the Colossal Stockpot',sp:'stockpot',bio:'field',d:'The village soup pot, left on the stove for nine hundred years. It is now large, warm and furious. It contains at least one entire cow.',mech:'Every third round it boils over, scalding you and draining a quarter of your MP.',wpn:'The Ladle of Big Soup'},
+ {n:'The Tax Leviathan',sp:'leviathan',bio:'coast',d:'Something vast rises from the Soggy Coast, wearing a visor. It is here to collect. It always collects.',mech:'Every third round it audits you, taking 12% of your max HP as a penalty fee.',wpn:"The Leviathan's Red Pen"}];
+SCN.raid=sceneGen('bad',77);
+// raid gear: reference stats at level 35, scaled to your level when awarded
+SETS.raid={dun:'raid',n:'The Colossal Regalia',items:[
+ {slot:'head',base:'Crown',name:'Crown of the Fallen Giant',lv:15,armor:30,mods:{all:9,hpP:10}},
+ {slot:'body',base:'Cardigan',name:'Colossus-Plate Cardigan',lv:15,armor:48,mods:{hp:130,refl:12}},
+ {slot:'legs',base:'Trousers',name:'Trousers of Tremendous Stature',lv:15,armor:34,mods:{brawn:10,sass:10,dodge:6}},
+ {slot:'offhand',base:'Pot Lid',name:'Stockpot Lid of Warding',lv:15,armor:22,mods:{dmgP:18,spellP:18}},
+ {slot:'neck',base:'Pendant',name:'Leviathan Tooth Pendant',lv:15,mods:{crit:10,mf:40,gf:40}},
+ {slot:'ring',base:'Signet',name:'Signet of the Raid Party',lv:15,mods:{all:7,ls:4}}],
+ bon:{2:{dmgP:15,hpP:10},4:{crit:10,all:10,dbl:8},6:{dmgP:30,spellP:30,refl:15,ls:5}}};
+const RAIDW={
+ melee:{slot:'weapon',base:'Knuckle',name:'Colossus Knuckle',min:46,max:74,mods:{brawn:22,crit:12,dmgP:45,dbl:8}},
+ spell:{slot:'weapon',base:'Ladle',name:'The Ladle of Big Soup',min:30,max:52,mods:{weird:24,spellP:70,mpr:5,hpP:10}},
+ verbal:{slot:'weapon',base:'Pen',name:"The Leviathan's Red Pen",min:34,max:58,mods:{sass:24,crit:16,spellP:50,dmgP:20}}};
+function raidScale(t,lv){const k=Math.max(.45,lv/35),sc=v=>Math.max(1,Math.round(v*k)),mods={};for(const x in t.mods)mods[x]=sc(t.mods[x]);
+ const it={slot:t.slot,base:t.base,name:t.name,r:'raid',ilvl:lv+5,req:Math.min(LVCAP,Math.max(RAIDLV,lv)),mods};if(t.min){it.min=sc(t.min);it.max=sc(t.max)}if(t.armor)it.armor=sc(t.armor);return it}
+const raidPiece=(lv,name)=>{const s=SETS.raid.items,have=new Set([...S.bag,...Object.values(S.eq||{})].filter(Boolean).map(x=>x.name)),fresh=s.filter(i=>!have.has(i.name)),i=name?s.find(x=>x.name===name):pick(fresh.length?fresh:s);return mk({...raidScale(i,lv),set:'raid'})};
+const raidWeapon=lv=>mk(raidScale(RAIDW[CLS[S.cls].kind]||RAIDW.melee,lv));
+const RD={cur:null,left:null,top:[],err:'',busy:false,loaded:0};
+const raidOn=()=>!!(window.SUPA&&window.SUPA.raid&&window.SUPA.uid);
+const raidName=()=>(S.name||'Someone').slice(0,24);
+// a rough guess of what an attempt does, used to size the offline raid
+function raidEst(){const d=D(),c=CLS[S.cls],per=c.kind==='melee'?(d.dmin+d.dmax)/2:(3+(c.kind==='spell'?d.st.weird:d.st.sass)*.6+S.lv)*d.sp*1.5;return Math.max(200,Math.round(per*(1+d.crit/100)*(1+d.dbl/200)*RAIDR*.9))}
+function raidLocal(){let r=S.raid;const t=today();
+ if(!r){const m=Math.round(raidEst()*2.5*9);r=S.raid={boss:0,gen:1,hp:m,max:m,dmg:0,day:'',hits:0,killed:''}}
+ if(r.killed&&r.killed!==t){const nx=Math.round((r.avg||raidEst()*2.5)*9*(1+.1*r.gen));Object.assign(r,{boss:(r.boss+1)%RAIDB.length,gen:r.gen+1,hp:nx,max:nx,dmg:0,killed:''})}
+ return r}
+const raidLeft=()=>raidOn()?(RD.left==null?RAIDA:RD.left):(S.raid&&S.raid.day===today()?Math.max(0,RAIDA-S.raid.hits):RAIDA);
+const raidCur=()=>raidOn()?RD.cur:raidLocal();
+async function raidLoad(force){if(!raidOn()){RD.loaded=Date.now();return}if(RD.busy||(!force&&Date.now()-RD.loaded<15000))return;RD.busy=true;const R0=window.SUPA.raid;
+ try{RD.cur=await R0.cur();RD.left=await R0.left(RD.cur.id);RD.top=await R0.top(RD.cur.id);RD.err='';
+  const unc=await R0.unclaimed();for(const id of unc){try{const c=await R0.claim(id);raidLoot(c)}catch(e){}}}
+ catch(e){RD.err='The raid board is not answering right now. Try again in a moment.'}
+ RD.busy=false;RD.loaded=Date.now();if(S&&(S.view==='raid'||S.view==='map'))render()}
+function raidLoot(c){// c: {dmg,rank,n,boss,gen}
+ const lv=Math.max(RAIDLV,S.lv),b=RAIDB[c.boss%RAIDB.length]||RAIDB[0],top3=c.rank<=3,out=[],give=it=>{out.push(addItem(it)?nm(it):`${nm(it)} (sent to Lost & Found)`);setTimeout(()=>powerUp(it,0,'Raid gear!'),300)};
+ give(raidPiece(lv));if(top3||Math.random()<.2||M('mf'))give(raidWeapon(lv));if(c.rank===1)give(raidPiece(lv));
+ const btn=Math.round(lv*150*(top3?2:1)*(1+(c.gen-1)*.1)),sig=top3?5:3;S.btn+=btn;S.sig=(S.sig||0)+sig;cntInc('raids',1);
+ S.raidLog=[`<b>${b.n}</b> (generation ${c.gen}) is down! You placed #${c.rank} of ${c.n} with ${(+c.dmg).toLocaleString()} damage.`,`You get ${out.join(', ')}, ${btn.toLocaleString()} buttons and ${sig} sigils.`];
+ toast(`<p class="r-raid"><b>Raid victory!</b></p><p>${S.raidLog.join(' ')}</p>`)}
+async function raidGo(){if(S.lv<RAIDLV&&!isMod){toast(`<p>The raid is for level ${RAIDLV} and up.</p>`);return}if(S.hp<=0){toast('<p>You are Beaten Up. Heal first.</p>');return}
+ let hp,max,rid=0,boss,gen;
+ if(raidOn()){if(RD.busy)return;await raidLoad(true);const c=RD.cur;if(!c){toast('<p>The raid board is not answering. Try again in a moment.</p>');return}
+  if(c.killed){toast('<p>This boss is already down. The next one arrives soon.</p>');render();return}if(RD.left<=0&&!isMod){toast('<p>No raid attempts left today. Come back tomorrow.</p>');render();return}
+  hp=+c.hp;max=+c.max;rid=c.id;boss=c.boss;gen=c.gen}
+ else{const r=raidLocal();if(r.killed){toast('<p>This boss is already down. The next one arrives tomorrow.</p>');return}if(raidLeft()<=0&&!isMod){toast('<p>No raid attempts left today. Come back tomorrow.</p>');return}hp=r.hp;max=r.max;boss=r.boss;gen=r.gen}
+ const B=RAIDB[boss%RAIDB.length],ml=S.lv+3,f={n:B.n,sp:B.sp,lv:ml,hp,max,hp0:hp,atk:Math.round((2+ml*1.4)*1.6*MA(ml)*(1+(gen-1)*.05)),xp:0,b:[0,0],raid:1,rid,rboss:boss%RAIDB.length,gen,z:'raid',over:false,round:0,stun:0,dot:null,weak:0,shield:0,absorb:0};
+ S.fight=f;S.view='fight';S.dun=null;S.log=[`<p class="r-raid"><b>WORLD RAID</b></p><p><b class="r-raid">${f.n}</b> towers over you. ${raidOn()?'Everyone in the Shire is chipping at the same health bar.':'This is your own offline raid.'} <span class="soft">(You get ${RAIDR} rounds. Every point of damage counts. ${B.mech})</span></p>`];render()}
+function raidMech(f){if(f.round%3)return;const d=D(),b=f.rboss;
+ if(b===0){const x=Math.round(f.atk*.7);S.hp-=x;L.push(`<p class="dmg">${f.n} stomps! The ground hits you for <b>${x}</b>. Armor does nothing against the ground.</p>`)}
+ else if(b===1){const x=Math.round(f.atk*.45),m=Math.floor(S.mp*.25);S.hp-=x;S.mp-=m;L.push(`<p class="dmg">${f.n} boils over! You are scalded for <b>${x}</b> and lose ${m} MP to the steam.</p>`)}
+ else{const x=Math.round(d.hp*.12);S.hp-=x;L.push(`<p class="dmg">${f.n} audits you. Penalty fee: <b>${x}</b> HP.</p>`)}}
+function raidEnd(died){const f=S.fight;if(!f||f.rdone)return;f.rdone=1;f.over=true;const dmg=Math.max(0,f.hp0-Math.max(0,f.hp));
+ if(died){S.hp=1;L.push(`<p class="dmg">${f.n} flattens you. Friendly raid medics drag you out with 1 HP and no fee.</p>`)}
+ L.push(`<p class="good"><b>Attempt over.</b> You dealt <b>${dmg.toLocaleString()}</b> damage to ${f.n}.</p>`);f.dealt=dmg;
+ if(raidOn()){f.sending=1;window.SUPA.raid.hit(f.rid,dmg,raidName()).then(r=>{f.sending=0;f.sent=r;RD.left=r.left;if(RD.cur&&+RD.cur.id===+f.rid){RD.cur.hp=r.hp;if(r.killed)RD.cur.killed=1}
+   if(r.killed)S.log.push(`<p class="r-raid"><b>You landed the final blow!</b> ${f.n} is down. Loot is on its way.</p>`);raidLoad(true);render()})
+  .catch(e=>{f.sending=0;f.err=/limit/.test(e.message)?'You were out of attempts for today, so this one did not count.':/over/.test(e.message)?'Someone else finished the boss while you were swinging. Your earlier damage still counts for loot.':'The raid board did not answer, so this attempt was not recorded.';S.log.push(`<p class="soft">${f.err}</p>`);raidLoad(true);render()})}
+ else{const r=raidLocal(),t=today();if(r.day!==t){r.day=t;r.hits=0}r.hits++;r.dmg+=dmg;if(!r.cal||dmg<r.hp){r.n=(r.n||0)+1;r.avg=Math.round(((r.avg||dmg)*(r.n-1)+dmg)/r.n)}
+  if(!r.cal){r.cal=1;r.max=Math.max(1000,dmg*9);r.hp=r.max}r.hp=Math.max(0,r.hp-dmg);
+  if(r.hp<=0){r.killed=t;L.push(`<p class="r-raid"><b>${f.n} is down!</b></p>`);setTimeout(()=>{raidLoot({dmg:r.dmg,rank:1,n:1,boss:r.boss,gen:r.gen});render()},50)}}}
+function raidBar(f){return`${f.sending?'<span class="soft">Sending your damage to the raid board…</span>':''}<button class="btn pri" data-a="raidgo" ${raidLeft()<=0||S.hp<=0||f.sending?'disabled':''}>Attack again · ${raidLeft()} left today</button><button class="btn" data-a="view" data-v="raid">Raid board</button>`}
+function raidBan(){if(S.lv<RAIDLV-3&&!isMod)return'';const c=raidCur(),on=raidOn();if(on&&!RD.loaded)setTimeout(()=>raidLoad(),0);
+ const B=c?RAIDB[c.boss%RAIDB.length]:RAIDB[0],pct=c&&c.max?Math.max(0,Math.round(c.hp/c.max*100)):100,lk=S.lv<RAIDLV&&!isMod;
+ return`<button class="card raidban" data-a="view" data-v="raid"><span class="rbspr">${spr(B.sp)}</span><span class="rbb"><span class="soft">World raid${on?' · the whole Shire':' · offline'}</span><b class="r-raid">${B.n}</b>${c&&c.killed?'<span class="good">Defeated! Claim your loot on the raid board.</span>':`${meter(pct,100)}<span class="soft">${pct}% health left${lk?` · unlocks at level ${RAIDLV}`:` · ${raidLeft()} of ${RAIDA} attempts left today`}</span>`}</span>${ic('chev')}</button>`}
+function raidH(){if(raidOn()&&Date.now()-RD.loaded>15000)setTimeout(()=>raidLoad(),0);const on=raidOn(),c=raidCur(),lk=S.lv<RAIDLV&&!isMod;
+ if(on&&!c)return`<div class="ph"><div><h1>World Raid</h1></div></div><div class="card pad"><p class="soft">${RD.err||'Finding the raid boss…'}</p>${RD.err?'<button class="btn" data-a="raidref">Try again</button>':''}</div>`;
+ const B=RAIDB[c.boss%RAIDB.length],pct=c.max?Math.max(0,c.hp/c.max*100):100,left=raidLeft(),lv=Math.max(RAIDLV,S.lv);
+ const top=on?RD.top:[{name:raidName(),dmg:S.raid?S.raid.dmg:0}],me=raidName();
+ const loot=[...SETS.raid.items.map(i=>raidScale(i,lv)),raidScale(RAIDW[CLS[S.cls].kind]||RAIDW.melee,lv)].map(it=>`<div class="rloot r-b-raid">${ico(it.slot)}<span><b class="r-raid">${it.name}</b><span class="soft">${SLOTN[it.slot]}${it.min?` · ${it.min}–${it.max} dmg`:''}${it.armor?` · ${it.armor} armor`:''} · ${Object.entries(it.mods).map(([k,v])=>fm(k,v)).join(', ')}</span></span></div>`).join('');
+ return`<div class="ph"><div><button class="btn sm ghost" data-a="view" data-v="map">← Map</button><h1 style="margin-top:4px">World Raid</h1><span class="soft">${on?'One boss, one health bar, the whole Shire hitting it.':'Playing offline: this is your own private raid. Sign in to join the Shire-wide one.'}</span></div></div>
+ <div class="card raidhero"><div class="stage">${scene('raid')}<div class="arena"><div class="fighter">${spr(B.sp)}</div></div></div>
+  <div class="pad"><span class="soft">Generation ${c.gen}${c.gen>1?' · tougher than the last':''}</span><h2 class="r-raid" style="margin:2px 0 6px">${B.n}</h2><p style="margin:0 0 10px">${B.d}</p>
+  ${c.killed?`<p class="good"><b>Defeated!</b> Everyone who hit it gets raid loot. The next boss arrives ${on?'about 6 hours after the kill':'tomorrow'}.</p>`:`<div class="row"><b>${Math.max(0,+c.hp).toLocaleString()} / ${(+c.max).toLocaleString()}</b><span class="soft">${pct.toFixed(1)}%</span></div>${meter(c.hp,c.max)}`}
+  <p class="soft" style="margin:10px 0 0">${B.mech}</p>
+  <div class="actbar" style="margin-top:12px"><button class="btn pri" data-a="raidgo" ${lk||left<=0||c.killed||S.hp<=0||RD.busy?'disabled':''}>${lk?`Unlocks at level ${RAIDLV}`:left<=0?'No attempts left today':`Attack · ${left} of ${RAIDA} attempts left`}</button>${on?'<button class="btn" data-a="raidref">Refresh</button>':''}</div>
+  ${S.hp<=0?'<p class="dmg">You are Beaten Up. Heal first.</p>':''}${RD.err?`<p class="soft">${RD.err}</p>`:''}</div></div>
+ ${S.raidLog?`<div class="card pad r-b-raid" style="margin-top:12px"><b class="r-raid">Last raid</b><p style="margin:4px 0 0">${S.raidLog.join(' ')}</p></div>`:''}
+ <h3 class="sh" style="margin:18px 0 8px">Top damage</h3><div class="card"><ol class="rtop">${top.length?top.map((t,i)=>`<li class="${t.name===me?'me':''}"><span>${i+1}. ${esc(t.name)}</span><b>${(+t.dmg).toLocaleString()}</b></li>`).join(''):'<li class="soft">Nobody has hit it yet. Be first.</li>'}</ol></div>
+ <h3 class="sh" style="margin:18px 0 8px">How it works</h3><div class="card pad"><ul class="rules">
+  <li>${RAIDA} attempts a day, ${RAIDR} rounds each. You can't run, but you can't lose buttons either.</li>
+  <li>Your damage is added to the boss's ${on?'shared ':''}health bar. When it hits zero, everyone who helped gets loot.</li>
+  <li>Everyone gets a piece of <b class="r-raid">${SETS.raid.n}</b>, plus ${(lv*150).toLocaleString()}+ buttons and 3 sigils.</li>
+  <li>Top 3 damage get a guaranteed <b class="r-raid">raid weapon</b> for your class and 5 sigils. Everyone else has a 20% chance. First place gets a bonus set piece.</li>
+  <li>Raid gear scales to your level when it drops. Each boss after the first is tougher.</li></ul></div>
+ <h3 class="sh" style="margin:18px 0 8px">Raid loot · at your level</h3><div class="rlootl">${loot}</div>
+ <div class="card pad" style="margin-top:10px"><b class="r-raid">${SETS.raid.n}</b> set bonus<br>${Object.entries(SETS.raid.bon).map(([n,b])=>`<span class="soft">${n} pieces: ${Object.entries(b).map(([k,v])=>fm(k,v)).join(', ')}</span>`).join('<br>')}</div>`}
+function raidAct(a){if(a==='raidgo')raidGo();if(a==='raidref'){RD.err='';raidLoad(true)}}
 // ---------- endgame and roster views ----------
 function abyssCard(){const lock=S.lv<ABYLV&&!isMod,best=S.abyssBest||0,top=isMod?best+25:best+1;
  return`<div class="card pad abyss"><div class="ph" style="margin:0 0 6px"><div><h2>The Abyss</h2><span class="soft">Endless. Every tier hits harder, and every few tiers adds another curse.</span></div><span class="pill">${ic('gem')}Best: tier ${best}</span></div>
@@ -2158,17 +2278,17 @@ function pointsBanner(){return S.sp||S.skp?`<div class="notice"><span>You have $
 function mapH(){const L=S.loc&&LOCS.find(x=>x.id===S.loc);return`${runBar()}${ascBanner()}${storyBanner()}${dunBanner()}${pointsBanner()}${L?locH(L):S.reg?regionH(S.reg):kingdomH()}`}
 
 function fightH(){const f=S.fight,d=D(),acts=SK[S.cls].filter(s=>s.t==='a'&&rk(s.id)),cons=Object.keys(CONS).filter(k=>S.cons[k]);
- const chips=[f.stun&&'Stunned',f.dot&&'Depreciating',f.weak&&'Weakened',f.shield&&`Soup Shield · ${f.shield}`,f.absorb&&`Shield · ${f.absorb}`,f.pois&&`Poisoned ×${f.pois}`,f.expose&&'Exposed',f.pep&&'Pep talk',f.mob&&`${f.mob.alive} of ${f.mob.n} standing`,f.ultra&&`Leaves in ${Math.max(0,5-f.round)} rounds`,...(f.dun&&S.dun&&S.dun.id==='abyss'?S.dun.cur.map(k=>`Curse: ${CURSE[k][0]}`):[]),f.dun&&S.dun&&S.dun.hpm&&`Monster HP ×${S.dun.hpm}`].filter(Boolean);
- const head=f.pvp?`<div><h2>The Arena</h2><span class="soft">Round ${f.round+1} · ghost duel</span></div>`:f.dun&&S.dun?`<div><h2>${S.dun.id==='abyss'?'The Abyss':DUN.find(x=>x.id===S.dun.id).n}</h2><span class="soft">${S.dun.id==='abyss'?'Tier '+S.dun.tier:DIFF[S.dun.di].n} · room ${S.dun.room} of ${DROOMS}</span></div><div class="pips">${rep(DROOMS,i=>`<i class="${i<S.dun.room?'on':''} ${i===DROOMS-1?'boss':''}"></i>`)}</div>`:`<div><h2>${zoneName(f.z)}</h2><span class="soft">${f.sub&&subOf(f.z,f.sub)?subOf(f.z,f.sub).n+' · ':''}Round ${f.round+1}</span></div>`;
+ const chips=[f.stun&&'Stunned',f.dot&&'Depreciating',f.weak&&'Weakened',f.shield&&`Soup Shield · ${f.shield}`,f.absorb&&`Shield · ${f.absorb}`,f.pois&&`Poisoned ×${f.pois}`,f.expose&&'Exposed',f.pep&&'Pep talk',f.mob&&`${f.mob.alive} of ${f.mob.n} standing`,f.ultra&&`Leaves in ${Math.max(0,5-f.round)} rounds`,f.raid&&`Dealt ${Math.max(0,f.hp0-f.hp).toLocaleString()}`,...(f.dun&&S.dun&&S.dun.id==='abyss'?S.dun.cur.map(k=>`Curse: ${CURSE[k][0]}`):[]),f.dun&&S.dun&&S.dun.hpm&&`Monster HP ×${S.dun.hpm}`].filter(Boolean);
+ const head=f.raid?`<div><h2>World Raid</h2><span class="soft">Round ${Math.min(f.round+1,RAIDR)} of ${RAIDR} · generation ${f.gen}</span></div><div class="pips">${rep(RAIDR,i=>`<i class="${i<f.round?'on':''}"></i>`)}</div>`:f.pvp?`<div><h2>The Arena</h2><span class="soft">Round ${f.round+1} · ghost duel</span></div>`:f.dun&&S.dun?`<div><h2>${S.dun.id==='abyss'?'The Abyss':DUN.find(x=>x.id===S.dun.id).n}</h2><span class="soft">${S.dun.id==='abyss'?'Tier '+S.dun.tier:DIFF[S.dun.di].n} · room ${S.dun.room} of ${DROOMS}</span></div><div class="pips">${rep(DROOMS,i=>`<i class="${i<S.dun.room?'on':''} ${i===DROOMS-1?'boss':''}"></i>`)}</div>`:`<div><h2>${zoneName(f.z)}</h2><span class="soft">${f.sub&&subOf(f.z,f.sub)?subOf(f.z,f.sub).n+' · ':''}Round ${f.round+1}</span></div>`;
  let bar;
  if(f.over){if(f.dun){const r=S.dun;bar=!r||r.dead?'<button class="btn pri" data-a="view" data-v="map">Back to the map</button>':r.done?(r.id==='abyss'?`<button class="btn pri" data-a="abyss" data-v="${r.tier+1}" ${S.adv<1&&!M('inf')?'disabled':''}>Descend to tier ${r.tier+1}</button><button class="btn" data-a="leave">Back to the map</button>`:`<button class="btn pri" data-a="dun" data-v="${r.id}" ${S.adv<1&&!M('inf')?'disabled':''}>Run it again</button><button class="btn" data-a="leave">Back to the map</button>`):`<button class="btn pri" data-a="deeper" ${S.adv<1&&!M('inf')?'disabled':''}>Go deeper · room ${r.room+1}</button><button class="btn" data-a="view" data-v="bag">Check bag</button><button class="btn" data-a="leave">Leave dungeon</button>`}
-  else if(f.pvp)bar=`<button class="btn pri" data-a="tab" data-v="mapTab:arena">Back to the arena</button>`;else bar=`<button class="btn pri" data-a="go" data-v="${f.z}:${f.sub||''}" ${S.hp<=0||f.boss||f.zboss||f.marge?'disabled':''}>Adventure again</button>${f.boss||f.zboss||f.marge||RUN?'':runBtns(f.z+':'+(f.sub||''))}<button class="btn" data-a="loc" data-v="${f.z}">Back</button>${S.sp||S.skp?'<button class="btn" data-a="view" data-v="hero">Spend points</button>':''}`}
+  else if(f.raid)bar=raidBar(f);else if(f.pvp)bar=`<button class="btn pri" data-a="tab" data-v="mapTab:arena">Back to the arena</button>`;else bar=`<button class="btn pri" data-a="go" data-v="${f.z}:${f.sub||''}" ${S.hp<=0||f.boss||f.zboss||f.marge?'disabled':''}>Adventure again</button>${f.boss||f.zboss||f.marge||RUN?'':runBtns(f.z+':'+(f.sub||''))}<button class="btn" data-a="loc" data-v="${f.z}">Back</button>${S.sp||S.skp?'<button class="btn" data-a="view" data-v="hero">Spend points</button>':''}`}
  else bar=`<button class="btn auto ${autoOn?'on':''}" data-a="auto" aria-pressed="${autoOn}">${autoOn?'Auto: on':'Auto'}</button><button class="btn pri" data-a="act" data-v="atk">Attack</button>${acts.map(s=>`<button class="btn" data-a="act" data-v="${s.id}" ${S.mp<mpc(s)?'disabled':''}>${s.n} <span class="mp">${mpc(s)} MP</span></button>`).join('')}
   ${cur('nopot')||f.pvp?'':`<details class="dd"><summary class="btn" ${cons.length?'':'aria-disabled="true"'}>${ic('flask')}Items ${ic('chev')}</summary><div class="ddm">${cons.length?cons.map(k=>`<button data-a="act" data-v="${k}"><span>${CONS[k].n}</span><span class="soft">×${S.cons[k]}</span></button>`).join(''):'<span class="soft" style="padding:8px">No potions left.</span>'}</div></details>`}
   <button class="btn ghost" data-a="act" data-v="run" ${bossy(f)?'disabled':''}>${S.dun?'Flee dungeon':'Run away'}</button>`;
  return`${runBar()}${f.over&&!RUN&&!f.pvp&&(()=>{const y=story(),mc=CH[y.mq.ch];return mc&&y.mq.stage==='active'&&ready(mc.o,y.mq.start)})()?storyBanner():''}<div class="fhead">${head}</div><div class="stage">${sceneOf(f.z)}<div class="arena">
  <div class="fighter">${curPet()?`<div class="petmini" title="${esc(curPet().name)}">${spr(PETS[curPet().k].sp,64)}</div>`:''}${heroSpr(S.cls,160,S.eq)}<div class="plate"><b>${esc(S.name)}</b><div class="row"><span>HP</span><span>${S.hp}/${d.hp}</span></div>${meter(S.hp,d.hp)}</div></div>
- <div class="fighter ${f.round&&!f.over?'hit':''}" style="${f.hp<=0?'opacity:.4':''}">${spr(f.sp)}<div class="plate"><b class="${f.ultra?'r-ultra':bossy(f)?'r-unique':f.elite?'r-magic':''}">${f.n}</b><div class="row"><span>Level ${f.lv}</span><span>${Math.max(0,f.hp)}/${f.max}</span></div>${meter(f.hp,f.max)}</div></div></div></div>
+ <div class="fighter ${f.round&&!f.over?'hit':''}" style="${f.hp<=0?'opacity:.4':''}">${spr(f.sp)}<div class="plate"><b class="${f.raid?'r-raid':f.ultra?'r-ultra':bossy(f)?'r-unique':f.elite?'r-magic':''}">${f.n}</b><div class="row"><span>Level ${f.lv}</span><span>${Math.max(0,f.hp)}/${f.max}</span></div>${meter(f.hp,f.max)}</div></div></div></div>
  ${chips.length?`<div class="chips">${chips.map(c=>`<span>${c}</span>`).join('')}</div>`:''}<div class="log" id="log" aria-live="polite">${S.log.join('')}</div><div class="actbar fbar">${bar}</div>`}
 
 function ncH(){const n=NC[S.nc.z][S.nc.i];return`${runBar()}<div class="fhead"><div><h2>${n.t}</h2><span class="soft">${zoneName(S.nc.z)}</span></div></div><div class="card" style="overflow:hidden">${sceneOf(S.nc.z).replace('<svg','<svg style="display:block;width:100%;height:auto"')}<div class="pad"><p style="margin-top:0;font-size:17px">${n.d}</p>${S.log.length?`<div class="log">${S.log.join('')}</div>`:''}
@@ -2224,7 +2344,7 @@ function createH(){return`<div class="create"><div style="text-align:center"><h1
  <div class="wrapb"><button class="btn pri" data-a="start" style="min-width:220px">Begin adventuring</button>${Object.keys(ROS.chars).length?'<button class="btn" data-a="cancelnew">Cancel</button>':''}<button class="btn ghost" data-a="restoreopen">Restore from a backup code</button></div>${restoreOpen?restoreBox():''}</div></div>`}
 
 function mainH(){if(!S||creating)return createH();
- switch(S.view){case'story':return storyH();case'talk':if(S.talk)return talkH();break;case'chars':return charsH();case'help':return helpH();case'chat':return chatH();case'asc':return ascH();case'news':return newsH();case'lb':return lbH();case'flea':return fleaH();case'gems':return gemsH();case'forge':return forgeH();case'backup':return backupH();case'fight':return fightH();case'nc':return ncH();case'hero':return heroH();case'emporium':return emporiumH();case'skills':return skillsH();case'bag':return bagH();case'shop':return shopH();case'mod':if(isMod)return modH()}
+ switch(S.view){case'story':return storyH();case'talk':if(S.talk)return talkH();break;case'chars':return charsH();case'help':return helpH();case'chat':return chatH();case'asc':return ascH();case'news':return newsH();case'lb':return lbH();case'flea':return fleaH();case'gems':return gemsH();case'forge':return forgeH();case'backup':return backupH();case'fight':return fightH();case'nc':return ncH();case'hero':return heroH();case'emporium':return emporiumH();case'raid':return raidH();case'skills':return skillsH();case'bag':return bagH();case'shop':return shopH();case'mod':if(isMod)return modH()}
  return mapH()}
 function render(){
  if(S&&!['fight','nc'].includes(S.view)&&S.log.length){toast(S.log.join(''));S.log=[]}
@@ -2285,6 +2405,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');
  if(['renm','renmgo','renmok'].includes(a))renameAct(a);
  if(a==='mobbuy')mobBuy(v);
  if(['bulkask','bulkno','bulkgo'].includes(a))bulkAct(a,v);
+ if(['raidgo','raidref'].includes(a)){raidAct(a);if(a==='raidgo')return}
  if(['mtake','msell','mtakeall','msellall'].includes(a))mailAct(a,v);
  if(a==='tskip'&&S.talk){const T=S.talk;let j=T.i+1;while(j<T.s.length-1&&Array.isArray(T.s[j]))j++;T.i=j;T.reply=null}
  if(['gsel','gbuy','gfuse','gins','gpop','gpops','gdrill'].includes(a)){S.gems=S.gems||{};gemAct(a,v)}
