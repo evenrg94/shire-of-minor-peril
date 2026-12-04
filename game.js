@@ -956,6 +956,7 @@ function ascH(){ascInit(S);const A=S.asc,tab=S.ascTab||'ascend',rw=ascReward(),c
  return`<div class="ph"><h1>Ascension</h1>${seg}</div>${body}`}
 // ---------- what's new ----------
 const NEWS=[
+ {v:38,d:'Dec 4',t:'Set viewer',i:['Tap View full set on any set item to open the whole set: a picture and stats for every piece, which ones you are wearing or carrying, where the set drops, and each bonus tier with how many more pieces you need.']},
  {v:37,d:'Dec 4',t:'See your set bonuses',i:['Open any set item (including Raid gear) to see the whole set: every piece, which ones you are wearing (✓) or carrying, how many you need, and every bonus, with the active ones lit up.']},
  {v:36,d:'Dec 4',t:'Bigger bags, better bulk',i:['Your bag now holds 100 items (up from 40), plus any extra space from perks and gear.','Bulk sell and bulk salvage now have a checkbox for every rarity, from Common to Raid, with a count of how many of each you are carrying. Tick the ones you want gone. Keep upgrades still protects anything better than what you are wearing, and you are warned before selling Set, Legendary, Ultra Rare or Raid items.']},
  {v:35,d:'Dec 4',t:'Auto-adventure fix',i:['Fixed: Auto ×5, ×10 and Until stopped did nothing when your bag was full. They now keep going and new loot goes to Lost & Found (up to 100 items). They only stop when both are full.','When auto-adventure stops early (defeated, out of potions, everything full), a message now pops up telling you why.']},
@@ -1629,10 +1630,26 @@ function mailAct(a,v){const m=S.mail=S.mail||[];S.mailNew=0;
 
 // set panel shown on any set item: pieces, what you own, bonuses and which are active
 function setPanel(it){const st=SETS[it.set];if(!st)return'';const eq=Object.values(S.eq||{}).filter(Boolean),on=new Set(eq.filter(x=>x.set===it.set).map(x=>x.name)),bag=new Set(S.bag.filter(x=>x.set===it.set).map(x=>x.name)),n=on.size,tot=st.items.length,cls=it.r==='raid'?'r-raid':'r-set';
- return`<div class="setp"><div class="row" style="gap:8px"><b class="${cls}">${st.n}</b><span class="soft">${n} of ${tot} equipped</span></div>
+ return`<div class="setp"><div class="row" style="gap:8px"><b class="${cls}">${st.n}</b><span class="soft">${n} of ${tot} equipped</span><button class="btn sm" data-a="setv" data-v="${it.set}" style="margin-left:auto">View full set ›</button></div>
  <ul class="setl">${st.items.map(i=>`<li class="${on.has(i.name)?'on':''}"><span>${on.has(i.name)?'✓':bag.has(i.name)?'•':'○'}</span>${i.name} <span class="soft">${SLOTN[i.slot]||i.slot}${!on.has(i.name)&&bag.has(i.name)?' · in your bag':''}</span></li>`).join('')}</ul>
  ${Object.entries(st.bon).map(([k,b])=>`<div class="setb ${n>=+k?'on':''}"><b>${k} pieces${n>=+k?' · active':''}</b> ${Object.entries(b).map(([m,v])=>fm(m,v)).join(', ')}</div>`).join('')}
  <div class="soft" style="font-size:12.5px">Bonuses stack: wearing ${tot} pieces gives you every bonus above.</div></div>`}
+
+// full-screen set viewer
+let setView=null;
+function setSrc(k){const st=SETS[k];if(k==='raid'||st.dun==='raid')return'Drops from the World Raid boss (level 15+)';if(st.dun==='mob')return'Earned from the Gutterborough mob';const d=(typeof DUN!=='undefined'?DUN:[]).find(x=>x.id===st.dun);return d?`Drops in ${d.n} (dungeon)`:'Rare drop'}
+function setTpl(k,i){const lv=Math.max(k==='raid'?RAIDLV:1,S.lv);if(k==='raid'&&typeof raidScale==='function')return raidScale(i,lv);return{...i,mods:{...i.mods}}}
+function setViewH(){const k=setView,st=SETS[k];if(!st)return'';const eq=Object.values(S.eq||{}).filter(Boolean),on=new Map(eq.filter(x=>x.set===k).map(x=>[x.name,x])),bag=new Map(S.bag.filter(x=>x.set===k).map(x=>[x.name,x])),n=on.size,tot=st.items.length,rar=k==='raid'?'raid':'set';
+ const piece=i=>{const own=on.get(i.name)||bag.get(i.name),t=own||setTpl(k,i),state=on.has(i.name)?'Equipped':bag.has(i.name)?'In your bag':'Not found yet';
+  return`<div class="svp ${on.has(i.name)?'on':own?'own':''}">${itemIco({...t,r:rar})}<div class="svpb"><b class="r-${rar}">${i.name}</b><span class="soft">${SLOTN[i.slot]||i.slot} · <span class="${on.has(i.name)?'good':''}">${state}</span></span>
+  <span class="svst">${t.min?`<span>Damage ${t.min}–${t.max}</span>`:''}${t.armor?`<span>Armor ${t.armor}</span>`:''}${Object.entries(t.mods||{}).map(([m,v])=>`<span class="r-magic">${fm(m,v)}</span>`).join('')}</span>${own?'':`<span class="soft" style="font-size:12px">${k==='raid'?`Stats at your level`:'Stats grow when it drops at a higher level'}</span>`}</div></div>`};
+ return`<div class="setov"><div class="setcard" role="dialog" aria-modal="true" aria-label="${st.n}">
+ <div class="row svh"><div><span class="soft">${rar==='raid'?'Raid set':'Item set'} · ${tot} pieces</span><h2 class="r-${rar}" style="margin:2px 0">${st.n}</h2><span class="soft">${setSrc(k)}</span></div><button class="btn sm ghost setx" aria-label="Close">✕</button></div>
+ <div class="svprog"><span><b>${n} of ${tot}</b> equipped${bag.size?` · ${[...bag.keys()].filter(x=>!on.has(x)).length} more in your bag`:''}</span><div class="svbar"><i style="width:${n/tot*100}%"></i></div></div>
+ <h3 class="sh">Set bonuses</h3><div class="svbon">${Object.entries(st.bon).map(([c,b])=>`<div class="svb ${n>=+c?'on':''}"><span class="svbn">${c}</span><div><b>${c} pieces${n>=+c?' · Active':` · ${+c-n} more needed`}</b><br>${Object.entries(b).map(([m,v])=>fm(m,v)).join(' · ')}</div></div>`).join('')}</div>
+ <p class="soft" style="font-size:13px;margin:6px 0 0">Bonuses stack: wearing all ${tot} gives you every bonus above.</p>
+ <h3 class="sh">Pieces</h3><div class="svps">${st.items.map(piece).join('')}</div></div></div>`}
+function setOvSync(){let el=document.getElementById('setovw');if(!setView||!S){if(el)el.innerHTML='';document.body.classList.remove('noscroll');return}if(!el){el=document.createElement('div');el.id='setovw';document.body.appendChild(el)}el.innerHTML=setViewH();document.body.classList.add('noscroll')}
 // ---------- the Kingdom map: regions → locations → zones → areas ----------
 Object.assign(SP,{
  rat:'<ellipse cx="48" cy="66" rx="26" ry="16"/><circle cx="76" cy="56" r="10"/><circle cx="74" cy="44" r="5"/><circle cx="82" cy="46" r="5"/><path d="M22 66q-20 4-22 -14"/><path d="M84 58l12 2M84 61l11 5"/><circle cx="79" cy="54" r="1.4" fill="currentColor"/><path d="M36 80v8M58 80v8"/>',
@@ -2942,4 +2959,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');
 render();
 (async()=>{try{const u=window.claude&&await window.claude.use('user');isMod=!!(u&&await u.isOwner())}catch(e){isMod=false}if(isMod)render()})();
 initDb().then(()=>{initCrier();initCloud()});initRoom();
+
+{const _render=render;render=function(){_render();if(typeof setOvSync==='function')setOvSync()}}
+document.addEventListener('click',e=>{const o=e.target.closest('[data-a=setv]');if(o){e.stopPropagation();e.preventDefault();setView=o.dataset.v;setOvSync();return}if(setView&&(e.target.closest('.setx')||e.target.classList.contains('setov'))){e.stopPropagation();setView=null;setOvSync()}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&setView){setView=null;setOvSync()}});
 }
