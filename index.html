@@ -310,6 +310,7 @@ button.dslot{cursor:pointer;border-style:dashed;align-content:center}
 .stage .fighter svg.sp{background:none!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 6px 10px #000a)}
 @media(prefers-reduced-motion:no-preference){.stage .fighter svg.sp .sp-c,.stage .fighter svg.sp .sp-ol{animation:spbr 2.6s ease-in-out infinite alternate;transform-origin:50px 92px}@keyframes spbr{to{transform:scale(1.015,.985)}}}.sp .sp-sh{fill:#000;opacity:.28;stroke:none}
 .pico{width:44px;height:44px;flex:none;filter:drop-shadow(0 2px 4px #0008)}.dpico .pico{width:40px;height:40px}.dpico{display:block;margin:4px 0}
+.tele{border-left:3px solid #f5b83d;padding:4px 8px;background:color-mix(in srgb,#f5b83d 10%,transparent);border-radius:6px}.aim{border-left:3px solid #b070ff;padding:4px 8px;background:color-mix(in srgb,#b070ff 9%,transparent);border-radius:6px}.evo{color:#d0a0ff;font-weight:800;white-space:nowrap}
 .r-raid{color:light-dark(#b3261e,#ff5a4f);text-shadow:0 0 10px light-dark(#ff5a4f44,#ff5a4f66);font-weight:700}
 .r-b-raid{border-color:light-dark(#ff8a80,#a32018)!important;box-shadow:0 0 16px light-dark(#ff5a4f44,#ff5a4f40)}
 .raidban{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 14px;margin:0 0 14px;border:1px solid light-dark(#ff8a80,#a32018);background:linear-gradient(90deg,light-dark(#fff1f0,#2a0f0e),var(--card));cursor:pointer;color:inherit;font:inherit}
@@ -400,7 +401,7 @@ h1,h2,h3,.hand{font-family:Kalam,"Segoe Print","Bradley Hand","Comic Sans MS",sy
 <script>
 // Online mode: Supabase accounts, saves, arena, chat and crier, shaped like the capabilities the game already uses.
 (function(){
-const SB_URL='https://crtzczfsftlvwnwmzxba.supabase.co',SB_KEY='sb_publishable_9VDfrCvpjxOJYwSt2Z-74g_5jD3KeiQ',VERSION='1796403987';
+const SB_URL='https://crtzczfsftlvwnwmzxba.supabase.co',SB_KEY='sb_publishable_9VDfrCvpjxOJYwSt2Z-74g_5jD3KeiQ',VERSION='1796408237';
 let sb=null,UID=null,EMAIL='',REV=0;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -432,6 +433,10 @@ function makeShim(){
    unclaimed:async()=>{const{data,error}=await sb.rpc('raid_unclaimed');if(error)throw error;return(data||[]).map(x=>typeof x==='object'?Object.values(x)[0]:x)},
    claim:async id=>{const{data,error}=await sb.rpc('raid_claim',{p_raid:id});if(error)throw error;return data},
    top:async id=>{const{data,error}=await sb.from('raid_dmg').select('name,dmg,hits').eq('raid_id',id).order('dmg',{ascending:false}).limit(10);if(error)throw error;return data||[]}},
+  ai:{
+   knobs:async()=>{const{data,error}=await sb.from('game_knobs').select('k,v');if(error)throw error;const o={};(data||[]).forEach(r=>o[r.k]=r.v);return o},
+   meta:async()=>{const{data,error}=await sb.rpc('monster_meta');if(error)throw error;return data||{}},
+   log:async rows=>{const{data,error}=await sb.rpc('log_combat',{p_rows:rows});if(error)throw error;return data}},
   market:{
    list:async()=>{const{data,error}=await sb.from('market').select('id,seller,seller_name,item,price,created_at').is('buyer',null).order('created_at',{ascending:false}).limit(200);if(error)throw error;return data||[]},
    mine:async()=>{const{data,error}=await sb.from('market').select('id,seller,item,price,buyer,created_at').eq('seller',UID).order('created_at',{ascending:false}).limit(60);if(error)throw error;return data||[]},

@@ -323,14 +323,15 @@ const FACT=['Shire fact: geese have no natural predators. They have checked.','S
 const fill=(s,o)=>s.replace(/\{(\w)\}/g,(_,k)=>o[k]);
 function hit(kind,mult,verb,o={}){const f=S.fight,d=D();
  if(f.pvp&&!M('ohk')&&Math.random()*100<f.gd){L.push(`<p>${f.n} dodges with practiced smugness.</p>`);return 0}
+ if(typeof aiPre==='function'&&!f.pvp&&aiPre(f,kind))return 0;
  if(kind!=='spell'&&!M('ohk')&&Math.random()>hitCh(d,f.lv)){L.push(`<p>${fill(pick(MISS),{v:verb})}</p>`);return 0}
  let x=kind==='melee'?R(d.dmin,d.dmax):(R(2,4)+(kind==='spell'?d.st.weird:d.st.sass)*.6+S.lv)*d.sp;
- x*=mult*(f.expose?1.2:1)*(f.pep?1.3:1)*(f.pvp?1-f.gr:1);if(M('ohk'))x=f.hp*10;const cr=o.crit||Math.random()*100<d.crit;if(cr)x*=2;if(has(f,'tank')||has(f,'stone'))x*=.7;x=Math.max(1,Math.round(x));f.hp-=x;
+ x*=mult*(f.expose?1.2:1)*(f.pep?1.3:1)*(f.pvp?1-f.gr:1);if(M('ohk'))x=f.hp*10;const cr=o.crit||Math.random()*100<d.crit;if(cr)x*=2;if(has(f,'tank')||has(f,'stone'))x*=.7;if(typeof aiMul==='function'&&!f.pvp)x=aiMul(f,kind,x);x=Math.max(1,Math.round(x));f.hp-=x;
  L.push(`<p>${cr?pick(CRIT)+' ':''}You ${verb} it for <span class="dmg">${x}</span> damage.</p>`);
  if(d.ls){const h=Math.ceil(x*d.ls/100);heal(h,0);L.push(`<p class="soft">You steal ${h} HP.</p>`)}
  return x}
 // global difficulty: every monster (not PvP ghosts) gets HARD x health and attack. Raid bosses keep their shared health pool.
-let HARD=1.5;function harden(f){if(!f||f.h15||f.pvp||f.over)return;f.h15=1;f.atk=Math.round(f.atk*HARD);if(!f.raid){f.hp=Math.round(f.hp*HARD);f.max=Math.round(f.max*HARD)}if(f.mob){f.mob.per=Math.round(f.mob.per*HARD);f.mob.pa=Math.round(f.mob.pa*HARD)}}
+let HARD=1.5;function harden(f){if(!f||f.h15||f.pvp||f.over)return;f.h15=1;f.atk=Math.round(f.atk*HARD);if(!f.raid){f.hp=Math.round(f.hp*HARD);f.max=Math.round(f.max*HARD)}if(f.mob){f.mob.per=Math.round(f.mob.per*HARD);f.mob.pa=Math.round(f.mob.pa*HARD)}if(typeof aiInit==='function')aiInit(f)}
 function act(a){const f=S.fight;if(!f||f.over)return;harden(f);const d=D(),c=CLS[S.cls];L=[];f.round++;
  if(a==='atk'){hit('melee',1,pick(c.v));if(f.hp>0&&Math.random()*100<d.dbl){L.push('<p class="good">Encore! You go again.</p>');hit('melee',1,pick(c.v))}}
  else if(CONS[a]){if(!S.cons[a]||cur('nopot')||f.pvp||hc('nopot'))return;S.cons[a]--;if(CONS[a].dmg){const x=Math.round((CONS[a].dmg+S.lv*6)*(R(85,115)/100));f.hp-=x;L.push(`<p>You throw a ${CONS[a].n}. It explodes for <span class="dmg">${x}</span> damage. Crumbs everywhere.</p>`)}else{consHeal(a);L.push(`<p>You consume ${CONS[a].n}. <span class="good">${CONS[a].d}</span></p>`)}}
@@ -351,6 +352,7 @@ function act(a){const f=S.fight;if(!f||f.over)return;harden(f);const d=D(),c=CLS
  if(f.round>=60&&!f.over){f.over=true;f.fled=1;L.push('<p class="soft">Sixty rounds in, you and your opponent are both exhausted. It wanders off to lie down. So do you.</p>')}
  S.log=S.log.concat(L)}
 function enemy(d){const f=S.fight;if(cur('regen')&&f.hp>0&&f.hp<f.max){const h=Math.ceil(f.max*.02);f.hp=Math.min(f.max,f.hp+h)}
+ if(typeof aiTurn==='function'&&!f.pvp&&aiTurn(f,d))return;
  if(f.stun>0){f.stun--;L.push(`<p>${f.n} is stunned and stares into the middle distance.</p>`);return}
  if(f.boss&&/^Grumblesnatch/.test(f.n)&&f.round%3===0&&f.hp<f.max){const h=Math.round(f.max*.1);f.hp=Math.min(f.max,f.hp+h);L.push(`<p>${f.n} eats a whole slice of the Shire\'s toast and heals <span class="good">${h}</span>. <span class="soft">(Stun him to stop his toast breaks.)</span></p>`);return}
  if((f.spc==='heal'&&f.hp<f.max*.5&&Math.random()<.3)||(f.spc==='boss'&&f.hp<f.max*.3&&!f.healed)){const h=Math.round(f.max*.2);f.hp+=h;f.healed=1;L.push(`<p>${f.n} eats a snack and heals <span class="good">${h}</span>.</p>`);return}
@@ -954,6 +956,7 @@ function ascH(){ascInit(S);const A=S.asc,tab=S.ascTab||'ascend',rw=ascReward(),c
  return`<div class="ph"><h1>Ascension</h1>${seg}</div>${body}`}
 // ---------- what's new ----------
 const NEWS=[
+ {v:34,d:'Dec 4',t:'The monsters are learning',i:['Monsters now learn from how the whole Shire fights them. If players beat a monster too easily, it evolves (up to ★★★): it learns to resist your favourite kind of attack (and becomes weak to another), and picks up tricks. If it starts winning too often, it backs off.','Evolved monsters use tricks: drinking potions, throwing sticky buns (you deal less damage), pocket sand (you might miss), smoke bombs, pot-lid shields, parry stances, rusty shivs (bleeding), munching your MP, slapping a potion out of your hand (you get it back), and flying into a rage. Every trick is announced a round ahead. Stun the monster to cancel it.','Monsters learn mid-fight too: use the same kind of attack three times in a row and it gets used to it. Mix it up! Move sets reshuffle every week.','Fair play: brand-new heroes and easy fights well below your level are never affected, and if a zone beats you twice in a row, its monsters hold back until you win.']},
  {v:33,d:'Dec 4',t:'Monsters are 1.5x tougher',i:['Every monster in the Shire now has 1.5x health and hits 1.5x harder: zones, zone bosses, dungeons, the Abyss, the mob, Ultra Rare strangers and Grumblesnatch. Raid bosses hit 1.5x harder, but their shared health bar is unchanged.','Bring potions, upgrade your gear, and maybe do not fight the goats while Beaten Up.']},
  {v:32,d:'Dec 4',t:'Painted world',i:['Maps and fight scenes now look hand-painted: canvas and brush texture, softly irregular edges, and terrain lit from one side so it has relief.','Ground is full of painted detail: grass, wildflowers, pebbles, and ripples on the water. Skies have soft painted clouds, and sunbeams on the outdoor maps.','Characters and monsters are lit from above with a soft highlight and a subtle texture, so they look like painted figures standing in the scene.']},
  {v:31,d:'Dec 4',t:'Lighting, shading and painted gear',i:['Every character, monster, landmark and tree is now shaded with light and shadow, so they look rounded instead of flat.','Maps and fight scenes have atmosphere: glowing suns, moons and lamps, soft haze, a film-grain texture, darkened edges and smoother skies.','All gear has painted icons that match the item: ladles, baguettes, colanders, traffic cones, chainmail, grimoires, lanterns, rubber ducks and more. Each sits on a tile coloured by rarity, and Legendary, Set, Ultra Rare and Raid items glow. They show in your bag, on the gear screen, in the shops, the forge and the flea market.']},
@@ -2169,6 +2172,93 @@ function raidH(){if(raidOn()&&Date.now()-RD.loaded>15000)setTimeout(()=>raidLoad
  <h3 class="sh" style="margin:18px 0 8px">Raid loot · at your level</h3><div class="rlootl">${loot}</div>
  <div class="card pad" style="margin-top:10px"><b class="r-raid">${SETS.raid.n}</b> set bonus<br>${Object.entries(SETS.raid.bon).map(([n,b])=>`<span class="soft">${n} pieces: ${Object.entries(b).map(([k,v])=>fm(k,v)).join(', ')}</span>`).join('<br>')}</div>`}
 function raidAct(a){if(a==='raidgo')raidGo();if(a==='raidref'){RD.err='';raidLoad(true)}}
+// ---------- Monster Intelligence: combat logging, shared learning, evolving move sets ----------
+// Knobs come from the server (admin Combat Lab) when online, these are the defaults.
+const KN={hard:1.5,ai_on:true,target_win:.9,max_tier:3,sample:.35,move_every:3,mercy:2};
+let AIMETA={},AIQ=[],AIt=0;
+const aiOn=()=>!!(window.SUPA&&window.SUPA.ai&&window.SUPA.uid);
+async function aiSync(){if(!aiOn())return;try{const k=await window.SUPA.ai.knobs();for(const x in k){KN[x]=k[x]}if(+KN.hard>0)HARD=+KN.hard}catch(e){}
+ try{AIMETA=await window.SUPA.ai.meta()||{}}catch(e){}}
+async function aiFlush(){if(!aiOn()||!AIQ.length)return;const rows=AIQ.splice(0,60);try{await window.SUPA.ai.log(rows)}catch(e){if(AIQ.length<300)AIQ.unshift(...rows)}}
+setTimeout(aiSync,4000);setInterval(aiSync,10*60*1000);setInterval(aiFlush,45*1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')aiFlush()});
+// ---- the move book: every trick is announced one round ahead, and a stun cancels it ----
+const MV={
+ potion:{n:'Suspicious Potion',tell:'uncorks a suspicious little potion',ok:f=>f.hp<f.max*.6&&!f.ai.used.potion,run:f=>{const h=Math.round(f.max*.18);f.hp=Math.min(f.max,f.hp+h);f.ai.used.potion=1;L.push(`<p class="aim">${f.n} drinks it in one gulp and heals <span class="good">${h}</span>. It burps at you, on purpose.</p>`);return 1}},
+ bun:{n:'Sticky Bun',tell:'winds up to throw a sticky bun',run:f=>{f.pweak=2;L.push(`<p class="aim">A sticky bun hits you square in the face. <b>You are Sticky:</b> your damage is down 25% for 2 rounds.</p>`);return 1}},
+ sand:{n:'Pocket Sand',tell:'scoops a handful of pocket sand',run:f=>{f.pblind=2;L.push(`<p class="aim">Pocket sand! <b>Sand in your eyes:</b> your next 2 attacks might miss.</p>`);return 1}},
+ smoke:{n:'Smoke Bomb',tell:'fumbles with a smoke bomb',run:f=>{f.mdodge=2;L.push(`<p class="aim">Smoke everywhere. ${f.n} is hard to hit for 2 rounds.</p>`);return 0}},
+ enrage:{n:'Ancient Grudge',tell:'starts muttering about its childhood',ok:f=>f.hp<f.max*.55&&!f.ai.used.enrage,run:f=>{f.atk=Math.round(f.atk*1.3);f.ai.used.enrage=1;L.push(`<p class="aim dmg">${f.n} remembers everything you ever did to its family. <b>Enraged:</b> it hits 30% harder.</p>`);return 1}},
+ lid:{n:'Pot-Lid Guard',tell:'hunkers down behind a dented pot lid',run:f=>{f.mshield=Math.round(f.max*.12);L.push(`<p class="aim">${f.n} raises a pot lid. It will block the next ${f.mshield} damage.</p>`);return 1}},
+ bleed:{n:'Rusty Shiv',tell:'sharpens something rusty on a rock',run:f=>{f.pbleed=3;L.push(`<p class="aim dmg">The rusty shiv finds you. <b>Bleeding</b> for 3 rounds.</p>`);return 0}},
+ drain:{n:'Mana Munch',tell:'eyes your MP hungrily',ok:()=>S.mp>6,run:f=>{const m=Math.round(S.mp*.3);S.mp-=m;f.hp=Math.min(f.max,f.hp+m*2);L.push(`<p class="aim">${f.n} slurps ${m} MP straight out of your ears and heals ${m*2}.</p>`);return 1}},
+ snatch:{n:'Sticky Fingers',tell:'eyes your potion belt',ok:()=>Object.keys(S.cons||{}).some(k=>S.cons[k]>0&&CONS[k]&&!CONS[k].dmg&&!CONS[k].tok),run:f=>{const k=Object.keys(S.cons).find(k=>S.cons[k]>0&&CONS[k]&&!CONS[k].dmg&&!CONS[k].tok);if(!k)return 0;S.cons[k]--;(f.ai.stolen=f.ai.stolen||[]).push(k);L.push(`<p class="aim">${f.n} slaps a ${CONS[k].n} out of your hand. It rolls under a rock. <span class="soft">(You'll find it after the fight.)</span></p>`);return 1}},
+ parry:{n:'Parry Stance',tell:'watches your stance very, very carefully',run:f=>{f.parry=2;L.push(`<p class="aim">${f.n} settles into a parry stance. Your next 2 weapon hits are half blocked.</p>`);return 0}}};
+const KIND_N={melee:'weapon',spell:'spell',verbal:'verbal'};
+const hashS=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+const famOf=f=>(f.z||'x')+':'+(f.sp||'?');
+// combine the whole Shire's fights (online) with your own (offline fallback)
+function famStats(fam){const g=AIMETA[fam];if(g&&g.n>=12)return g;const l=(S.cst||{})[fam];if(l&&l.n>=8)return{n:l.n,win:l.w/l.n,hp:l.hp/l.n,km:l.km,ks:l.ks,kv:l.kv,ki:l.ki};return null}
+function evo(f){const fam=famOf(f),ov=KN['fam:'+fam]||{},st=famStats(fam),boss=bossy(f);if(ov.off)return null;
+ let tier=0;if(st){const p=(st.win-(+KN.target_win||.9))*20+(.25-st.hp)*6;tier=Math.floor(p)}
+ if(boss)tier+=1;if(ov.tier!=null)tier=+ov.tier;tier=Math.max(0,Math.min(+KN.max_tier||3,tier));
+ const tot=st?(st.km||0)+(st.ks||0)+(st.kv||0):0,sh=k=>tot?(st[k]||0)/tot:0;let res=null,weak=null;
+ if(tier>=1&&tot){const ks=[['melee',sh('km')],['spell',sh('ks')],['verbal',sh('kv')]].sort((a,b)=>b[1]-a[1]);if(ks[0][1]>=.55){res=ks[0][0];weak=ks[2][0]}}
+ // moves: counters to how people fight it first, then a weekly shuffle of the rest
+ const wk=Math.floor(Date.now()/6048e5),order=Object.keys(MV).sort((a,b)=>hashS(fam+wk+a)-hashS(fam+wk+b)),want=[];
+ if(st&&tot){if(sh('km')>.5)want.push('parry','sand');if(sh('ks')>.4)want.push('drain','lid');if(sh('kv')>.4)want.push('bun','smoke');if(st.ki/(tot+st.ki)>.12)want.push('snatch')}
+ const moves=[...new Set([...want,...order])].slice(0,tier);
+ return{tier,res,weak,moves,fam}}
+function aiInit(f){f.php0=S.hp;f.pmax=D().hp;f.kk={melee:0,spell:0,verbal:0,item:0};f.pots=0;
+ if(f.pvp||f.raid||!(KN.ai_on===true||KN.ai_on==='true'))return;
+ if(S.lv<4||S.lv>f.lv+4)return;// keep newcomers and easy grinding snappy
+ S.aim=S.aim||{};if((S.aim[f.z]||0)>=(+KN.mercy||2))return;// mercy: after losses here, monsters hold back until you win
+ const e=evo(f);if(!e||(!e.tier&&!e.res))return;
+ f.ai={...e,cd:1,tel:null,used:{},usedList:[],adapt:{},last:null,streak:0};
+ S.log.push(`<p class="aim"><b>${f.n}</b> has been learning from the Shire's fights${e.tier?` <span class="evo">Evolved ${'★'.repeat(e.tier)}</span>`:''}.${e.res?` It resists ${KIND_N[e.res]} attacks and is weak to ${KIND_N[e.weak]} attacks.`:''}${e.moves.length?` <span class="soft">Known tricks: ${e.moves.map(m=>MV[m].n).join(', ')}.</span>`:''}</p>`)}
+// before you hit: sand in your eyes, smoke
+function aiPre(f,kind){if(f.pblind>0){f.pblind--;if(Math.random()<.5){L.push(`<p class="soft">You swing at where you think ${f.n} is. Sand. So much sand.</p>`);return true}}
+ if(f.mdodge>0&&Math.random()<.3){L.push(`<p class="soft">${f.n} vanishes into the smoke. You hit smoke.</p>`);return true}return false}
+// your damage, after resistances, weaknesses, debuffs and shields
+function aiMul(f,kind,x){if(f.pweak>0)x*=.75;const a=f.ai;
+ if(a){if(a.res===kind)x*=.75;if(a.weak===kind)x*=1.3;if(a.adapt[kind])x*=.85}
+ if(f.parry>0&&kind==='melee'){x*=.5;f.parry--;L.push(`<p class="soft">${f.n} parries half of it.</p>`)}
+ if(f.mshield>0){const b=Math.min(f.mshield,x);f.mshield-=b;x-=b;L.push(`<p class="soft">The pot lid takes ${Math.round(b)}${f.mshield<=0?' and clangs to the floor':''}.</p>`)}
+ return Math.max(0,x)}
+// the monster's turn: tick effects, then either unleash last round's wind-up or start a new one
+function aiTurn(f,d){if(f.pbleed>0){const b=Math.max(1,Math.round((f.pmax||d.hp)*.04));S.hp-=b;f.pbleed--;L.push(`<p class="dmg">You bleed for ${b}.</p>`)}
+ if(f.pweak>0&&f.round>1)f.pweak--;if(f.mdodge>0)f.mdodge--;
+ const a=f.ai;if(!a||f.over||f.hp<=0)return false;
+ if(a.tel){const id=a.tel,m=MV[id];a.tel=null;a.cd=+KN.move_every||3;
+  if(f.stun>0){L.push(`<p class="good">You stunned ${f.n} mid wind-up. Its ${m.n} fizzles.</p>`);return false}
+  a.usedList.push(id);return!!m.run(f,d)}
+ a.cd--;if(a.cd<=0&&Math.random()<.6){const ok=a.moves.filter(id=>!MV[id].ok||MV[id].ok(f));if(ok.length){const id=ok[Math.floor(Math.random()*ok.length)];a.tel=id;
+  L.push(`<p class="tele">⚠ <b>${f.n}</b> ${MV[id].tell}… <span class="soft">(Next round: ${MV[id].n}. Stun it to stop it.)</span></p>`)}}
+ if(!a.smelt&&S.hp<(f.pmax||d.hp)*.3){a.smelt=1;L.push(`<p class="aim">${f.n} ${pick(['smells weakness','grins. It has seen this before','cracks its knuckles','calls you a nickname you hate'])}.</p>`)}
+ return false}
+// in-fight learning: spam one kind of attack and it gets used to it
+function aiNote(f,kind){f.kk[kind]=(f.kk[kind]||0)+1;if(kind==='item'){f.pots++;return}const a=f.ai;if(!a||a.tier<1)return;
+ if(a.last===kind)a.streak++;else{a.last=kind;a.streak=1}
+ if(a.streak>=3&&!a.adapt[kind]){a.adapt[kind]=1;S.log.push(`<p class="aim">${f.n} is getting used to your ${KIND_N[kind]} attacks (15% less damage from them). Mix it up!</p>`)}}
+const aiKind=a=>a==='atk'?'melee':CONS[a]?'item':a==='run'?null:(CLS[S.cls]||{}).kind||'melee';
+function aiChips(f){const a=f.ai,o=[];if(a){if(a.tier)o.push(`Evolved ${'★'.repeat(a.tier)}`);if(a.res)o.push(`Resists ${KIND_N[a.res]}`);if(a.weak)o.push(`Weak to ${KIND_N[a.weak]}`);if(a.tel)o.push(`Winding up: ${MV[a.tel].n}`)}
+ if(f.pweak)o.push('You: Sticky');if(f.pblind)o.push('You: Sand in eyes');if(f.pbleed)o.push(`You: Bleeding ×${f.pbleed}`);if(f.mdodge)o.push('Smoke');if(f.mshield>0)o.push(`Pot lid · ${f.mshield}`);if(f.parry)o.push('Parry stance');return o}
+// one record per finished fight
+function aiLog(f){if(!f||f.logged||!f.over||f.pvp)return;f.logged=1;
+ if(f.ai&&f.ai.stolen){for(const k of f.ai.stolen)S.cons[k]=(S.cons[k]||0)+1;S.log.push(`<p class="soft">You find ${f.ai.stolen.length>1?'your potions':'your potion'} under the rock. Mostly clean.</p>`)}
+ const win=f.hp<=0&&S.hp>0,lose=S.hp<=0||(f.raid&&S.hp<=1&&f.rdone),out=f.raid?'raid':win?'win':lose?'lose':f.fled?'flee':'other';
+ const kind=f.raid?'raid':f.ultra?'ultra':f.mob?'mob':(f.dboss||f.zboss||f.boss||f.marge)?'boss':f.dun?'dun':f.elite?'elite':'normal';
+ const fam=famOf(f),hpl=Math.max(-1,Math.min(1,((f.php0??S.hp)-Math.max(0,S.hp))/(f.pmax||D().hp)));
+ S.aim=S.aim||{};if(out==='win')S.aim[f.z]=0;else if(out==='lose')S.aim[f.z]=(S.aim[f.z]||0)+1;
+ if((out==='win'||out==='lose')&&S.lv<=f.lv+4){S.cst=S.cst||{};const c=S.cst[fam]=S.cst[fam]||{n:0,w:0,hp:0,km:0,ks:0,kv:0,ki:0};for(const k in c)c[k]*=.985;c.n++;c.w+=win?1:0;c.hp+=hpl;c.km+=f.kk.melee||0;c.ks+=f.kk.spell||0;c.kv+=f.kk.verbal||0;c.ki+=f.kk.item||0;
+  const ks=Object.keys(S.cst);if(ks.length>400)delete S.cst[ks[0]]}
+ if(!aiOn())return;const smp=Math.max(.05,Math.min(1,+KN.sample||.35)),must=kind!=='normal'||out!=='win'||(f.ai&&f.ai.tier);
+ if(!must&&Math.random()>smp)return;
+ AIQ.push({cls:S.cls,lv:S.lv,gp:Math.round(typeof gearPow==='function'?gearPow():0),zone:f.z||'',fam,monster:(f.n||'').slice(0,60),mlv:f.lv,kind,outcome:out,rounds:f.round,hp_lost:+hpl.toFixed(3),dealt:Math.max(0,Math.round((f.hp0??f.max)-Math.max(0,f.hp))),pots:f.pots||0,
+  km:f.kk.melee||0,ks:f.kk.spell||0,kv:f.kk.verbal||0,ki:f.kk.item||0,tier:f.ai?f.ai.tier:0,moves:f.ai?f.ai.usedList:[],res:f.ai&&f.ai.res,weak:f.ai&&f.ai.weak,hard:HARD,w:must?1:Math.round(1/smp)});
+ if(AIQ.length>=25)aiFlush()}
+// wrap the fight loop: note what you did, log the fight when it ends
+{const _act=act;act=function(a){const f=S.fight,live=f&&!f.over;if(live)harden(f);const r0=f?f.round:0,r=_act(a);if(live&&f.round>r0){const k=aiKind(a);if(k)aiNote(f,k)}if(S.fight&&S.fight.over)aiLog(S.fight);return r}}
 // ---------- illustrated world: landmarks, region terrains, kingdom medallions, zone backdrops ----------
 const OL='#140e0b';
 const hx=(a,b,t)=>'#'+[0,2,4].map(i=>Math.round(parseInt(a.substr(1+i,2),16)*(1-t)+parseInt(b.substr(1+i,2),16)*t).toString(16).padStart(2,'0')).join('');
@@ -2625,7 +2715,7 @@ function pointsBanner(){return S.sp||S.skp?`<div class="notice"><span>You have $
 function mapH(){const L=S.loc&&LOCS.find(x=>x.id===S.loc);return`${runBar()}${ascBanner()}${storyBanner()}${dunBanner()}${pointsBanner()}${L?locH(L):S.reg?regionH(S.reg):kingdomH()}`}
 
 function fightH(){const f=S.fight,d=D(),acts=SK[S.cls].filter(s=>s.t==='a'&&rk(s.id)),cons=Object.keys(CONS).filter(k=>S.cons[k]);
- const chips=[f.stun&&'Stunned',f.dot&&'Depreciating',f.weak&&'Weakened',f.shield&&`Soup Shield · ${f.shield}`,f.absorb&&`Shield · ${f.absorb}`,f.pois&&`Poisoned ×${f.pois}`,f.expose&&'Exposed',f.pep&&'Pep talk',f.mob&&`${f.mob.alive} of ${f.mob.n} standing`,f.ultra&&`Leaves in ${Math.max(0,5-f.round)} rounds`,f.raid&&`Dealt ${Math.max(0,f.hp0-f.hp).toLocaleString()}`,...(f.dun&&S.dun&&S.dun.id==='abyss'?S.dun.cur.map(k=>`Curse: ${CURSE[k][0]}`):[]),f.dun&&S.dun&&S.dun.hpm&&`Monster HP ×${S.dun.hpm}`].filter(Boolean);
+ const chips=[f.stun&&'Stunned',f.dot&&'Depreciating',f.weak&&'Weakened',f.shield&&`Soup Shield · ${f.shield}`,f.absorb&&`Shield · ${f.absorb}`,f.pois&&`Poisoned ×${f.pois}`,f.expose&&'Exposed',f.pep&&'Pep talk',f.mob&&`${f.mob.alive} of ${f.mob.n} standing`,f.ultra&&`Leaves in ${Math.max(0,5-f.round)} rounds`,f.raid&&`Dealt ${Math.max(0,f.hp0-f.hp).toLocaleString()}`,...(typeof aiChips==='function'?aiChips(f):[]),...(f.dun&&S.dun&&S.dun.id==='abyss'?S.dun.cur.map(k=>`Curse: ${CURSE[k][0]}`):[]),f.dun&&S.dun&&S.dun.hpm&&`Monster HP ×${S.dun.hpm}`].filter(Boolean);
  const head=f.raid?`<div><h2>World Raid</h2><span class="soft">Round ${Math.min(f.round+1,RAIDR)} of ${RAIDR} · generation ${f.gen}</span></div><div class="pips">${rep(RAIDR,i=>`<i class="${i<f.round?'on':''}"></i>`)}</div>`:f.pvp?`<div><h2>The Arena</h2><span class="soft">Round ${f.round+1} · ghost duel</span></div>`:f.dun&&S.dun?`<div><h2>${S.dun.id==='abyss'?'The Abyss':DUN.find(x=>x.id===S.dun.id).n}</h2><span class="soft">${S.dun.id==='abyss'?'Tier '+S.dun.tier:DIFF[S.dun.di].n} · room ${S.dun.room} of ${DROOMS}</span></div><div class="pips">${rep(DROOMS,i=>`<i class="${i<S.dun.room?'on':''} ${i===DROOMS-1?'boss':''}"></i>`)}</div>`:`<div><h2>${zoneName(f.z)}</h2><span class="soft">${f.sub&&subOf(f.z,f.sub)?subOf(f.z,f.sub).n+' · ':''}Round ${f.round+1}</span></div>`;
  let bar;
  if(f.over){if(f.dun){const r=S.dun;bar=!r||r.dead?'<button class="btn pri" data-a="view" data-v="map">Back to the map</button>':r.done?(r.id==='abyss'?`<button class="btn pri" data-a="abyss" data-v="${r.tier+1}" ${S.adv<1&&!M('inf')?'disabled':''}>Descend to tier ${r.tier+1}</button><button class="btn" data-a="leave">Back to the map</button>`:`<button class="btn pri" data-a="dun" data-v="${r.id}" ${S.adv<1&&!M('inf')?'disabled':''}>Run it again</button><button class="btn" data-a="leave">Back to the map</button>`):`<button class="btn pri" data-a="deeper" ${S.adv<1&&!M('inf')?'disabled':''}>Go deeper · room ${r.room+1}</button><button class="btn" data-a="view" data-v="bag">Check bag</button><button class="btn" data-a="leave">Leave dungeon</button>`}
