@@ -250,7 +250,7 @@ input[type=text]{min-height:48px;padding:8px 14px;border:1.5px solid var(--line)
 <script>
 // Online mode: Supabase accounts, saves, arena, chat and crier, shaped like the capabilities the game already uses.
 (function(){
-const SB_URL='https://crtzczfsftlvwnwmzxba.supabase.co',SB_KEY='sb_publishable_9VDfrCvpjxOJYwSt2Z-74g_5jD3KeiQ',VERSION='1796351907';
+const SB_URL='https://crtzczfsftlvwnwmzxba.supabase.co',SB_KEY='sb_publishable_9VDfrCvpjxOJYwSt2Z-74g_5jD3KeiQ',VERSION='1796353786';
 let sb=null,UID=null,EMAIL='',REV=0;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -271,7 +271,7 @@ function makeShim(){
  lobby.on('presence',{event:'sync'},()=>{const st=lobby.presenceState();peers=Object.entries(st).map(([k,arr])=>{const m=arr[arr.length-1]||{};return{peer:k,by:k.split('~')[0],isMe:k.split('~')[0]===UID,sameTab:k===key,kind:'viewer',guest:false,presence:m.p||{},updatedAt:m.at||Date.now()}});hs.forEach(h=>{try{h({peers,joined:[],left:[],updated:[]})}catch(e){}})});
  lobby.subscribe(s=>{conn=s==='SUBSCRIBED';cs.forEach(h=>{try{h(conn)}catch(e){}});if(conn)lobby.track({p:state,at:Date.now()})});
  let pT=0;const room={presence:async p=>{state={...state,...p};for(const k in state)if(state[k]===null)delete state[k];clearTimeout(pT);pT=setTimeout(()=>{if(conn)lobby.track({p:state,at:Date.now()})},300)},onPeers:h=>{hs.push(h);return()=>{}},peers:()=>peers,connected:()=>conn,onConnection:h=>{cs.push(h);setTimeout(()=>h(conn));return()=>{}}};
- let admin=null;const user={isOwner:async()=>{if(admin===null){const{data}=await sb.from('admins').select('user_id').eq('user_id',UID).maybeSingle();admin=!!data}return admin},id:async()=>UID,canEdit:async()=>user.isOwner()};
+ let admin=null;const user={isOwner:async()=>{if(admin===null){try{const{data,error}=await sb.rpc('is_owner');admin=!error&&data===true}catch(e){admin=false}}return admin},id:async()=>UID,canEdit:async()=>user.isOwner()};
  window.claude={use:async n=>n==='db'?db:n==='room'?room:n==='user'?user:null};
  window.SUPA={email:EMAIL,uid:UID,signOut:()=>sb.auth.signOut(),
   chatInit(cb){(async()=>{const{data}=await sb.from('chat').select('id,user_id,name,cls,lv,msg,created_at').order('created_at',{ascending:false}).limit(60);(data||[]).reverse().forEach(r=>cb(r,true));sb.channel('chat-feed').on('postgres_changes',{event:'INSERT',schema:'public',table:'chat'},pl=>cb(pl.new,false)).subscribe()})()},
