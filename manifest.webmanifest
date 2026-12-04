@@ -1,0 +1,15 @@
+{
+  "name": "Shire of Minor Peril",
+  "short_name": "Shire",
+  "description": "A silly, slightly gory stick-figure RPG.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070507",
+  "theme_color": "#070507",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
