@@ -952,6 +952,7 @@ function ascH(){ascInit(S);const A=S.asc,tab=S.ascTab||'ascend',rw=ascReward(),c
  return`<div class="ph"><h1>Ascension</h1>${seg}</div>${body}`}
 // ---------- what's new ----------
 const NEWS=[
+ {v:30,d:'Dec 4',t:'Characters in full colour',i:['Every character and monster has been repainted: bold outlines, coloured bodies and their own colour schemes. Villagers now wear clothes and have faces.','The raid bosses and the dragon are newly hand-painted: a giant made of filed complaints, a furious soup pot with a cow leg sticking out, a visor-wearing sea serpent holding a red pen, and a proper winged dragon.','Fighters now stand in the scene with a shadow, instead of sitting in dark circles, and they breathe a little while they wait.']},
  {v:29,d:'Dec 4',t:'A fully illustrated Shire',i:['Every region map is now hand-illustrated with its own terrain: the cave ceiling and sludge river of the Underneath, the patchwork Fields, the dense Murkwood, snowy Mountains, the Coast and its sea, the Isle, and the sun-baked Badlands.','All 44 places have their own animated landmark: flickering pumpkins, a sewer pipe with eyes in it, the mob waving torches and pitchforks, a sweeping lighthouse beam, a smoking volcano, a swirling Abyss, blinking eyes in the Very Deep Dark, and more.','The Kingdom map shows each region as a window onto its own map. Place cards have a picture of each place, and fighting in a zone now shows its landmark looming behind you.']},
  {v:28,d:'Dec 4',t:'World Raid and a clearer map',i:['New: the World Raid (level 15+). One giant boss shares a single health bar across every player in the Shire. You get 3 attempts a day, 8 rounds each. You can\'t run, but you can\'t lose buttons either. Find it at the top of the map.','Three raid bosses rotate: the Grumbling Colossus, Big Soup the Colossal Stockpot, and the Tax Leviathan. Each has its own every-third-round trick.','When a boss falls, everyone who hit it gets new Raid-rarity gear: a piece of the 6-piece Colossal Regalia set, plus buttons and sigils. The top 3 are guaranteed a raid weapon for their class, and everyone else has a 20% chance. Raid gear scales to your level.','The map has been redesigned. A Where to next panel shows your story, quests and good areas for your level. Regions and places show level ranges and are coloured by how hard they are for you. Every place gets a short description and tags.']},
  {v:27,d:'Dec 4',t:'Beefier dungeons',i:['Dungeon monsters now have about 2× HP, scaled to your gear: a typically geared hero gets 2×, under-geared heroes as low as 1.5×, heavily geared heroes up to 3×. Upgrades still pay off.','The multiplier locks in when you enter a dungeon and shows in the fight screen. The Abyss is unchanged.']},
@@ -1978,6 +1979,191 @@ function ncRun(fn){const st0={...S.st},sp0=S.sp;let r=fn();const gain=Object.key
 const KEYHINT={ferry:'the beach or the lighthouse on the Soggy Coast',gear:'the Goat Ledge',bell:'a rental shack in the Briny Shallows'};
 function keySrc(id){if(KEYHINT[id])return` (try ${KEYHINT[id]})`;for(const z of ZN)for(const s of (SUBZ[z.id]||[]))if(s.key&&s.key.id===id)return` (found in ${s.n}, ${z.n})`;return''}
 function locMin(L){const z=ZN.find(q=>q.id===L.id),g=DUN.find(q=>q.id===L.id);return z&&z.ml?z.ml[0]:z?z.lv||0:g?g.lv:L.k==='abyss'?ABYLV:0}
+// ---------- content pass: endgame gear, chapters, class quests, tips, milestones, homes, streaks ----------
+BASES.weapon.push(['Grim Reaping Ladle',30,[30,52]],['The Final Spoon',35,[36,62]]);
+BASES.head.push(['Bucket of Destiny',30,28],['Crown of Cutlery',35,34]);
+BASES.body.push(['Fridge-Door Plate',30,38],['The Last Apron',35,46]);
+BASES.trinket.push(['Haunted Egg Timer',25,0],['Pocket Sundial',33,0]);
+BASES.offhand.push(['Cauldron Lid of Warding',29,20],['Grimoire of Final Recipes',34,0,{spellP:40,mp:32}]);
+BASES.legs.push(['Trousers of Grim Purpose',30,28],['Pantaloons of the Last Stand',35,34]);
+BASES.neck.push(['Choker of Many Regrets',27,0,{hp:40,armor:6}],['Amulet of the Endless Queue',34,0,{hp:55,armor:8}]);
+BASES.ear.push(['Earring of Eavesdropping',27,0,{crit:5,dodge:3}],['Dangle of Doom',34,0,{crit:6,dodge:4}]);
+BASES.ring.push(['Ring of Quiet Menace',27,0,{dmg:6}],['Band of the Final Boss',34,0,{dmg:8}]);
+UNQ.push(
+ {slot:'weapon',base:'Ladle',name:'The Ladle That Ended Soup',lv:26,min:34,max:58,mods:{brawn:18,ls:8,crit:10,dmgP:35}},
+ {slot:'weapon',base:'Quill',name:'The Quill of Final Assessment',lv:28,min:22,max:40,mods:{weird:20,spellP:60,mpr:4}},
+ {slot:'body',base:'Apron',name:'The Apron of the Last Supper',lv:27,armor:44,mods:{gum:18,hpP:25,hpr:6}},
+ {slot:'head',base:'Crown',name:'The Crown of Unanswered Questions',lv:30,armor:30,mods:{all:12,mf:60}},
+ {slot:'offhand',base:'Lid',name:'The Pot Lid at the End of the World',lv:31,armor:26,mods:{hpP:25,refl:25,dodge:6}},
+ {slot:'legs',base:'Trousers',name:'Trousers of the Long Goodbye',lv:29,armor:28,mods:{sass:16,dodge:10,gf:40}},
+ {slot:'ring',base:'Ring',name:'The Ring of Encore',lv:32,mods:{dbl:15,dmgP:25,crit:8}},
+ {slot:'neck',base:'Locket',name:'Locket Containing Your Own Photo',lv:33,mods:{all:10,hp:80,ls:6}},
+ {slot:'ear',base:'Earring',name:'Earring of the Last Word',lv:34,mods:{crit:14,sass:14,spellP:30}},
+ {slot:'trinket',base:'Hourglass',name:'The Hourglass of Borrowed Time',lv:35,mods:{all:14,hpr:8,mpr:5}});
+
+// ---------- class starting weapons ----------
+const STARTW={spoon:'Rusty Ladle',acct:'Sharpened Quill',bard:'Out-of-Tune Lute',chef:'Blunt Cleaver',goose:'Goose-Feather Wand',dance:'Ribboned Baton'};
+
+// ---------- chapters: a level-11 interlude, and an epilogue after The Question ----------
+CH.splice(5,0,{t:'The Baron\'s Minotaur',g:'baron',lv:11,o:{t:'zboss',z:'maze'},go:'maze',sum:'The Baron\'s great-grandfather planted a hedge maze, walked in, and became the maze. Now there is a Topiary Minotaur at its centre and the Baron wants his garden back.',
+ intro:[['baron','I say, adventurer. You\'ve dealt with goblins and Grumblesnatch. Surely you can deal with a shrub.'],{c:[['What kind of shrub?','A shrub shaped like a bull. With horns. That eats people. It\'s a family heirloom.'],['Why not trim it yourself?','I DID. It trimmed me back.']]},['baron','The Hedge Maze is in the Murkwood. Fight your way to the centre. Defeat the Minotaur. Do not, under any circumstances, admire the topiary.']],
+ done:[['baron','You defeated it? Wonderful. Was it... very hedge-like?'],['you','It had a hedge where its heart should be.'],['baron','That was great-grandfather. He always was a bit shrubby. Here, take this. A family treasure. We have far too many.']],r:{xp:2500,btn:1500,item:{r:'rare',il:14}}});
+CH.push({t:'The Answer',g:'philo',lv:30,o:{t:'zboss',z:'tower'},go:'tower',sum:'At the top of the Tower of Unanswered Questions lives The Question itself. The Queue Philosopher has waited three hundred years for someone to answer it.',
+ intro:[['philo','I have stood in this queue for three centuries waiting for one thing. An answer.'],['philo','At the top of the Tower of Unanswered Questions lives The Question. It asks "why?". Nobody has ever answered.'],{c:[['Why?','...That is exactly what it says. You will get on well.'],['Can I just hit it?','Historically, that is how most questions in the Shire get resolved.']]},['philo','Go. Climb. Answer. I will hold your place in line.']],
+ done:[['philo','You answered The Question? What did you say?'],['you','I hit it until it stopped asking.'],['philo','...Profound. Deeply Shire. The queue moved one step. For the first time since 1704.'],['philo','THE END. Genuinely. The queue is still very long, though.']],r:{xp:30000,btn:20000,sp:10,item:{r:'unique',il:35}}});
+
+// ---------- class side quests (one per class, level 4) ----------
+SQ.push(
+ {id:'cls_spoon',cls:'spoon',g:'sister',t:'A Ladle\'s Work',lv:4,o:{t:'kill',z:'meadow',n:25},go:'meadow',
+  offer:[['sister','Every Ladle Reaper must reap. Twenty-five dandelions, sheep, slimes. Whatever is in the meadow.'],['sister','It is not about the killing. It is about the ladling. Mostly the killing.']],
+  done:[['sister','Twenty-five! The ladle remembers. Take this. It has reaped before. It will reap again.']],r:{xp:250,skp:1,item:{r:'rare',il:6,slot:'weapon'}}},
+ {id:'cls_acct',cls:'acct',g:'clerk',t:'Audit Season',lv:4,o:{t:'kill',z:'tax',n:20},go:'tax',
+  offer:[['clerk','A Tax Warlock, here? Splendid. The goblins in the Tax Office haven\'t filed their returns.'],['clerk','Audit twenty of them. Aggressively. Bring a quill. Bring several.']],
+  done:[['clerk','Twenty audits! The paperwork alone will take me a lifetime. Here, a ring from the lost property drawer. Nobody claimed it. Nobody claims anything here.']],r:{xp:250,skp:1,item:{r:'rare',il:6,slot:'ring'}}},
+ {id:'cls_bard',cls:'bard',g:'nana',t:'A Song for the Dead',lv:4,o:{t:'kill',z:'laundry',n:20},go:'laundry',
+  offer:[['nana','A Dirgemonger! Lovely. My late husband haunts the laundromat. Him and his friends.'],['nana','Sing them twenty funeral songs. With your fists, if needed. They were never musical.']],
+  done:[['nana','They\'ve gone quiet. Thank you, dear. Here\'s his necklace. He won\'t need it. He hasn\'t needed it for years.']],r:{xp:250,skp:1,item:{r:'rare',il:6,slot:'neck'}}},
+ {id:'cls_chef',cls:'chef',g:'gerald',t:'Fresh Ingredients',lv:4,o:{t:'kill',z:'meadow',n:25},go:'meadow',
+  offer:[['gerald','Grave Gourmet, eh? I sell "meat". Very popular. Don\'t ask what kind.'],['gerald','Bring me twenty-five fresh... ingredients from the meadow. I\'ll know if they\'re not fresh. I can always tell.']],
+  done:[['gerald','Perfect. Lovely marbling. Take this off-hand. I use it as a cutting board. And as a shield, on bad days.']],r:{xp:250,skp:1,item:{r:'rare',il:6,slot:'offhand'}}},
+ {id:'cls_goose',cls:'goose',g:'bea',t:'Bird Business',lv:4,o:{t:'killm',m:'Goose with Opinions',n:12},go:'meadow',
+  offer:[['bea','A Honkromancer. Of course. The meadow geese have unionised against the bees.'],['bea','Twelve of them need to be... reasoned with. In your language. Honking, mostly.']],
+  done:[['bea','The bees are free! The geese are furious. Here, an earring. It\'s a feather. It\'s THEIR feather. They\'ll know.']],r:{xp:250,skp:1,item:{r:'rare',il:6,slot:'ear'}}},
+ {id:'cls_dance',cls:'dance',g:'lint',t:'The Last Waltz',lv:4,o:{t:'kill',z:'laundry',n:20},go:'laundry',
+  offer:[['lint','A Death Waltzer, darling! The ghosts at the laundromat haven\'t danced since 1911.'],['lint','Lead twenty of them in a final waltz. A very final waltz. Mind their feet. They don\'t have any.']],
+  done:[['lint','Magnificent, darling! Twenty curtain calls. Take these trousers. They were for dancing. Now they\'re for you.']],r:{xp:250,skp:1,item:{r:'rare',il:6,slot:'legs'}}});
+
+// ---------- homes: two more tiers to spend buttons on ----------
+HOMES.push({n:'Lighthouse Annex',c:60000,adv:12,xp:30,mf:35,d:'A spare room in a lighthouse. The light keeps you up. So does the keeper.'},
+ {n:'Gravy Manor (Restored)',c:150000,sig:40,adv:15,xp:40,mf:50,d:'Lord Gravy\'s old house, scrubbed clean. Mostly. The walls still smell faintly of gravy. So does the Lord.'});
+HOMEART.push(HOMEART[HOMEART.length-1],HOMEART[HOMEART.length-1]);
+
+// ---------- Abyss milestones ----------
+const ABYMS={5:{sig:15,btn:3000},10:{sig:30,btn:8000},15:{sig:50,btn:20000,u:1},20:{sig:80,btn:40000,u:1},25:{sig:120,btn:80000,u:1},30:{sig:200,btn:150000,u:1}};
+function abyssMilestone(t){const m=ABYMS[t];S.abyMs=S.abyMs||{};if(!m||S.abyMs[t])return'';S.abyMs[t]=1;S.sig=(S.sig||0)+m.sig;S.btn+=m.btn;let h=`<p class="r-unique"><b>Abyss milestone: tier ${t}!</b> +${m.sig} sigils, +${m.btn.toLocaleString()} buttons${m.u?', and a Legendary':''}.</p>`;
+ if(m.u){const it=genItem(Math.min(35,S.lv+t/5|0),300,'unique');addItem(it);h+=`<p>The Abyss coughs up ${nm(it)}.</p>`}return h}
+
+// ---------- tips for new players ----------
+const TIPS={fight:'<p><b>Tip:</b> Tap <b>Attack</b> or a skill. <b>Auto</b> fights for you. Drink soup from <b>Items</b> when you\'re low.</p>',
+ sp:'<p><b>Tip:</b> You have points to spend. Open <b>Hero</b> for stat points and <b>Skills</b> for skill points.</p>',
+ eq:'<p><b>Tip:</b> You found an upgrade! Look for the green <b>▲</b> and tap <b>Equip</b>, or use <b>Hero › Gear › Auto-equip</b>.</p>',
+ dead:'<p><b>Tip:</b> You were Beaten Up. Eat soup from the <b>Bag</b>, or <b>Sleep</b> in the ⋯ menu to heal fully.</p>',
+ map:'<p><b>Tip:</b> The Kingdom has 8 regions. Tap one to see its places. Your story quest shows where to go next.</p>'};
+function tipsCheck(){if(!S||creating||!S.tips)return;const t=S.tips;let k=null;
+ if(S.view==='fight'&&S.fight&&!S.fight.over&&!t.fight)k='fight';else if(S.hp<=0&&!t.dead)k='dead';else if((S.sp||S.skp)&&S.lv>=2&&!t.sp)k='sp';else if(S.view==='map'&&!S.loc&&!S.reg&&!t.map&&S.lv<=2)k='map';else if(!t.eq&&S.lv<=8&&S.bag.some(it=>canEq(it)&&gearDelta(it)>0))k='eq';
+ if(k){t[k]=1;setTimeout(()=>toast(TIPS[k]),400)}}
+
+// ---------- daily streak ----------
+function streakCheck(){if(!S||creating)return;const t=today();if(S.streakDay===t)return;const y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
+ S.streak=S.streakDay===yd?(S.streak||0)+1:1;S.streakDay=t;const n=Math.min(7,S.streak),b=40*n*Math.max(1,Math.ceil(S.lv/5));S.btn+=b;if(n===7)S.sig=(S.sig||0)+3;
+ if(S.streak>1)setTimeout(()=>toast(`<p><b>Day ${S.streak} streak!</b> Welcome back. +${b} buttons${n===7?' and 3 Abyss Sigils':''}. Come back tomorrow for more.</p>`),900)}
+
+// ---------- recent places ----------
+function recentH(){const r=(S.recent||[]).filter(x=>{const[z]=x.split(':');return ZN.find(q=>q.id===z)});if(!r.length)return'';
+ return`<div class="recent"><span class="soft">Jump back in:</span>${r.map(x=>{const[z,sb]=x.split(':'),zz=ZN.find(q=>q.id===z),s=subOf(z,sb);return`<button class="btn sm" data-a="go" data-v="${x}" ${S.hp<=0?'disabled':''}>${esc(SHORT(zz.n))}${s?' · '+esc(s.n.replace(/^The /,'')):''}</button>`}).join('')}</div>`}
+function noteRecent(id,sub){if(id==='lair'||id==='queue')return;const k=id+':'+(sub||'');S.recent=[k,...(S.recent||[]).filter(x=>x!==k)].slice(0,3)}
+
+// ---------- display case reward ----------
+function curatorH(){const all=[...ULTRA,...CURIO],got=all.filter(u=>(S.found||{})[u.name]).length;if(S.curator)return'<p class="good" style="margin:8px 0 0"><b>Curator of the Shire:</b> +15% magic find and +15% buttons found, forever.</p>';
+ return got>=all.length?'<div class="actbar"><button class="btn pri" data-a="curator">Claim the Curator\'s reward</button></div>':`<p class="soft" style="margin:8px 0 0">Fill the whole case (${got}/${all.length}) to become Curator of the Shire: +15% magic find and +15% buttons found, forever.</p>`}
+// ---------- World Raid: one shared boss for the whole Shire, raid gear ----------
+const RAIDLV=15,RAIDR=8,RAIDA=3;
+Object.assign(SP,{
+ colossus:'<circle cx="50" cy="14" r="10"/><path d="M44 12h3M53 12h3"/><path d="M44 19q6-4 12 0"/><path d="M50 24v34"/><path d="M28 30h44"/><path d="M28 30q-12 14-14 30M72 30q12 14 14 30"/><circle cx="13" cy="62" r="5"/><circle cx="87" cy="62" r="5"/><path d="M50 58l-14 36M50 58l14 36"/><path d="M30 94h-8M70 94h8"/><path d="M40 2l4 4M60 2l-4 4M50 0v4"/><path d="M38 40l24 6M40 48l20-4" stroke-dasharray="2 3"/>',
+ stockpot:'<path d="M18 40h64l-6 50H24z"/><path d="M14 40h72"/><path d="M10 46q-6 0-6 8t8 6M90 46q6 0 6 8t-8 6"/><path d="M30 40q4-16 20-16t20 16"/><circle cx="50" cy="22" r="3"/><circle cx="38" cy="60" r="4"/><circle cx="62" cy="60" r="4"/><circle cx="39" cy="61" r="1.5" fill="currentColor"/><circle cx="61" cy="61" r="1.5" fill="currentColor"/><path d="M40 76q10-6 20 0"/><path d="M30 18q-4-8 2-14M50 12q-4-8 2-12M70 18q-4-8 2-14" stroke-dasharray="3 3"/>',
+ leviathan:'<path d="M6 70q14-30 34-20t30-12q16-10 24 4q-10 2-12 10q6 6 2 10q-10-2-16 6q-8 14-30 12T6 70z"/><circle cx="78" cy="42" r="3"/><path d="M84 52l6 2M82 56l6 4" /><path d="M24 62l4-8 4 8 4-8 4 8"/><path d="M70 30l-4-12h18l-4 12"/><path d="M68 30h18"/><path d="M14 80q-8 8-12 4M30 82q-2 10-8 12"/><rect x="40" y="70" width="14" height="10" rx="1"/><path d="M43 74h8M43 77h6"/>'});
+const RAIDB=[
+ {n:'The Grumbling Colossus',sp:'colossus',bio:'mtn',d:'A giant made of every complaint the Shire ever filed. It has been asleep under the Lumpy Mountains. It is awake now, and it has notes.',mech:'Every third round it stomps, shaking the ground for damage your armor can\'t block.',wpn:'Colossus Knuckle'},
+ {n:'Big Soup, the Colossal Stockpot',sp:'stockpot',bio:'field',d:'The village soup pot, left on the stove for nine hundred years. It is now large, warm and furious. It contains at least one entire cow.',mech:'Every third round it boils over, scalding you and draining a quarter of your MP.',wpn:'The Ladle of Big Soup'},
+ {n:'The Tax Leviathan',sp:'leviathan',bio:'coast',d:'Something vast rises from the Soggy Coast, wearing a visor. It is here to collect. It always collects.',mech:'Every third round it audits you, taking 12% of your max HP as a penalty fee.',wpn:"The Leviathan's Red Pen"}];
+
+// raid gear: reference stats at level 35, scaled to your level when awarded
+SETS.raid={dun:'raid',n:'The Colossal Regalia',items:[
+ {slot:'head',base:'Crown',name:'Crown of the Fallen Giant',lv:15,armor:30,mods:{all:9,hpP:10}},
+ {slot:'body',base:'Cardigan',name:'Colossus-Plate Cardigan',lv:15,armor:48,mods:{hp:130,refl:12}},
+ {slot:'legs',base:'Trousers',name:'Trousers of Tremendous Stature',lv:15,armor:34,mods:{brawn:10,sass:10,dodge:6}},
+ {slot:'offhand',base:'Pot Lid',name:'Stockpot Lid of Warding',lv:15,armor:22,mods:{dmgP:18,spellP:18}},
+ {slot:'neck',base:'Pendant',name:'Leviathan Tooth Pendant',lv:15,mods:{crit:10,mf:40,gf:40}},
+ {slot:'ring',base:'Signet',name:'Signet of the Raid Party',lv:15,mods:{all:7,ls:4}}],
+ bon:{2:{dmgP:15,hpP:10},4:{crit:10,all:10,dbl:8},6:{dmgP:30,spellP:30,refl:15,ls:5}}};
+const RAIDW={
+ melee:{slot:'weapon',base:'Knuckle',name:'Colossus Knuckle',min:46,max:74,mods:{brawn:22,crit:12,dmgP:45,dbl:8}},
+ spell:{slot:'weapon',base:'Ladle',name:'The Ladle of Big Soup',min:30,max:52,mods:{weird:24,spellP:70,mpr:5,hpP:10}},
+ verbal:{slot:'weapon',base:'Pen',name:"The Leviathan's Red Pen",min:34,max:58,mods:{sass:24,crit:16,spellP:50,dmgP:20}}};
+function raidScale(t,lv){const k=Math.max(.45,lv/35),sc=v=>Math.max(1,Math.round(v*k)),mods={};for(const x in t.mods)mods[x]=sc(t.mods[x]);
+ const it={slot:t.slot,base:t.base,name:t.name,r:'raid',ilvl:lv+5,req:Math.min(LVCAP,Math.max(RAIDLV,lv)),mods};if(t.min){it.min=sc(t.min);it.max=sc(t.max)}if(t.armor)it.armor=sc(t.armor);return it}
+const raidPiece=(lv,name)=>{const s=SETS.raid.items,have=new Set([...S.bag,...Object.values(S.eq||{})].filter(Boolean).map(x=>x.name)),fresh=s.filter(i=>!have.has(i.name)),i=name?s.find(x=>x.name===name):pick(fresh.length?fresh:s);return mk({...raidScale(i,lv),set:'raid'})};
+const raidWeapon=lv=>mk(raidScale(RAIDW[CLS[S.cls].kind]||RAIDW.melee,lv));
+const RD={cur:null,left:null,top:[],err:'',busy:false,loaded:0};
+const raidOn=()=>!!(window.SUPA&&window.SUPA.raid&&window.SUPA.uid);
+const raidName=()=>(S.name||'Someone').slice(0,24);
+// a rough guess of what an attempt does, used to size the offline raid
+function raidEst(){const d=D(),c=CLS[S.cls],per=c.kind==='melee'?(d.dmin+d.dmax)/2:(3+(c.kind==='spell'?d.st.weird:d.st.sass)*.6+S.lv)*d.sp*1.5;return Math.max(200,Math.round(per*(1+d.crit/100)*(1+d.dbl/200)*RAIDR*.9))}
+function raidLocal(){let r=S.raid;const t=today();
+ if(!r){const m=Math.round(raidEst()*2.5*9);r=S.raid={boss:0,gen:1,hp:m,max:m,dmg:0,day:'',hits:0,killed:''}}
+ if(r.killed&&r.killed!==t){const nx=Math.round((r.avg||raidEst()*2.5)*9*(1+.1*r.gen));Object.assign(r,{boss:(r.boss+1)%RAIDB.length,gen:r.gen+1,hp:nx,max:nx,dmg:0,killed:''})}
+ return r}
+const raidLeft=()=>raidOn()?(RD.left==null?RAIDA:RD.left):(S.raid&&S.raid.day===today()?Math.max(0,RAIDA-S.raid.hits):RAIDA);
+const raidCur=()=>raidOn()?RD.cur:raidLocal();
+async function raidLoad(force){if(!raidOn()){RD.loaded=Date.now();return}if(RD.busy||(!force&&Date.now()-RD.loaded<15000))return;RD.busy=true;const R0=window.SUPA.raid;
+ try{RD.cur=await R0.cur();RD.left=await R0.left(RD.cur.id);RD.top=await R0.top(RD.cur.id);RD.err='';
+  const unc=await R0.unclaimed();for(const id of unc){try{const c=await R0.claim(id);raidLoot(c)}catch(e){}}}
+ catch(e){RD.err='The raid board is not answering right now. Try again in a moment.'}
+ RD.busy=false;RD.loaded=Date.now();if(S&&(S.view==='raid'||S.view==='map'))render()}
+function raidLoot(c){// c: {dmg,rank,n,boss,gen}
+ const lv=Math.max(RAIDLV,S.lv),b=RAIDB[c.boss%RAIDB.length]||RAIDB[0],top3=c.rank<=3,out=[],give=it=>{out.push(addItem(it)?nm(it):`${nm(it)} (sent to Lost & Found)`);setTimeout(()=>powerUp(it,0,'Raid gear!'),300)};
+ give(raidPiece(lv));if(top3||Math.random()<.2||M('mf'))give(raidWeapon(lv));if(c.rank===1)give(raidPiece(lv));
+ const btn=Math.round(lv*150*(top3?2:1)*(1+(c.gen-1)*.1)),sig=top3?5:3;S.btn+=btn;S.sig=(S.sig||0)+sig;cntInc('raids',1);
+ S.raidLog=[`<b>${b.n}</b> (generation ${c.gen}) is down! You placed #${c.rank} of ${c.n} with ${(+c.dmg).toLocaleString()} damage.`,`You get ${out.join(', ')}, ${btn.toLocaleString()} buttons and ${sig} sigils.`];
+ toast(`<p class="r-raid"><b>Raid victory!</b></p><p>${S.raidLog.join(' ')}</p>`)}
+async function raidGo(){if(S.lv<RAIDLV&&!isMod){toast(`<p>The raid is for level ${RAIDLV} and up.</p>`);return}if(S.hp<=0){toast('<p>You are Beaten Up. Heal first.</p>');return}
+ let hp,max,rid=0,boss,gen;
+ if(raidOn()){if(RD.busy)return;await raidLoad(true);const c=RD.cur;if(!c){toast('<p>The raid board is not answering. Try again in a moment.</p>');return}
+  if(c.killed){toast('<p>This boss is already down. The next one arrives soon.</p>');render();return}if(RD.left<=0&&!isMod){toast('<p>No raid attempts left today. Come back tomorrow.</p>');render();return}
+  hp=+c.hp;max=+c.max;rid=c.id;boss=c.boss;gen=c.gen}
+ else{const r=raidLocal();if(r.killed){toast('<p>This boss is already down. The next one arrives tomorrow.</p>');return}if(raidLeft()<=0&&!isMod){toast('<p>No raid attempts left today. Come back tomorrow.</p>');return}hp=r.hp;max=r.max;boss=r.boss;gen=r.gen}
+ const B=RAIDB[boss%RAIDB.length],ml=S.lv+3,f={n:B.n,sp:B.sp,lv:ml,hp,max,hp0:hp,atk:Math.round((2+ml*1.4)*1.6*MA(ml)*(1+(gen-1)*.05)),xp:0,b:[0,0],raid:1,rid,rboss:boss%RAIDB.length,gen,z:'raid',over:false,round:0,stun:0,dot:null,weak:0,shield:0,absorb:0};
+ S.fight=f;S.view='fight';S.dun=null;S.log=[`<p class="r-raid"><b>WORLD RAID</b></p><p><b class="r-raid">${f.n}</b> towers over you. ${raidOn()?'Everyone in the Shire is chipping at the same health bar.':'This is your own offline raid.'} <span class="soft">(You get ${RAIDR} rounds. Every point of damage counts. ${B.mech})</span></p>`];render()}
+function raidMech(f){if(f.round%3)return;const d=D(),b=f.rboss;
+ if(b===0){const x=Math.round(f.atk*.7);S.hp-=x;L.push(`<p class="dmg">${f.n} stomps! The ground hits you for <b>${x}</b>. Armor does nothing against the ground.</p>`)}
+ else if(b===1){const x=Math.round(f.atk*.45),m=Math.floor(S.mp*.25);S.hp-=x;S.mp-=m;L.push(`<p class="dmg">${f.n} boils over! You are scalded for <b>${x}</b> and lose ${m} MP to the steam.</p>`)}
+ else{const x=Math.round(d.hp*.12);S.hp-=x;L.push(`<p class="dmg">${f.n} audits you. Penalty fee: <b>${x}</b> HP.</p>`)}}
+function raidEnd(died){const f=S.fight;if(!f||f.rdone)return;f.rdone=1;f.over=true;const dmg=Math.max(0,f.hp0-Math.max(0,f.hp));
+ if(died){S.hp=1;L.push(`<p class="dmg">${f.n} flattens you. Friendly raid medics drag you out with 1 HP and no fee.</p>`)}
+ L.push(`<p class="good"><b>Attempt over.</b> You dealt <b>${dmg.toLocaleString()}</b> damage to ${f.n}.</p>`);f.dealt=dmg;
+ if(raidOn()){f.sending=1;window.SUPA.raid.hit(f.rid,dmg,raidName()).then(r=>{f.sending=0;f.sent=r;RD.left=r.left;if(RD.cur&&+RD.cur.id===+f.rid){RD.cur.hp=r.hp;if(r.killed)RD.cur.killed=1}
+   if(r.killed)S.log.push(`<p class="r-raid"><b>You landed the final blow!</b> ${f.n} is down. Loot is on its way.</p>`);raidLoad(true);render()})
+  .catch(e=>{f.sending=0;f.err=/limit/.test(e.message)?'You were out of attempts for today, so this one did not count.':/over/.test(e.message)?'Someone else finished the boss while you were swinging. Your earlier damage still counts for loot.':'The raid board did not answer, so this attempt was not recorded.';S.log.push(`<p class="soft">${f.err}</p>`);raidLoad(true);render()})}
+ else{const r=raidLocal(),t=today();if(r.day!==t){r.day=t;r.hits=0}r.hits++;r.dmg+=dmg;if(!r.cal||dmg<r.hp){r.n=(r.n||0)+1;r.avg=Math.round(((r.avg||dmg)*(r.n-1)+dmg)/r.n)}
+  if(!r.cal){r.cal=1;r.max=Math.max(1000,dmg*9);r.hp=r.max}r.hp=Math.max(0,r.hp-dmg);
+  if(r.hp<=0){r.killed=t;L.push(`<p class="r-raid"><b>${f.n} is down!</b></p>`);setTimeout(()=>{raidLoot({dmg:r.dmg,rank:1,n:1,boss:r.boss,gen:r.gen});render()},50)}}}
+function raidBar(f){return`${f.sending?'<span class="soft">Sending your damage to the raid board…</span>':''}<button class="btn pri" data-a="raidgo" ${raidLeft()<=0||S.hp<=0||f.sending?'disabled':''}>Attack again · ${raidLeft()} left today</button><button class="btn" data-a="view" data-v="raid">Raid board</button>`}
+function raidBan(){if(S.lv<RAIDLV-3&&!isMod)return'';const c=raidCur(),on=raidOn();if(on&&!RD.loaded)setTimeout(()=>raidLoad(),0);
+ const B=c?RAIDB[c.boss%RAIDB.length]:RAIDB[0],pct=c&&c.max?Math.max(0,Math.round(c.hp/c.max*100)):100,lk=S.lv<RAIDLV&&!isMod;
+ return`<button class="card raidban" data-a="view" data-v="raid"><span class="rbspr">${spr(B.sp)}</span><span class="rbb"><span class="soft">World raid${on?' · the whole Shire':' · offline'}</span><b class="r-raid">${B.n}</b>${c&&c.killed?'<span class="good">Defeated! Claim your loot on the raid board.</span>':`${meter(pct,100)}<span class="soft">${pct}% health left${lk?` · unlocks at level ${RAIDLV}`:` · ${raidLeft()} of ${RAIDA} attempts left today`}</span>`}</span>${ic('chev')}</button>`}
+function raidH(){if(raidOn()&&Date.now()-RD.loaded>15000)setTimeout(()=>raidLoad(),0);const on=raidOn(),c=raidCur(),lk=S.lv<RAIDLV&&!isMod;
+ if(on&&!c)return`<div class="ph"><div><h1>World Raid</h1></div></div><div class="card pad"><p class="soft">${RD.err||'Finding the raid boss…'}</p>${RD.err?'<button class="btn" data-a="raidref">Try again</button>':''}</div>`;
+ const B=RAIDB[c.boss%RAIDB.length],pct=c.max?Math.max(0,c.hp/c.max*100):100,left=raidLeft(),lv=Math.max(RAIDLV,S.lv);
+ const top=on?RD.top:[{name:raidName(),dmg:S.raid?S.raid.dmg:0}],me=raidName();
+ const loot=[...SETS.raid.items.map(i=>raidScale(i,lv)),raidScale(RAIDW[CLS[S.cls].kind]||RAIDW.melee,lv)].map(it=>`<div class="rloot r-b-raid">${ico(it.slot)}<span><b class="r-raid">${it.name}</b><span class="soft">${SLOTN[it.slot]}${it.min?` · ${it.min}–${it.max} dmg`:''}${it.armor?` · ${it.armor} armor`:''} · ${Object.entries(it.mods).map(([k,v])=>fm(k,v)).join(', ')}</span></span></div>`).join('');
+ return`<div class="ph"><div><button class="btn sm ghost" data-a="view" data-v="map">← Map</button><h1 style="margin-top:4px">World Raid</h1><span class="soft">${on?'One boss, one health bar, the whole Shire hitting it.':'Playing offline: this is your own private raid. Sign in to join the Shire-wide one.'}</span></div></div>
+ <div class="card raidhero"><div class="stage">${scene('raid')}<div class="arena"><div class="fighter">${spr(B.sp)}</div></div></div>
+  <div class="pad"><span class="soft">Generation ${c.gen}${c.gen>1?' · tougher than the last':''}</span><h2 class="r-raid" style="margin:2px 0 6px">${B.n}</h2><p style="margin:0 0 10px">${B.d}</p>
+  ${c.killed?`<p class="good"><b>Defeated!</b> Everyone who hit it gets raid loot. The next boss arrives ${on?'about 6 hours after the kill':'tomorrow'}.</p>`:`<div class="row"><b>${Math.max(0,+c.hp).toLocaleString()} / ${(+c.max).toLocaleString()}</b><span class="soft">${pct.toFixed(1)}%</span></div>${meter(c.hp,c.max)}`}
+  <p class="soft" style="margin:10px 0 0">${B.mech}</p>
+  <div class="actbar" style="margin-top:12px"><button class="btn pri" data-a="raidgo" ${lk||left<=0||c.killed||S.hp<=0||RD.busy?'disabled':''}>${lk?`Unlocks at level ${RAIDLV}`:left<=0?'No attempts left today':`Attack · ${left} of ${RAIDA} attempts left`}</button>${on?'<button class="btn" data-a="raidref">Refresh</button>':''}</div>
+  ${S.hp<=0?'<p class="dmg">You are Beaten Up. Heal first.</p>':''}${RD.err?`<p class="soft">${RD.err}</p>`:''}</div></div>
+ ${S.raidLog?`<div class="card pad r-b-raid" style="margin-top:12px"><b class="r-raid">Last raid</b><p style="margin:4px 0 0">${S.raidLog.join(' ')}</p></div>`:''}
+ <h3 class="sh" style="margin:18px 0 8px">Top damage</h3><div class="card"><ol class="rtop">${top.length?top.map((t,i)=>`<li class="${t.name===me?'me':''}"><span>${i+1}. ${esc(t.name)}</span><b>${(+t.dmg).toLocaleString()}</b></li>`).join(''):'<li class="soft">Nobody has hit it yet. Be first.</li>'}</ol></div>
+ <h3 class="sh" style="margin:18px 0 8px">How it works</h3><div class="card pad"><ul class="rules">
+  <li>${RAIDA} attempts a day, ${RAIDR} rounds each. You can't run, but you can't lose buttons either.</li>
+  <li>Your damage is added to the boss's ${on?'shared ':''}health bar. When it hits zero, everyone who helped gets loot.</li>
+  <li>Everyone gets a piece of <b class="r-raid">${SETS.raid.n}</b>, plus ${(lv*150).toLocaleString()}+ buttons and 3 sigils.</li>
+  <li>Top 3 damage get a guaranteed <b class="r-raid">raid weapon</b> for your class and 5 sigils. Everyone else has a 20% chance. First place gets a bonus set piece.</li>
+  <li>Raid gear scales to your level when it drops. Each boss after the first is tougher.</li></ul></div>
+ <h3 class="sh" style="margin:18px 0 8px">Raid loot · at your level</h3><div class="rlootl">${loot}</div>
+ <div class="card pad" style="margin-top:10px"><b class="r-raid">${SETS.raid.n}</b> set bonus<br>${Object.entries(SETS.raid.bon).map(([n,b])=>`<span class="soft">${n} pieces: ${Object.entries(b).map(([k,v])=>fm(k,v)).join(', ')}</span>`).join('<br>')}</div>`}
+function raidAct(a){if(a==='raidgo')raidGo();if(a==='raidref'){RD.err='';raidLoad(true)}}
 // ---------- illustrated world: landmarks, region terrains, kingdom medallions, zone backdrops ----------
 const OL='#140e0b';
 const hx=(a,b,t)=>'#'+[0,2,4].map(i=>Math.round(parseInt(a.substr(1+i,2),16)*(1-t)+parseInt(b.substr(1+i,2),16)*t).toString(16).padStart(2,'0')).join('');
@@ -2121,191 +2307,29 @@ const KMAP2=(()=>{const r=rngA(42);let s=`<svg viewBox="0 0 400 430" class="wsvg
  s+=REG.map(g=>{const rr=g.id==='village'?42:46;return`<clipPath id="kc-${g.id}"><circle cx="${g.x}" cy="${g.y}" r="${rr}"/></clipPath><circle cx="${g.x}" cy="${g.y+3}" r="${rr}" fill="#000" opacity=".45"/><g clip-path="url(#kc-${g.id})"><svg x="${g.x-rr*1.34}" y="${g.y-rr}" width="${rr*2.68}" height="${rr*2}" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">${regionArt(g.id)}</svg></g><circle cx="${g.x}" cy="${g.y}" r="${rr}" fill="none" stroke="#e8d8b0" stroke-width="2.5"/><circle cx="${g.x}" cy="${g.y}" r="${rr-3}" fill="none" stroke="#000" stroke-width="1" opacity=".5"/>`}).join('');
  return s+'</svg>'})();
 const regionPic=(id,cls='regart')=>`<svg class="${cls}" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${regionArt(id)}</svg>`;
-// ---------- content pass: endgame gear, chapters, class quests, tips, milestones, homes, streaks ----------
-BASES.weapon.push(['Grim Reaping Ladle',30,[30,52]],['The Final Spoon',35,[36,62]]);
-BASES.head.push(['Bucket of Destiny',30,28],['Crown of Cutlery',35,34]);
-BASES.body.push(['Fridge-Door Plate',30,38],['The Last Apron',35,46]);
-BASES.trinket.push(['Haunted Egg Timer',25,0],['Pocket Sundial',33,0]);
-BASES.offhand.push(['Cauldron Lid of Warding',29,20],['Grimoire of Final Recipes',34,0,{spellP:40,mp:32}]);
-BASES.legs.push(['Trousers of Grim Purpose',30,28],['Pantaloons of the Last Stand',35,34]);
-BASES.neck.push(['Choker of Many Regrets',27,0,{hp:40,armor:6}],['Amulet of the Endless Queue',34,0,{hp:55,armor:8}]);
-BASES.ear.push(['Earring of Eavesdropping',27,0,{crit:5,dodge:3}],['Dangle of Doom',34,0,{crit:6,dodge:4}]);
-BASES.ring.push(['Ring of Quiet Menace',27,0,{dmg:6}],['Band of the Final Boss',34,0,{dmg:8}]);
-UNQ.push(
- {slot:'weapon',base:'Ladle',name:'The Ladle That Ended Soup',lv:26,min:34,max:58,mods:{brawn:18,ls:8,crit:10,dmgP:35}},
- {slot:'weapon',base:'Quill',name:'The Quill of Final Assessment',lv:28,min:22,max:40,mods:{weird:20,spellP:60,mpr:4}},
- {slot:'body',base:'Apron',name:'The Apron of the Last Supper',lv:27,armor:44,mods:{gum:18,hpP:25,hpr:6}},
- {slot:'head',base:'Crown',name:'The Crown of Unanswered Questions',lv:30,armor:30,mods:{all:12,mf:60}},
- {slot:'offhand',base:'Lid',name:'The Pot Lid at the End of the World',lv:31,armor:26,mods:{hpP:25,refl:25,dodge:6}},
- {slot:'legs',base:'Trousers',name:'Trousers of the Long Goodbye',lv:29,armor:28,mods:{sass:16,dodge:10,gf:40}},
- {slot:'ring',base:'Ring',name:'The Ring of Encore',lv:32,mods:{dbl:15,dmgP:25,crit:8}},
- {slot:'neck',base:'Locket',name:'Locket Containing Your Own Photo',lv:33,mods:{all:10,hp:80,ls:6}},
- {slot:'ear',base:'Earring',name:'Earring of the Last Word',lv:34,mods:{crit:14,sass:14,spellP:30}},
- {slot:'trinket',base:'Hourglass',name:'The Hourglass of Borrowed Time',lv:35,mods:{all:14,hpr:8,mpr:5}});
-
-// ---------- class starting weapons ----------
-const STARTW={spoon:'Rusty Ladle',acct:'Sharpened Quill',bard:'Out-of-Tune Lute',chef:'Blunt Cleaver',goose:'Goose-Feather Wand',dance:'Ribboned Baton'};
-
-// ---------- chapters: a level-11 interlude, and an epilogue after The Question ----------
-CH.splice(5,0,{t:'The Baron\'s Minotaur',g:'baron',lv:11,o:{t:'zboss',z:'maze'},go:'maze',sum:'The Baron\'s great-grandfather planted a hedge maze, walked in, and became the maze. Now there is a Topiary Minotaur at its centre and the Baron wants his garden back.',
- intro:[['baron','I say, adventurer. You\'ve dealt with goblins and Grumblesnatch. Surely you can deal with a shrub.'],{c:[['What kind of shrub?','A shrub shaped like a bull. With horns. That eats people. It\'s a family heirloom.'],['Why not trim it yourself?','I DID. It trimmed me back.']]},['baron','The Hedge Maze is in the Murkwood. Fight your way to the centre. Defeat the Minotaur. Do not, under any circumstances, admire the topiary.']],
- done:[['baron','You defeated it? Wonderful. Was it... very hedge-like?'],['you','It had a hedge where its heart should be.'],['baron','That was great-grandfather. He always was a bit shrubby. Here, take this. A family treasure. We have far too many.']],r:{xp:2500,btn:1500,item:{r:'rare',il:14}}});
-CH.push({t:'The Answer',g:'philo',lv:30,o:{t:'zboss',z:'tower'},go:'tower',sum:'At the top of the Tower of Unanswered Questions lives The Question itself. The Queue Philosopher has waited three hundred years for someone to answer it.',
- intro:[['philo','I have stood in this queue for three centuries waiting for one thing. An answer.'],['philo','At the top of the Tower of Unanswered Questions lives The Question. It asks "why?". Nobody has ever answered.'],{c:[['Why?','...That is exactly what it says. You will get on well.'],['Can I just hit it?','Historically, that is how most questions in the Shire get resolved.']]},['philo','Go. Climb. Answer. I will hold your place in line.']],
- done:[['philo','You answered The Question? What did you say?'],['you','I hit it until it stopped asking.'],['philo','...Profound. Deeply Shire. The queue moved one step. For the first time since 1704.'],['philo','THE END. Genuinely. The queue is still very long, though.']],r:{xp:30000,btn:20000,sp:10,item:{r:'unique',il:35}}});
-
-// ---------- class side quests (one per class, level 4) ----------
-SQ.push(
- {id:'cls_spoon',cls:'spoon',g:'sister',t:'A Ladle\'s Work',lv:4,o:{t:'kill',z:'meadow',n:25},go:'meadow',
-  offer:[['sister','Every Ladle Reaper must reap. Twenty-five dandelions, sheep, slimes. Whatever is in the meadow.'],['sister','It is not about the killing. It is about the ladling. Mostly the killing.']],
-  done:[['sister','Twenty-five! The ladle remembers. Take this. It has reaped before. It will reap again.']],r:{xp:250,skp:1,item:{r:'rare',il:6,slot:'weapon'}}},
- {id:'cls_acct',cls:'acct',g:'clerk',t:'Audit Season',lv:4,o:{t:'kill',z:'tax',n:20},go:'tax',
-  offer:[['clerk','A Tax Warlock, here? Splendid. The goblins in the Tax Office haven\'t filed their returns.'],['clerk','Audit twenty of them. Aggressively. Bring a quill. Bring several.']],
-  done:[['clerk','Twenty audits! The paperwork alone will take me a lifetime. Here, a ring from the lost property drawer. Nobody claimed it. Nobody claims anything here.']],r:{xp:250,skp:1,item:{r:'rare',il:6,slot:'ring'}}},
- {id:'cls_bard',cls:'bard',g:'nana',t:'A Song for the Dead',lv:4,o:{t:'kill',z:'laundry',n:20},go:'laundry',
-  offer:[['nana','A Dirgemonger! Lovely. My late husband haunts the laundromat. Him and his friends.'],['nana','Sing them twenty funeral songs. With your fists, if needed. They were never musical.']],
-  done:[['nana','They\'ve gone quiet. Thank you, dear. Here\'s his necklace. He won\'t need it. He hasn\'t needed it for years.']],r:{xp:250,skp:1,item:{r:'rare',il:6,slot:'neck'}}},
- {id:'cls_chef',cls:'chef',g:'gerald',t:'Fresh Ingredients',lv:4,o:{t:'kill',z:'meadow',n:25},go:'meadow',
-  offer:[['gerald','Grave Gourmet, eh? I sell "meat". Very popular. Don\'t ask what kind.'],['gerald','Bring me twenty-five fresh... ingredients from the meadow. I\'ll know if they\'re not fresh. I can always tell.']],
-  done:[['gerald','Perfect. Lovely marbling. Take this off-hand. I use it as a cutting board. And as a shield, on bad days.']],r:{xp:250,skp:1,item:{r:'rare',il:6,slot:'offhand'}}},
- {id:'cls_goose',cls:'goose',g:'bea',t:'Bird Business',lv:4,o:{t:'killm',m:'Goose with Opinions',n:12},go:'meadow',
-  offer:[['bea','A Honkromancer. Of course. The meadow geese have unionised against the bees.'],['bea','Twelve of them need to be... reasoned with. In your language. Honking, mostly.']],
-  done:[['bea','The bees are free! The geese are furious. Here, an earring. It\'s a feather. It\'s THEIR feather. They\'ll know.']],r:{xp:250,skp:1,item:{r:'rare',il:6,slot:'ear'}}},
- {id:'cls_dance',cls:'dance',g:'lint',t:'The Last Waltz',lv:4,o:{t:'kill',z:'laundry',n:20},go:'laundry',
-  offer:[['lint','A Death Waltzer, darling! The ghosts at the laundromat haven\'t danced since 1911.'],['lint','Lead twenty of them in a final waltz. A very final waltz. Mind their feet. They don\'t have any.']],
-  done:[['lint','Magnificent, darling! Twenty curtain calls. Take these trousers. They were for dancing. Now they\'re for you.']],r:{xp:250,skp:1,item:{r:'rare',il:6,slot:'legs'}}});
-
-// ---------- homes: two more tiers to spend buttons on ----------
-HOMES.push({n:'Lighthouse Annex',c:60000,adv:12,xp:30,mf:35,d:'A spare room in a lighthouse. The light keeps you up. So does the keeper.'},
- {n:'Gravy Manor (Restored)',c:150000,sig:40,adv:15,xp:40,mf:50,d:'Lord Gravy\'s old house, scrubbed clean. Mostly. The walls still smell faintly of gravy. So does the Lord.'});
-HOMEART.push(HOMEART[HOMEART.length-1],HOMEART[HOMEART.length-1]);
-
-// ---------- Abyss milestones ----------
-const ABYMS={5:{sig:15,btn:3000},10:{sig:30,btn:8000},15:{sig:50,btn:20000,u:1},20:{sig:80,btn:40000,u:1},25:{sig:120,btn:80000,u:1},30:{sig:200,btn:150000,u:1}};
-function abyssMilestone(t){const m=ABYMS[t];S.abyMs=S.abyMs||{};if(!m||S.abyMs[t])return'';S.abyMs[t]=1;S.sig=(S.sig||0)+m.sig;S.btn+=m.btn;let h=`<p class="r-unique"><b>Abyss milestone: tier ${t}!</b> +${m.sig} sigils, +${m.btn.toLocaleString()} buttons${m.u?', and a Legendary':''}.</p>`;
- if(m.u){const it=genItem(Math.min(35,S.lv+t/5|0),300,'unique');addItem(it);h+=`<p>The Abyss coughs up ${nm(it)}.</p>`}return h}
-
-// ---------- tips for new players ----------
-const TIPS={fight:'<p><b>Tip:</b> Tap <b>Attack</b> or a skill. <b>Auto</b> fights for you. Drink soup from <b>Items</b> when you\'re low.</p>',
- sp:'<p><b>Tip:</b> You have points to spend. Open <b>Hero</b> for stat points and <b>Skills</b> for skill points.</p>',
- eq:'<p><b>Tip:</b> You found an upgrade! Look for the green <b>▲</b> and tap <b>Equip</b>, or use <b>Hero › Gear › Auto-equip</b>.</p>',
- dead:'<p><b>Tip:</b> You were Beaten Up. Eat soup from the <b>Bag</b>, or <b>Sleep</b> in the ⋯ menu to heal fully.</p>',
- map:'<p><b>Tip:</b> The Kingdom has 8 regions. Tap one to see its places. Your story quest shows where to go next.</p>'};
-function tipsCheck(){if(!S||creating||!S.tips)return;const t=S.tips;let k=null;
- if(S.view==='fight'&&S.fight&&!S.fight.over&&!t.fight)k='fight';else if(S.hp<=0&&!t.dead)k='dead';else if((S.sp||S.skp)&&S.lv>=2&&!t.sp)k='sp';else if(S.view==='map'&&!S.loc&&!S.reg&&!t.map&&S.lv<=2)k='map';else if(!t.eq&&S.lv<=8&&S.bag.some(it=>canEq(it)&&gearDelta(it)>0))k='eq';
- if(k){t[k]=1;setTimeout(()=>toast(TIPS[k]),400)}}
-
-// ---------- daily streak ----------
-function streakCheck(){if(!S||creating)return;const t=today();if(S.streakDay===t)return;const y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
- S.streak=S.streakDay===yd?(S.streak||0)+1:1;S.streakDay=t;const n=Math.min(7,S.streak),b=40*n*Math.max(1,Math.ceil(S.lv/5));S.btn+=b;if(n===7)S.sig=(S.sig||0)+3;
- if(S.streak>1)setTimeout(()=>toast(`<p><b>Day ${S.streak} streak!</b> Welcome back. +${b} buttons${n===7?' and 3 Abyss Sigils':''}. Come back tomorrow for more.</p>`),900)}
-
-// ---------- recent places ----------
-function recentH(){const r=(S.recent||[]).filter(x=>{const[z]=x.split(':');return ZN.find(q=>q.id===z)});if(!r.length)return'';
- return`<div class="recent"><span class="soft">Jump back in:</span>${r.map(x=>{const[z,sb]=x.split(':'),zz=ZN.find(q=>q.id===z),s=subOf(z,sb);return`<button class="btn sm" data-a="go" data-v="${x}" ${S.hp<=0?'disabled':''}>${esc(SHORT(zz.n))}${s?' · '+esc(s.n.replace(/^The /,'')):''}</button>`}).join('')}</div>`}
-function noteRecent(id,sub){if(id==='lair'||id==='queue')return;const k=id+':'+(sub||'');S.recent=[k,...(S.recent||[]).filter(x=>x!==k)].slice(0,3)}
-
-// ---------- display case reward ----------
-function curatorH(){const all=[...ULTRA,...CURIO],got=all.filter(u=>(S.found||{})[u.name]).length;if(S.curator)return'<p class="good" style="margin:8px 0 0"><b>Curator of the Shire:</b> +15% magic find and +15% buttons found, forever.</p>';
- return got>=all.length?'<div class="actbar"><button class="btn pri" data-a="curator">Claim the Curator\'s reward</button></div>':`<p class="soft" style="margin:8px 0 0">Fill the whole case (${got}/${all.length}) to become Curator of the Shire: +15% magic find and +15% buttons found, forever.</p>`}
-// ---------- World Raid: one shared boss for the whole Shire, raid gear ----------
-const RAIDLV=15,RAIDR=8,RAIDA=3;
+// ---------- colour pass for character and monster sprites ----------
+// f: main body, a: accent, s: line colour, k: skin (people)
+const SKIN='#e8c4a0';
+const SPAL={spoon:{f:'#3a2a44',a:'#c8c8d0',s:'#ece4f4',k:SKIN},acct:{f:'#3f5f9a',a:'#ffd84a',s:'#e8eef8',k:SKIN},bard:{f:'#c84a3a',a:'#ffd84a',s:'#fbe8d8',k:SKIN},plant:{f:'#3f9a45',a:'#e05a8a',s:'#c4f2a8'},bird:{f:'#e0b040',a:'#e07a2a',s:'#fff0c0'},blob:{f:'#5ac84a',a:'#2a6a2a',s:'#d4ffb4'},ghost:{f:'#d8d8f0',a:'#9a9ac8',s:'#ffffff'},sheet:{f:'#eeeef8',a:'#a0a0c0',s:'#ffffff'},golem:{f:'#8a8a94',a:'#5a5a64',s:'#d4d4dc'},goblin:{f:'#6aa04a',a:'#c8a070',s:'#d4f2b4'},paper:{f:'#f2ecd8',a:'#c84a3a',s:'#fffbe8'},imp:{f:'#d84a3a',a:'#ffd84a',s:'#ffc4b4'},dragon:{f:'#3a8a4a',a:'#e0a040',s:'#173d22'},chef:{f:'#f4f4f4',a:'#d84a3a',s:'#ffffff',k:SKIN},goose:{f:'#f2f2ee',a:'#f0a030',s:'#ffffff'},dance:{f:'#c84a8a',a:'#ffd84a',s:'#ffd4f0',k:SKIN},mayor:{f:'#3a3a5a',a:'#ffd84a',s:'#e8e8ff',k:SKIN},gerald:{f:'#4a8ae0',a:'#ffd84a',s:'#e0f0ff',k:SKIN},sister:{f:'#8a5aa0',a:'#e8c0a0',s:'#f0e0ff',k:SKIN},puddle:{f:'#4aa0e0',a:'#2a6aa0',s:'#c4e8ff',k:SKIN},bea:{f:'#e0a040',a:'#6a4a2a',s:'#fff0c4',k:SKIN},lint:{f:'#a4a4b4',a:'#7a7a8a',s:'#e4e4ee'},doug2:{f:'#5a8a5a',a:'#3a5a3a',s:'#e0f0e0',k:SKIN},clerk:{f:'#6aa04a',a:'#c8b070',s:'#d4f2b4'},baron:{f:'#2a2a3a',a:'#c84a3a',s:'#e8e0f0',k:SKIN},timmy:{f:'#e0b040',a:'#4a8ae0',s:'#fff0c4',k:SKIN},morticia:{f:'#3a2a3a',a:'#8ad08a',s:'#e4d4f4',k:'#dcd4e4'},nana:{f:'#c88ab0',a:'#e8c0a0',s:'#ffe0f0',k:SKIN},philo:{f:'#8a7aa0',a:'#ffd84a',s:'#f0e8ff',k:SKIN},
+ p_slug:{f:'#c8a040',a:'#8a6a2a',s:'#fff0c4'},p_ham:{f:'#e8a070',a:'#c86a4a',s:'#fff0e0'},p_rat:{f:'#8a8a94',a:'#e8a0a0',s:'#e8e8f0'},p_owl:{f:'#8a6a3a',a:'#ffd84a',s:'#f0e0c4'},p_skel:{f:'#e8e0cc',a:'#a8a090',s:'#ffffff'},p_pig:{f:'#f0a0b0',a:'#d07080',s:'#ffe0e8'},p_gos:{f:'#f2f2ee',a:'#f0a030',s:'#ffffff'},p_mimic:{f:'#8a5a2a',a:'#ffd84a',s:'#f0d4a4'},p_broth:{f:'#c86a2a',a:'#ffd84a',s:'#ffe0b4'},peasant:{f:'#a07a4a',a:'#6a4a2a',s:'#f0e0c4',k:SKIN},mob:{f:'#a07a4a',a:'#ff8a2a',s:'#f0e0c4',k:SKIN},marge:{f:'#c84a6a',a:'#ffd84a',s:'#ffe0e8',k:SKIN},stranger:{f:'#2a2a3a',a:'#ff7ad9',s:'#f0e8ff',k:SKIN},agnes:{f:'#6a8aa0',a:'#c8a070',s:'#e8f0ff',k:SKIN},rat:{f:'#7a6a62',a:'#e8a0a0',s:'#e4dcd4'},moth:{f:'#c8b88a',a:'#8a6a3a',s:'#fff0c4'},skel:{f:'#e8e0cc',a:'#a8a090',s:'#ffffff'},pirate:{f:'#c84a3a',a:'#2a2a2a',s:'#ffe0d4',k:SKIN},fish:{f:'#f09a30',a:'#ffd84a',s:'#fff0c4'},goat:{f:'#f2f2ee',a:'#8a7a6a',s:'#ffffff'},yeti:{f:'#e8eef8',a:'#8ab0d0',s:'#ffffff'},spider:{f:'#3a2a4a',a:'#e04a4a',s:'#d0a8ff'},crab:{f:'#e0503a',a:'#ffd84a',s:'#ffc4a8'},shroom:{f:'#d84a4a',a:'#f2ecd8',s:'#ffe0d4'},knight:{f:'#9aa0aa',a:'#c84a3a',s:'#eef2f8',k:SKIN},tree:{f:'#3f8a3a',a:'#6a4a2a',s:'#c4f2a4'},colossus:{f:'#8a7a6a',a:'#ff5a4f',s:'#3a2e26'},stockpot:{f:'#9aa0aa',a:'#ff8a2a',s:'#33363e'},leviathan:{f:'#2a6a8a',a:'#ffd84a',s:'#123a4e'}};
+const SPCC={};
+const SPBODY='<path d="M50 38V66M50 46L34 58M50 46L66 56M50 66L38 90M50 66L62 90"/>';
+function colorSp(k){if(SPCC[k])return SPCC[k];let raw=SP[k];if(!raw)return'';const p=SPAL[k]||{f:'#cfc3b0',a:'#8a7a6a',s:'#f2e8dc'};let big=0;
+ if(raw.includes(SPBODY)){const face=/<circle cx="(4[0-9]|5[0-9])" cy="(2[2-9]|3[0-2])" r="[1-4](\.\d)?"/.test(raw)?'':'<circle cx="46.5" cy="27" r="1.4" fill="#1a0f12"/><circle cx="53.5" cy="27" r="1.4" fill="#1a0f12"/><path d="M46 32q4 2.5 8 0" stroke-width="1.6"/>';
+  raw=raw.replace(SPBODY,SPBODY+`<path d="M42 40q8-4 16 0l3 27q-11 3-22 0z" fill="${p.f}"/><path d="M45 67l-5 16M55 67l5 16" stroke-width="5" stroke="${hx(p.f,'#000000',.45)}" class="k-x"/>`+face)}
+ const col=raw.replace(/<(circle|ellipse|rect|path|polygon)\b([^>]*?)(\/?)>/g,(m,tag,at,cl)=>{if(/\bfill=|class="k-/.test(at))return m;
+  let fill=null;if(tag==='circle'){const r=+((at.match(/\br="([\d.]+)"/)||[])[1]||0);fill=r<=2.6?'#1a0f12':r<=7?p.a:(p.k&&r<=14?p.k:p.f)}
+  else if(tag==='ellipse'||tag==='rect'||tag==='polygon')fill=big++?p.a:p.f;
+  else{const d=(at.match(/\bd="([^"]*)"/)||[])[1]||'';if(/z\s*$/i.test(d.trim())||/z/i.test(d)){fill=big++===0?p.f:p.f;}}
+  return fill?`<${tag} fill="${fill}"${at}${cl}>`:m});
+ return SPCC[k]=`<ellipse class="sp-sh" cx="50" cy="96" rx="30" ry="5"/><g class="sp-ol">${col}</g><g class="sp-c" style="color:${p.s}">${col}</g>`}
+// hand-painted bosses (already coloured; they still get the outline and shadow)
 Object.assign(SP,{
- colossus:'<circle cx="50" cy="14" r="10"/><path d="M44 12h3M53 12h3"/><path d="M44 19q6-4 12 0"/><path d="M50 24v34"/><path d="M28 30h44"/><path d="M28 30q-12 14-14 30M72 30q12 14 14 30"/><circle cx="13" cy="62" r="5"/><circle cx="87" cy="62" r="5"/><path d="M50 58l-14 36M50 58l14 36"/><path d="M30 94h-8M70 94h8"/><path d="M40 2l4 4M60 2l-4 4M50 0v4"/><path d="M38 40l24 6M40 48l20-4" stroke-dasharray="2 3"/>',
- stockpot:'<path d="M18 40h64l-6 50H24z"/><path d="M14 40h72"/><path d="M10 46q-6 0-6 8t8 6M90 46q6 0 6 8t-8 6"/><path d="M30 40q4-16 20-16t20 16"/><circle cx="50" cy="22" r="3"/><circle cx="38" cy="60" r="4"/><circle cx="62" cy="60" r="4"/><circle cx="39" cy="61" r="1.5" fill="currentColor"/><circle cx="61" cy="61" r="1.5" fill="currentColor"/><path d="M40 76q10-6 20 0"/><path d="M30 18q-4-8 2-14M50 12q-4-8 2-12M70 18q-4-8 2-14" stroke-dasharray="3 3"/>',
- leviathan:'<path d="M6 70q14-30 34-20t30-12q16-10 24 4q-10 2-12 10q6 6 2 10q-10-2-16 6q-8 14-30 12T6 70z"/><circle cx="78" cy="42" r="3"/><path d="M84 52l6 2M82 56l6 4" /><path d="M24 62l4-8 4 8 4-8 4 8"/><path d="M70 30l-4-12h18l-4 12"/><path d="M68 30h18"/><path d="M14 80q-8 8-12 4M30 82q-2 10-8 12"/><rect x="40" y="70" width="14" height="10" rx="1"/><path d="M43 74h8M43 77h6"/>'});
-const RAIDB=[
- {n:'The Grumbling Colossus',sp:'colossus',bio:'mtn',d:'A giant made of every complaint the Shire ever filed. It has been asleep under the Lumpy Mountains. It is awake now, and it has notes.',mech:'Every third round it stomps, shaking the ground for damage your armor can\'t block.',wpn:'Colossus Knuckle'},
- {n:'Big Soup, the Colossal Stockpot',sp:'stockpot',bio:'field',d:'The village soup pot, left on the stove for nine hundred years. It is now large, warm and furious. It contains at least one entire cow.',mech:'Every third round it boils over, scalding you and draining a quarter of your MP.',wpn:'The Ladle of Big Soup'},
- {n:'The Tax Leviathan',sp:'leviathan',bio:'coast',d:'Something vast rises from the Soggy Coast, wearing a visor. It is here to collect. It always collects.',mech:'Every third round it audits you, taking 12% of your max HP as a penalty fee.',wpn:"The Leviathan's Red Pen"}];
+ colossus:`<path d="M22 92l6-26h44l6 26z" fill="#5a4e44"/><path d="M28 92v-6h14v6zM58 92v-6h14v6z" fill="#3a322c"/><path d="M14 30q36-16 72 0l-6 40H20z" fill="#8a7a6a"/><path d="M24 34q26-8 52 0" stroke="#b8a690" stroke-width="2" fill="none"/>${[[30,44,-8],[52,50,6],[40,60,-4],[64,40,10]].map(([x,y,r])=>`<path d="M${x} ${y}h10v12h-10z" fill="#f2ecd8" transform="rotate(${r} ${x+5} ${y+6})"/><path d="M${x+2} ${y+3}h6M${x+2} ${y+6}h6M${x+2} ${y+9}h4" stroke="#8a7a6a" stroke-width="1" transform="rotate(${r} ${x+5} ${y+6})"/>`).join('')}<path d="M14 30q-12 8-12 34" stroke="#8a7a6a" stroke-width="12" fill="none"/><path d="M86 30q12 8 12 34" stroke="#8a7a6a" stroke-width="12" fill="none"/><circle cx="2" cy="70" r="9" fill="#6a5e52"/><circle cx="98" cy="70" r="9" fill="#6a5e52"/><path d="M38 26q12-22 24 0z" fill="#7a6a5a"/><path d="M38 14l4-10l4 7l4-9l4 9l4-7l4 10z" fill="#9a8a76"/><path d="M42 18h6M52 18h6" stroke="#ff5a4f" stroke-width="3" class="a-glow"/><path d="M44 24q6-3 12 0" stroke="#2a201a" stroke-width="2" fill="none"/>`,
+ stockpot:`<path d="M22 92l4-8M78 92l-4-8" stroke="#5a5f6a" stroke-width="5"/><path d="M14 36h72l-6 50q-30 8-60 0z" fill="#9aa0aa"/><path d="M14 36h72" stroke="#c8ccd4" stroke-width="5"/><path d="M20 44q2 20 4 38" stroke="#c8ccd4" stroke-width="3" fill="none" opacity=".7"/><path d="M8 44q-8 0-8 8t8 8M92 44q8 0 8 8t-8 8" stroke="#6a707a" stroke-width="5" fill="none"/><path d="M18 34q32-12 64 0q-32 6-64 0z" fill="#e07a2a"/><circle cx="34" cy="31" r="3" fill="#ffb060" class="a-glow"/><circle cx="58" cy="29" r="2.5" fill="#ffb060" class="a-glow"/><path d="M62 30l18-30" stroke="#8a5a2a" stroke-width="4"/><ellipse cx="81" cy="-2" rx="7" ry="5" fill="#a8acb4"/><path d="M38 32l-6-12q-2-4 2-5l3 1" stroke="#e8d8c4" stroke-width="4" fill="none"/><circle cx="34" cy="16" r="3" fill="#2a2a2a"/><path d="M34 56l8 4M66 56l-8 4" stroke="#2a201a" stroke-width="3"/><circle cx="40" cy="62" r="4" fill="#fff"/><circle cx="60" cy="62" r="4" fill="#fff"/><circle cx="41" cy="63" r="2" fill="#2a201a"/><circle cx="59" cy="63" r="2" fill="#2a201a"/><path d="M38 74q12-8 24 0" stroke="#2a201a" stroke-width="3" fill="none"/><g class="a-drift"><path d="M28 20q-4-8 2-14M48 16q-4-8 2-14" stroke="#e8eef8" stroke-width="2.5" fill="none" opacity=".7"/></g>`,
+ leviathan:`<path d="M-2 92q20-8 40 0t40 0t26-2" fill="#1b5d7d"/><path d="M6 90q4-30 22-42q18-10 26 4q6 12 20 4q12-8 8-28q-2-12 6-18q10-4 14 6q4 14-2 30q-8 26-30 34q-24 8-40 0q-10 6-24 10z" fill="#2a6a8a"/><path d="M14 84q6-22 16-30q14-6 20 6q8 14 26 6q10-6 10-22" stroke="#4a9ab8" stroke-width="2.5" fill="none"/>${[[22,70],[34,62],[56,70],[70,60]].map(([x,y])=>`<path d="M${x} ${y}q3-4 6 0" stroke="#7ac8e0" stroke-width="1.5" fill="none"/>`).join('')}<path d="M80 22q-6-14 6-20q14 2 14 14l-4 10z" fill="#2a6a8a"/><path d="M78 10l20-2l2 5l-22 3z" fill="#2a8a4a"/><path d="M80 9q8-6 16-2" fill="#3aa060"/><circle cx="90" cy="18" r="3" fill="#ffd84a"/><circle cx="90.5" cy="18" r="1.4" fill="#1a0f12"/><path d="M84 28l10-2" stroke="#1a0f12" stroke-width="2"/><path d="M88 30l2 4l2-4" fill="#fff"/><path d="M60 40l24-14" stroke="#d83a3a" stroke-width="4"/><path d="M84 26l4-3l-1 4z" fill="#2a2a2a"/><path d="M44 46l-6-10l8 4l2-10l4 10l6-6l-2 10" fill="#4a9ab8"/>`,
+ dragon:`<path d="M30 90q-10-24 6-40q-8-26 14-34q22-6 28 12l12-3l-6 12q-6 12-20 12q12 22-6 41z" fill="#3a8a4a"/><path d="M44 88q-6-18 4-30q10 14 2 30z" fill="#c8d870"/>${[60,66,72,78].map(y=>`<path d="M44 ${y}q5 2 9 0" stroke="#8aa040" stroke-width="1.5" fill="none" transform="translate(${(y-60)*-.1} 0)"/>`).join('')}<path d="M36 50q-26-26-34-14q12 2 14 12q-12-4-12 4q10 0 18 4z" fill="#2a6a3a"/><path d="M36 50q-16-12-28-12" stroke="#1d4a2a" stroke-width="1.5" fill="none"/><path d="M60 22q4-2 6 2" stroke="#1a0f12" stroke-width="2" fill="none"/><circle cx="64" cy="22" r="3" fill="#ffd84a"/><circle cx="64.5" cy="22" r="1.4" fill="#1a0f12"/><path d="M50 4l4 10M60 2l0 10M70 6l-4 8" stroke="#e0c070" stroke-width="3"/><path d="M80 30l6 4l-5 2" fill="#fff"/><path d="M24 88v6M44 90v4M58 88v6" stroke="#2a6a3a" stroke-width="4"/><path d="M30 90q-14 0-22-8q-4-6 2-8" stroke="#3a8a4a" stroke-width="5" fill="none"/><path d="M6 74l-4-4l6-1z" fill="#e0c070"/><g class="a-drift"><circle cx="92" cy="22" r="3" fill="#8a8a8a" opacity=".5"/><circle cx="98" cy="16" r="4" fill="#8a8a8a" opacity=".35"/></g>`});
 SCN.raid=zoneScene('raid','bad','arena');
-// raid gear: reference stats at level 35, scaled to your level when awarded
-SETS.raid={dun:'raid',n:'The Colossal Regalia',items:[
- {slot:'head',base:'Crown',name:'Crown of the Fallen Giant',lv:15,armor:30,mods:{all:9,hpP:10}},
- {slot:'body',base:'Cardigan',name:'Colossus-Plate Cardigan',lv:15,armor:48,mods:{hp:130,refl:12}},
- {slot:'legs',base:'Trousers',name:'Trousers of Tremendous Stature',lv:15,armor:34,mods:{brawn:10,sass:10,dodge:6}},
- {slot:'offhand',base:'Pot Lid',name:'Stockpot Lid of Warding',lv:15,armor:22,mods:{dmgP:18,spellP:18}},
- {slot:'neck',base:'Pendant',name:'Leviathan Tooth Pendant',lv:15,mods:{crit:10,mf:40,gf:40}},
- {slot:'ring',base:'Signet',name:'Signet of the Raid Party',lv:15,mods:{all:7,ls:4}}],
- bon:{2:{dmgP:15,hpP:10},4:{crit:10,all:10,dbl:8},6:{dmgP:30,spellP:30,refl:15,ls:5}}};
-const RAIDW={
- melee:{slot:'weapon',base:'Knuckle',name:'Colossus Knuckle',min:46,max:74,mods:{brawn:22,crit:12,dmgP:45,dbl:8}},
- spell:{slot:'weapon',base:'Ladle',name:'The Ladle of Big Soup',min:30,max:52,mods:{weird:24,spellP:70,mpr:5,hpP:10}},
- verbal:{slot:'weapon',base:'Pen',name:"The Leviathan's Red Pen",min:34,max:58,mods:{sass:24,crit:16,spellP:50,dmgP:20}}};
-function raidScale(t,lv){const k=Math.max(.45,lv/35),sc=v=>Math.max(1,Math.round(v*k)),mods={};for(const x in t.mods)mods[x]=sc(t.mods[x]);
- const it={slot:t.slot,base:t.base,name:t.name,r:'raid',ilvl:lv+5,req:Math.min(LVCAP,Math.max(RAIDLV,lv)),mods};if(t.min){it.min=sc(t.min);it.max=sc(t.max)}if(t.armor)it.armor=sc(t.armor);return it}
-const raidPiece=(lv,name)=>{const s=SETS.raid.items,have=new Set([...S.bag,...Object.values(S.eq||{})].filter(Boolean).map(x=>x.name)),fresh=s.filter(i=>!have.has(i.name)),i=name?s.find(x=>x.name===name):pick(fresh.length?fresh:s);return mk({...raidScale(i,lv),set:'raid'})};
-const raidWeapon=lv=>mk(raidScale(RAIDW[CLS[S.cls].kind]||RAIDW.melee,lv));
-const RD={cur:null,left:null,top:[],err:'',busy:false,loaded:0};
-const raidOn=()=>!!(window.SUPA&&window.SUPA.raid&&window.SUPA.uid);
-const raidName=()=>(S.name||'Someone').slice(0,24);
-// a rough guess of what an attempt does, used to size the offline raid
-function raidEst(){const d=D(),c=CLS[S.cls],per=c.kind==='melee'?(d.dmin+d.dmax)/2:(3+(c.kind==='spell'?d.st.weird:d.st.sass)*.6+S.lv)*d.sp*1.5;return Math.max(200,Math.round(per*(1+d.crit/100)*(1+d.dbl/200)*RAIDR*.9))}
-function raidLocal(){let r=S.raid;const t=today();
- if(!r){const m=Math.round(raidEst()*2.5*9);r=S.raid={boss:0,gen:1,hp:m,max:m,dmg:0,day:'',hits:0,killed:''}}
- if(r.killed&&r.killed!==t){const nx=Math.round((r.avg||raidEst()*2.5)*9*(1+.1*r.gen));Object.assign(r,{boss:(r.boss+1)%RAIDB.length,gen:r.gen+1,hp:nx,max:nx,dmg:0,killed:''})}
- return r}
-const raidLeft=()=>raidOn()?(RD.left==null?RAIDA:RD.left):(S.raid&&S.raid.day===today()?Math.max(0,RAIDA-S.raid.hits):RAIDA);
-const raidCur=()=>raidOn()?RD.cur:raidLocal();
-async function raidLoad(force){if(!raidOn()){RD.loaded=Date.now();return}if(RD.busy||(!force&&Date.now()-RD.loaded<15000))return;RD.busy=true;const R0=window.SUPA.raid;
- try{RD.cur=await R0.cur();RD.left=await R0.left(RD.cur.id);RD.top=await R0.top(RD.cur.id);RD.err='';
-  const unc=await R0.unclaimed();for(const id of unc){try{const c=await R0.claim(id);raidLoot(c)}catch(e){}}}
- catch(e){RD.err='The raid board is not answering right now. Try again in a moment.'}
- RD.busy=false;RD.loaded=Date.now();if(S&&(S.view==='raid'||S.view==='map'))render()}
-function raidLoot(c){// c: {dmg,rank,n,boss,gen}
- const lv=Math.max(RAIDLV,S.lv),b=RAIDB[c.boss%RAIDB.length]||RAIDB[0],top3=c.rank<=3,out=[],give=it=>{out.push(addItem(it)?nm(it):`${nm(it)} (sent to Lost & Found)`);setTimeout(()=>powerUp(it,0,'Raid gear!'),300)};
- give(raidPiece(lv));if(top3||Math.random()<.2||M('mf'))give(raidWeapon(lv));if(c.rank===1)give(raidPiece(lv));
- const btn=Math.round(lv*150*(top3?2:1)*(1+(c.gen-1)*.1)),sig=top3?5:3;S.btn+=btn;S.sig=(S.sig||0)+sig;cntInc('raids',1);
- S.raidLog=[`<b>${b.n}</b> (generation ${c.gen}) is down! You placed #${c.rank} of ${c.n} with ${(+c.dmg).toLocaleString()} damage.`,`You get ${out.join(', ')}, ${btn.toLocaleString()} buttons and ${sig} sigils.`];
- toast(`<p class="r-raid"><b>Raid victory!</b></p><p>${S.raidLog.join(' ')}</p>`)}
-async function raidGo(){if(S.lv<RAIDLV&&!isMod){toast(`<p>The raid is for level ${RAIDLV} and up.</p>`);return}if(S.hp<=0){toast('<p>You are Beaten Up. Heal first.</p>');return}
- let hp,max,rid=0,boss,gen;
- if(raidOn()){if(RD.busy)return;await raidLoad(true);const c=RD.cur;if(!c){toast('<p>The raid board is not answering. Try again in a moment.</p>');return}
-  if(c.killed){toast('<p>This boss is already down. The next one arrives soon.</p>');render();return}if(RD.left<=0&&!isMod){toast('<p>No raid attempts left today. Come back tomorrow.</p>');render();return}
-  hp=+c.hp;max=+c.max;rid=c.id;boss=c.boss;gen=c.gen}
- else{const r=raidLocal();if(r.killed){toast('<p>This boss is already down. The next one arrives tomorrow.</p>');return}if(raidLeft()<=0&&!isMod){toast('<p>No raid attempts left today. Come back tomorrow.</p>');return}hp=r.hp;max=r.max;boss=r.boss;gen=r.gen}
- const B=RAIDB[boss%RAIDB.length],ml=S.lv+3,f={n:B.n,sp:B.sp,lv:ml,hp,max,hp0:hp,atk:Math.round((2+ml*1.4)*1.6*MA(ml)*(1+(gen-1)*.05)),xp:0,b:[0,0],raid:1,rid,rboss:boss%RAIDB.length,gen,z:'raid',over:false,round:0,stun:0,dot:null,weak:0,shield:0,absorb:0};
- S.fight=f;S.view='fight';S.dun=null;S.log=[`<p class="r-raid"><b>WORLD RAID</b></p><p><b class="r-raid">${f.n}</b> towers over you. ${raidOn()?'Everyone in the Shire is chipping at the same health bar.':'This is your own offline raid.'} <span class="soft">(You get ${RAIDR} rounds. Every point of damage counts. ${B.mech})</span></p>`];render()}
-function raidMech(f){if(f.round%3)return;const d=D(),b=f.rboss;
- if(b===0){const x=Math.round(f.atk*.7);S.hp-=x;L.push(`<p class="dmg">${f.n} stomps! The ground hits you for <b>${x}</b>. Armor does nothing against the ground.</p>`)}
- else if(b===1){const x=Math.round(f.atk*.45),m=Math.floor(S.mp*.25);S.hp-=x;S.mp-=m;L.push(`<p class="dmg">${f.n} boils over! You are scalded for <b>${x}</b> and lose ${m} MP to the steam.</p>`)}
- else{const x=Math.round(d.hp*.12);S.hp-=x;L.push(`<p class="dmg">${f.n} audits you. Penalty fee: <b>${x}</b> HP.</p>`)}}
-function raidEnd(died){const f=S.fight;if(!f||f.rdone)return;f.rdone=1;f.over=true;const dmg=Math.max(0,f.hp0-Math.max(0,f.hp));
- if(died){S.hp=1;L.push(`<p class="dmg">${f.n} flattens you. Friendly raid medics drag you out with 1 HP and no fee.</p>`)}
- L.push(`<p class="good"><b>Attempt over.</b> You dealt <b>${dmg.toLocaleString()}</b> damage to ${f.n}.</p>`);f.dealt=dmg;
- if(raidOn()){f.sending=1;window.SUPA.raid.hit(f.rid,dmg,raidName()).then(r=>{f.sending=0;f.sent=r;RD.left=r.left;if(RD.cur&&+RD.cur.id===+f.rid){RD.cur.hp=r.hp;if(r.killed)RD.cur.killed=1}
-   if(r.killed)S.log.push(`<p class="r-raid"><b>You landed the final blow!</b> ${f.n} is down. Loot is on its way.</p>`);raidLoad(true);render()})
-  .catch(e=>{f.sending=0;f.err=/limit/.test(e.message)?'You were out of attempts for today, so this one did not count.':/over/.test(e.message)?'Someone else finished the boss while you were swinging. Your earlier damage still counts for loot.':'The raid board did not answer, so this attempt was not recorded.';S.log.push(`<p class="soft">${f.err}</p>`);raidLoad(true);render()})}
- else{const r=raidLocal(),t=today();if(r.day!==t){r.day=t;r.hits=0}r.hits++;r.dmg+=dmg;if(!r.cal||dmg<r.hp){r.n=(r.n||0)+1;r.avg=Math.round(((r.avg||dmg)*(r.n-1)+dmg)/r.n)}
-  if(!r.cal){r.cal=1;r.max=Math.max(1000,dmg*9);r.hp=r.max}r.hp=Math.max(0,r.hp-dmg);
-  if(r.hp<=0){r.killed=t;L.push(`<p class="r-raid"><b>${f.n} is down!</b></p>`);setTimeout(()=>{raidLoot({dmg:r.dmg,rank:1,n:1,boss:r.boss,gen:r.gen});render()},50)}}}
-function raidBar(f){return`${f.sending?'<span class="soft">Sending your damage to the raid board…</span>':''}<button class="btn pri" data-a="raidgo" ${raidLeft()<=0||S.hp<=0||f.sending?'disabled':''}>Attack again · ${raidLeft()} left today</button><button class="btn" data-a="view" data-v="raid">Raid board</button>`}
-function raidBan(){if(S.lv<RAIDLV-3&&!isMod)return'';const c=raidCur(),on=raidOn();if(on&&!RD.loaded)setTimeout(()=>raidLoad(),0);
- const B=c?RAIDB[c.boss%RAIDB.length]:RAIDB[0],pct=c&&c.max?Math.max(0,Math.round(c.hp/c.max*100)):100,lk=S.lv<RAIDLV&&!isMod;
- return`<button class="card raidban" data-a="view" data-v="raid"><span class="rbspr">${spr(B.sp)}</span><span class="rbb"><span class="soft">World raid${on?' · the whole Shire':' · offline'}</span><b class="r-raid">${B.n}</b>${c&&c.killed?'<span class="good">Defeated! Claim your loot on the raid board.</span>':`${meter(pct,100)}<span class="soft">${pct}% health left${lk?` · unlocks at level ${RAIDLV}`:` · ${raidLeft()} of ${RAIDA} attempts left today`}</span>`}</span>${ic('chev')}</button>`}
-function raidH(){if(raidOn()&&Date.now()-RD.loaded>15000)setTimeout(()=>raidLoad(),0);const on=raidOn(),c=raidCur(),lk=S.lv<RAIDLV&&!isMod;
- if(on&&!c)return`<div class="ph"><div><h1>World Raid</h1></div></div><div class="card pad"><p class="soft">${RD.err||'Finding the raid boss…'}</p>${RD.err?'<button class="btn" data-a="raidref">Try again</button>':''}</div>`;
- const B=RAIDB[c.boss%RAIDB.length],pct=c.max?Math.max(0,c.hp/c.max*100):100,left=raidLeft(),lv=Math.max(RAIDLV,S.lv);
- const top=on?RD.top:[{name:raidName(),dmg:S.raid?S.raid.dmg:0}],me=raidName();
- const loot=[...SETS.raid.items.map(i=>raidScale(i,lv)),raidScale(RAIDW[CLS[S.cls].kind]||RAIDW.melee,lv)].map(it=>`<div class="rloot r-b-raid">${ico(it.slot)}<span><b class="r-raid">${it.name}</b><span class="soft">${SLOTN[it.slot]}${it.min?` · ${it.min}–${it.max} dmg`:''}${it.armor?` · ${it.armor} armor`:''} · ${Object.entries(it.mods).map(([k,v])=>fm(k,v)).join(', ')}</span></span></div>`).join('');
- return`<div class="ph"><div><button class="btn sm ghost" data-a="view" data-v="map">← Map</button><h1 style="margin-top:4px">World Raid</h1><span class="soft">${on?'One boss, one health bar, the whole Shire hitting it.':'Playing offline: this is your own private raid. Sign in to join the Shire-wide one.'}</span></div></div>
- <div class="card raidhero"><div class="stage">${scene('raid')}<div class="arena"><div class="fighter">${spr(B.sp)}</div></div></div>
-  <div class="pad"><span class="soft">Generation ${c.gen}${c.gen>1?' · tougher than the last':''}</span><h2 class="r-raid" style="margin:2px 0 6px">${B.n}</h2><p style="margin:0 0 10px">${B.d}</p>
-  ${c.killed?`<p class="good"><b>Defeated!</b> Everyone who hit it gets raid loot. The next boss arrives ${on?'about 6 hours after the kill':'tomorrow'}.</p>`:`<div class="row"><b>${Math.max(0,+c.hp).toLocaleString()} / ${(+c.max).toLocaleString()}</b><span class="soft">${pct.toFixed(1)}%</span></div>${meter(c.hp,c.max)}`}
-  <p class="soft" style="margin:10px 0 0">${B.mech}</p>
-  <div class="actbar" style="margin-top:12px"><button class="btn pri" data-a="raidgo" ${lk||left<=0||c.killed||S.hp<=0||RD.busy?'disabled':''}>${lk?`Unlocks at level ${RAIDLV}`:left<=0?'No attempts left today':`Attack · ${left} of ${RAIDA} attempts left`}</button>${on?'<button class="btn" data-a="raidref">Refresh</button>':''}</div>
-  ${S.hp<=0?'<p class="dmg">You are Beaten Up. Heal first.</p>':''}${RD.err?`<p class="soft">${RD.err}</p>`:''}</div></div>
- ${S.raidLog?`<div class="card pad r-b-raid" style="margin-top:12px"><b class="r-raid">Last raid</b><p style="margin:4px 0 0">${S.raidLog.join(' ')}</p></div>`:''}
- <h3 class="sh" style="margin:18px 0 8px">Top damage</h3><div class="card"><ol class="rtop">${top.length?top.map((t,i)=>`<li class="${t.name===me?'me':''}"><span>${i+1}. ${esc(t.name)}</span><b>${(+t.dmg).toLocaleString()}</b></li>`).join(''):'<li class="soft">Nobody has hit it yet. Be first.</li>'}</ol></div>
- <h3 class="sh" style="margin:18px 0 8px">How it works</h3><div class="card pad"><ul class="rules">
-  <li>${RAIDA} attempts a day, ${RAIDR} rounds each. You can't run, but you can't lose buttons either.</li>
-  <li>Your damage is added to the boss's ${on?'shared ':''}health bar. When it hits zero, everyone who helped gets loot.</li>
-  <li>Everyone gets a piece of <b class="r-raid">${SETS.raid.n}</b>, plus ${(lv*150).toLocaleString()}+ buttons and 3 sigils.</li>
-  <li>Top 3 damage get a guaranteed <b class="r-raid">raid weapon</b> for your class and 5 sigils. Everyone else has a 20% chance. First place gets a bonus set piece.</li>
-  <li>Raid gear scales to your level when it drops. Each boss after the first is tougher.</li></ul></div>
- <h3 class="sh" style="margin:18px 0 8px">Raid loot · at your level</h3><div class="rlootl">${loot}</div>
- <div class="card pad" style="margin-top:10px"><b class="r-raid">${SETS.raid.n}</b> set bonus<br>${Object.entries(SETS.raid.bon).map(([n,b])=>`<span class="soft">${n} pieces: ${Object.entries(b).map(([k,v])=>fm(k,v)).join(', ')}</span>`).join('<br>')}</div>`}
-function raidAct(a){if(a==='raidgo')raidGo();if(a==='raidref'){RD.err='';raidLoad(true)}}
 // ---------- endgame and roster views ----------
 function abyssCard(){const lock=S.lv<ABYLV&&!isMod,best=S.abyssBest||0,top=isMod?best+25:best+1;
  return`<div class="card pad abyss"><div class="ph" style="margin:0 0 6px"><div><h2>The Abyss</h2><span class="soft">Endless. Every tier hits harder, and every few tiers adds another curse.</span></div><span class="pill">${ic('gem')}Best: tier ${best}</span></div>
@@ -2373,7 +2397,7 @@ const IC={map:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
  chev:'<path d="M6 9l6 6 6-6"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',story:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h5"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4 3.5-6 6.5-6s5.7 2 6.5 6"/><circle cx="17" cy="9" r="2.8"/><path d="M16 14c3 0 5 1.8 5.5 5"/>',gem:'<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 6 3-6M12 21l-3-12M12 21l3-12"/>',reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>'};
 const ic=(k,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${IC[k]}</svg>`;
-const spr=(k,n=160)=>`<svg class="sp" viewBox="-5 -8 110 110" width="${n}" height="${n}" aria-hidden="true">${SP[k]}</svg>`;
+const spr=(k,n=160)=>`<svg class="sp" viewBox="-5 -8 110 110" width="${n}" height="${n}" aria-hidden="true">${typeof colorSp==='function'?colorSp(k):SP[k]}</svg>`;
 const meter=(v,m,c='')=>`<div class="meter ${c}"><i style="width:${Math.max(0,Math.min(100,v/m*100))}%"></i></div>`;
 let menuOpen=false,openItem=null,pickCls='spoon',toastT=0,ROS={active:null,chars:{},stash:[]},creating=false,pendingDel=null;
 const uid=()=>Math.random().toString(36).slice(2,10),stashMax=()=>isMod?500:120;
