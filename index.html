@@ -221,6 +221,31 @@ input[type=text]{min-height:48px;padding:8px 14px;border:1.5px solid var(--line)
 .grow{display:flex;gap:10px;align-items:center;width:100%;text-align:left}.grow>span>.soft{display:block}.grow.on{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 40%,transparent)}.gpanel{margin-bottom:14px;border-color:color-mix(in srgb,var(--blue) 50%,var(--line))}
 .enhb{font-weight:900;font-size:14px;border-radius:8px;padding:2px 8px;border:1px solid var(--line)}.enhb.e1{color:#f5b83d;border-color:#f5b83d55}.enhb.e2{color:#ff7a3c;border-color:#ff7a3c88;box-shadow:0 0 10px #ff7a3c55}.enhb.e3{color:#ff4d6d;border-color:#ff4d6d;box-shadow:0 0 14px #ff4d6d88}
 .eglow{text-shadow:0 0 10px currentColor}
+.sk-skin{fill:var(--card)}.sk-cloth{fill:light-dark(#d9cfe6,#2a1d24)}.sk-dark{fill:light-dark(#3a2b33,#140c10)}.sk-metal{fill:light-dark(#e8eef2,#9aa3ad)}.sk-paper{fill:light-dark(#fffdf3,#d8d4c4)}.sk-wood{fill:light-dark(#dcb98a,#7a5a3a)}
+.sk-eye{fill:#ff3b3b;stroke:none;filter:drop-shadow(0 0 2px #ff3b3b)}.sk-eyeg{fill:#5dff8a;filter:drop-shadow(0 0 2px #5dff8a)}.sk-magic{fill:#b48ae8}.sk-spark{fill:#ffd66b;stroke:none}.sk-feather{fill:#8e1424}
+.sk-steam{fill:none;stroke:#9a9aa5;stroke-width:1.5;opacity:.8}.sk-tutu{fill:light-dark(#f3c6d4,#5a1a2c)}.sk-ribbon{fill:none;stroke:#d63447}.sk-ghostg{opacity:.75;color:#9fe8b4;stroke-width:2}.sk-ghostfill{fill:rgb(159 232 180/.16)}
+.fx-ring{fill:none;stroke:#ffb23c;stroke-width:2;opacity:.6;transform-origin:50px 50px}.fx-ring2{stroke-dasharray:4 6}
+.fx-embers circle{fill:#ffcf6b;stroke:none;opacity:0}
+.fx-set path{fill:#3fbf6f;stroke:#b9ffcf;stroke-width:.8}.fx-orbit{transform-origin:50px 50px}.fx-set:not(.full){opacity:.5}
+.fx-glow{stroke:none;fill:#ff7a1a;opacity:.45;filter:blur(3px)}.e1 .fx-glow{fill:#5db4ff}.el .fx-glow{fill:#ffb23c}.e3 .fx-glow{fill:#ff2d55}
+.fx-flame{fill:#ff7a1a;stroke:#ffcf6b;stroke-width:1;transform-box:fill-box;transform-origin:50% 100%}.fx-bolt{stroke:#ff4d6d;stroke-width:2;fill:none;opacity:0}
+.sp-hero.has-leg{filter:drop-shadow(0 0 8px rgb(255 178 60/.45))}.sp-hero.has-enh:not(.has-leg){filter:drop-shadow(0 0 6px rgb(255 77 109/.4))}
+.ava .sp-hero .fx-ring2,.ava .sp-hero .fx-set{display:none}
+.aura-l{display:inline-block;margin-top:6px;font-size:13px;font-weight:800;color:#ffb23c;border:1px solid rgb(255 178 60/.45);border-radius:999px;padding:1px 10px}
+.pu{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgb(0 0 0/.7);cursor:pointer;transition:opacity .4s}.pu.out{opacity:0}
+.pu-card{text-align:center;padding:24px;max-width:360px}.pu-burst{position:relative;display:inline-block}.pu-burst .sp{width:190px!important;height:190px!important;background:none!important;box-shadow:none!important}
+.pu-ring{position:absolute;inset:8%;border-radius:50%;border:3px solid var(--pu);opacity:0;pointer-events:none}
+.pu-unique{--pu:#ffb23c}.pu-set{--pu:#3fbf6f}.pu-enh{--pu:#ff4d6d}
+.pu-t{font-weight:900;font-size:24px;color:var(--pu);text-transform:uppercase;letter-spacing:1.5px;text-shadow:0 0 18px var(--pu);margin-top:6px}.pu-n{font-size:20px;font-weight:800;margin-top:4px}.pu-l{margin-top:8px}
+@media(prefers-reduced-motion:no-preference){
+.sp-hero .sk-float{animation:skf 3s ease-in-out infinite}@keyframes skf{50%{transform:translateY(-3px)}}
+.sp-hero .sk-body{animation:skb 3.6s ease-in-out infinite;transform-origin:50px 90px}@keyframes skb{50%{transform:translateY(-1.2px)}}
+.fx-ring{animation:fxr 2.4s ease-in-out infinite}@keyframes fxr{50%{opacity:.15;transform:scale(1.04)}}.fx-ring2{animation:fxspin 9s linear infinite}@keyframes fxspin{to{transform:rotate(360deg)}}
+.fx-embers circle{animation:fxe 2.2s ease-in infinite}@keyframes fxe{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-70px)}}
+.fx-orbit{animation:fxspin 6s linear infinite}.fx-glow{animation:fxg 1.2s ease-in-out infinite}@keyframes fxg{50%{opacity:.15}}
+.fx-flame{animation:fxfl .5s ease-in-out infinite alternate}@keyframes fxfl{to{transform:scaleY(1.18) skewX(5deg)}}.fx-bolt{animation:fxb 1.6s steps(1) infinite}@keyframes fxb{0%,70%{opacity:0}75%,90%{opacity:1}}
+.pu{animation:puin .3s ease-out}@keyframes puin{from{opacity:0}}.pu-burst .sp{animation:pupop .7s cubic-bezier(.2,1.6,.4,1)}@keyframes pupop{from{transform:scale(.3) rotate(-12deg);opacity:0}}
+.pu-ring{animation:puring 1.3s ease-out infinite}.pu-ring.r2{animation-delay:.65s}@keyframes puring{from{transform:scale(.6);opacity:1}to{transform:scale(1.55);opacity:0}}}
 .codebox{display:grid;gap:8px;margin-top:6px}.codebox textarea{width:100%;font:13px/1.4 ui-monospace,Menlo,monospace;background:var(--sunk);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;word-break:break-all}.codebox .btn{justify-self:start}.arena-me{border-color:color-mix(in srgb,var(--blue) 40%,var(--line))}.mystery{width:56px;height:56px;border-radius:14px;background:var(--sunk);border:1px dashed var(--line);display:grid;place-items:center;font-family:Kalam,cursive;font-size:28px;color:var(--soft);flex:none}
 .btn.auto.on{background:var(--grn);border-color:var(--grn);color:#0b1a0f}.help p{margin:0 0 10px}.help ul{margin:0 0 10px;padding-left:20px}.help li{margin:4px 0}.help .dt td{vertical-align:top}.help .dt td:first-child{padding-right:12px}
 @media(prefers-reduced-motion:no-preference){.hit{animation:shake .3s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}}
@@ -250,7 +275,7 @@ input[type=text]{min-height:48px;padding:8px 14px;border:1.5px solid var(--line)
 <script>
 // Online mode: Supabase accounts, saves, arena, chat and crier, shaped like the capabilities the game already uses.
 (function(){
-const SB_URL='https://crtzczfsftlvwnwmzxba.supabase.co',SB_KEY='sb_publishable_9VDfrCvpjxOJYwSt2Z-74g_5jD3KeiQ',VERSION='1796353786';
+const SB_URL='https://crtzczfsftlvwnwmzxba.supabase.co',SB_KEY='sb_publishable_9VDfrCvpjxOJYwSt2Z-74g_5jD3KeiQ',VERSION='1796355667';
 let sb=null,UID=null,EMAIL='',REV=0;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

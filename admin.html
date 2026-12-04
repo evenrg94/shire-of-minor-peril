@@ -33,7 +33,7 @@ const SB_URL='https://crtzczfsftlvwnwmzxba.supabase.co',SB_KEY='sb_publishable_9
 const $=id=>document.getElementById(id),app=$('app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const when=d=>{if(!d)return'never';const t=new Date(d),m=(Date.now()-t)/6e4;return m<2?'just now':m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' h ago':m<43200?Math.round(m/1440)+' days ago':t.toLocaleDateString()};
-const CL={spoon:'Spoon Knight',acct:'Accountant',bard:'Bard',chef:'Necro-Chef',goose:'Goose Whisperer',dance:'Interpretive Dancer'};
+const CL={spoon:'Ladle Reaper',acct:'Tax Warlock',bard:'Dirgemonger',chef:'Grave Gourmet',goose:'Honkromancer',dance:'Death Waltzer'};
 let sb,players=[],sel=null,hist=[],q='',temp='',msg='',me='player',modMsg='';
 function tempPw(){const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint32Array(12);crypto.getRandomValues(b);return Array.from(b,x=>a[x%a.length]).join('').replace(/(.{4})(?=.)/g,'$1-')}
 function login(err){app.innerHTML=`<h1>Player support</h1><p class="soft">Sign in with your admin account.</p><form class="card" id="lf" style="display:grid;gap:10px;max-width:420px"><label for="le">Email</label><input id="le" type="email" autocomplete="email"><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password">${err?`<p class="bad" style="margin:0">${esc(err)}</p>`:''}<button class="pri" id="lb">Sign in</button></form>`;

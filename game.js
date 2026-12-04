@@ -383,14 +383,14 @@ Object.assign(SP,{
 const PPL={
  mayor:{n:'Mayor Bartholomew Pumpernickel',t:'Mayor of the Shire',w:'Town Hall',b:'Elected unopposed. Twice. Nobody else showed up either time.',idle:['Have you found the soup yet? I\'m asking for the whole Shire. And for me. Mostly for me.','I gave a speech this morning. Eleven people fainted. From hunger, I hope.','My hat is load-bearing. Please do not ask what it holds up.']},
  gerald:{n:'Gerald',t:'Proprietor, Discount Everything',w:"Gerald's shop",b:'Has never been seen blinking. Has never been seen leaving the shop. Has never been seen arriving.',idle:['Welcome to Discount Everything. Everything is discounted. Including my patience.','I don\'t blink. Blinking is for people who can afford to miss things.','Buy something or browse aggressively. Those are the options.']},
- sister:{n:'Sister Ladle',t:'Retired Spoon Knight',w:'The Abbey of the Holy Broth',b:'Bit Grumblesnatch in 1974. Would do it again. Has been asked not to.',idle:['Stir with your heart. Hit with your ladle.','Back in my day we fought dragons with nothing but a spoon and bad attitudes.','Pray before battle. Pray harder during.']},
+ sister:{n:'Sister Ladle',t:'Retired Ladle Reaper',w:'The Abbey of the Holy Broth',b:'Bit Grumblesnatch in 1974. Would do it again. Has been asked not to.',idle:['Stir with your heart. Hit with your ladle.','Back in my day we fought dragons with nothing but a spoon and bad attitudes.','Pray before battle. Pray harder during.']},
  lint:{n:'Madame Lintwhistle',t:'Resident Ghost',w:'The Haunted Laundromat',b:'Died doing laundry in 1887. Still folding. Never finishes.',idle:['Ooooh. Separate your whites, darling. It\'s the only thing that matters in the afterlife.','Being a ghost is mostly waiting for the spin cycle.','I haunt this place because the rent is very reasonable. It is zero.']},
  clerk:{n:'Clerk Fizzlebottom',t:'Goblin Tax Clerk, Grade 4',w:'The Goblin Tax Office',b:'Has worked here for forty years. Has smiled twice. Both times by accident.',idle:['Please take a number. No, not that one. That one is mine.','I have a dream. In it, I am on vacation. It is a recurring nightmare.','Form 27-B is alive again. Please do not feed it.']},
  puddle:{n:'Old Man Puddle',t:'Meadow Elder',w:'The Suspicious Meadow',b:'Lost his teeth to geese. Lost his patience to everyone else.',idle:['EH? Speak up! I\'m old, not deaf. Well. Both.','In my day, the grass only watched you on weekends.','Geese. Never trust a bird that shouts that much.']},
  bea:{n:'Bea Bramblewick',t:'Beekeeper (no bees)',w:'The Suspicious Meadow',b:'Her bees quit over working conditions. She is negotiating.',idle:['The bees have sent a list of demands. Item one: fewer bears.','Buzz buzz. That\'s me practising. In case they come back.','Honey is just bee soup, if you think about it. Don\'t think about it.']},
  doug2:{n:'Doug',t:'Rival Adventurer (the other Doug)',w:'Wherever you are, slightly behind you',b:'Claims to be the original Doug. There is no evidence for this.',idle:['I\'m the ORIGINAL Doug. You\'re more of a Doug Two. A Dougle.','I once defeated a goose. Mostly. It left on its own terms.','My sword is a ladle. Don\'t tell anyone.']},
  baron:{n:'Baron von Crumpet',t:'Minor Nobility (very minor)',w:'His estate (a shed)',b:'Owns three acres, a shed, and an unreasonable sense of importance.',idle:['I say. Commoners are so... common.','My family has been minor nobility for six generations. We\'re very proud of how little we\'ve achieved.','Do bow on your way out. Or don\'t. I can\'t see without my monocle anyway.']},
- timmy:{n:'Little Timmy Ladleson',t:'Future Spoon Knight, age 8',w:'Following you around',b:'Has read every adventurer pamphlet. Has eaten two of them.',idle:['When I grow up I\'m gonna hit a dragon with a spoon!','Is it true you fight geese?? Do they bite?? Can I see a bite??','My mom says adventuring is not a real job. Is that true? Don\'t answer.']},
+ timmy:{n:'Little Timmy Ladleson',t:'Future Ladle Reaper, age 8',w:'Following you around',b:'Has read every adventurer pamphlet. Has eaten two of them.',idle:['When I grow up I\'m gonna hit a dragon with a spoon!','Is it true you fight geese?? Do they bite?? Can I see a bite??','My mom says adventuring is not a real job. Is that true? Don\'t answer.']},
  nana:{n:'Nana Gristle',t:'Soup Granny',w:'Her porch',b:'Has made soup from rocks, spite and once, a boot. It was delicious.',idle:['Eat something, you look like a coat hanger with ambitions.','Back in my day, soup was soup and a ladle was a weapon.','I dated half the monsters in the catacombs. Don\'t tell your mother.']},
  morticia:{n:'Morticia Pawsworth',t:'Pet Adoption Agent and Light Taxidermist',w:'The Adoption Crypt',b:'Has rescued over 400 animals. Some of them were alive at the time.',idle:['Every pet deserves a loving home. Or at least a home. Or a box.','If your pet dies, bring it back. I can fix it. It will be different, but I can fix it.','The hamster is not rabid. It is passionate.']},
  philo:{n:'The Queue Philosopher',t:'Thinker, Waiter',w:'The Endless Queue',b:'Has been in line since 1724. Has achieved enlightenment. Has not reached the counter.',idle:['If a queue moves and no one notices, did anyone wait?','I think, therefore I queue.','The counter is not a destination. It is a state of mind. A very far away state of mind.']}
@@ -406,7 +406,7 @@ const CH=[
   intro:[['clerk','Name? Purpose of visit? Mood?'],{c:[['I\'m looking for stolen soup pots.','Ah. Department of Missing Soup. That\'s me. I\'m every department. They fired everyone else.'],['Mood: hungry.','Same. It\'s been eleven days. I\'ve started licking the stamps.']]},['clerk','The pots were filed under "Seized Property: Grumblesnatch". He lives in a lair. The lair has a lock. The lock wants a Key Made of Spite.'],['clerk','Goblin Auditors carry the key. Pry it from their tiny, judgmental hands.']],
   done:[['clerk','The Key Made of Spite! Please sign here. And here. And in your own tears, here.'],['clerk','Grumblesnatch\'s lair is open to you now. Bring stew. Bring a will. Mostly stew.']],r:{xp:300,btn:200,cons:{stew:3}}},
  {t:'The Moderately Large Problem',g:'sister',o:{t:'won'},go:'lair',sum:'Face Grumblesnatch the Moderately Large in his lair and find out what he did with the soup.',
-  intro:[['sister','So. You go to face Grumblesnatch. I fought him in \'74. He bit my ladle in half. So I bit him back.'],{c:[['Any advice?','Hit him until he stops. Then hit him once more, for me.'],['You bit a dragon?','He\'s more of a large lizard with confidence issues. And yes. He tasted like toast.']]},['sister','Go now, child. And remember: a Spoon Knight never runs. Mostly because the armor is heavy.']],
+  intro:[['sister','So. You go to face Grumblesnatch. I fought him in \'74. He bit my ladle in half. So I bit him back.'],{c:[['Any advice?','Hit him until he stops. Then hit him once more, for me.'],['You bit a dragon?','He\'s more of a large lizard with confidence issues. And yes. He tasted like toast.']]},['sister','Go now, child. And remember: a Ladle Reaper never runs. Mostly because the armor is heavy.']],
   done:[['sister','You live! And Grumblesnatch?'],['you','He said he only took the pots, not the soup. He only eats toast. He said the soup went... down.'],['sister','Down. Where all lost things go. The Sock Catacombs.'],['sister','Gods help us. Take this. I won\'t be needing it. I\'m retired, and also terrified.']],r:{xp:500,btn:300,item:{r:'rare',il:10,slot:'weapon'}}},
  {t:'Where Socks Go to Die',g:'sister',o:{t:'clear',d:'socks'},go:'duns',sum:'Every lost sock ends up in the Sock Catacombs. So, apparently, does the soup. Clear the catacombs (any difficulty).',
   intro:[['sister','Beneath the laundromat lie the Sock Catacombs. Every sock ever lost ends up there.'],['sister','They are ruled by the Sock Monarch. Lonely. Unpaired. Furious. Like a divorced uncle at a wedding.'],['sister','The catacombs are five rooms deep and very angry. Clear them, and we\'ll learn who\'s behind this.']],
@@ -441,7 +441,7 @@ const SQ=[
   offer:[['clerk','Between you and me, the imps keep scheduling meetings about meetings.'],['clerk','I need five of them... reorganized. Permanently. Don\'t put that in writing.']],
   done:[['clerk','The calendar is EMPTY. I can see the sky. I forgot it was blue.'],['clerk','Take this. Stolen from the training budget. Again.']],r:{xp:300,skp:1}},
  {id:'timmy',g:'timmy',t:'When I Grow Up',lv:1,o:{t:'lvl',n:10},go:'map',
-  offer:[['timmy','Are you a REAL adventurer?! I\'m gonna be a Spoon Knight when I grow up!'],['timmy','Come back when you\'re level 10 and tell me EVERYTHING. Promise?']],
+  offer:[['timmy','Are you a REAL adventurer?! I\'m gonna be a Ladle Reaper when I grow up!'],['timmy','Come back when you\'re level 10 and tell me EVERYTHING. Promise?']],
   done:[['timmy','LEVEL TEN?! WOOOOW.'],['timmy','Here, take my lucky pebble. It\'s not lucky. I just like it. It makes you stronger, probably!']],r:{xp:150,sp:5}},
  {id:'nana',g:'nana',t:'Recipe for Disaster',lv:8,o:{t:'anyclear'},go:'duns',
   offer:[['nana','Back in my day, we made soup from rocks and spite.'],['nana','Go clear any dungeon, dear, and bring Nana back a story. My stories are getting old. Like me.']],
@@ -638,6 +638,104 @@ function petsH(){const p=curPet(),own=S.pets||[],ownK=new Set(own.map(x=>x.k)),f
   if(P.rare)return`<div class="card pad person"><div class="qg">${has?spr(P.sp,56):'<div class="mystery">?</div>'}<div><b class="r-unique">${has?P.n:'Rare pet'}</b><div class="soft">${has?P.role:'Cannot be adopted'}</div></div></div><p class="soft" style="margin:8px 0 0">${has?'You have this one.':P.rare}</p></div>`;
   return`<div class="card pad person"><div class="qg">${spr(P.sp,56)}<div><b>${P.n}</b><div class="soft">${P.role}${S.lv<P.lv&&!isMod?` · level ${P.lv}+`:''}</div></div></div><p style="margin:8px 0;font-size:15px">${P.d}</p><p class="soft" style="margin:0 0 6px">${P.act}</p>
   <div class="actbar">${has?'<span class="tag">Adopted</span>':`<button class="btn sm pri" data-a="adopt" data-v="${k}" ${(S.btn<cost||(S.lv<P.lv&&!isMod))?'disabled':''}>${cost?`${ic('coin')}${cost}`:'Adopt free'}</button>`}</div></div>`}).join('')}</div>`}
+// ---------- flair: class names, darker jokes, detailed hero sprites, gear auras ----------
+Object.assign(CLS.spoon,{n:'Ladle Reaper',d:'Sworn to the Order of the Ladle. Harvests souls one spoonful at a time. Has never lost a fight to soup, though soup has tried. Skills hit with your weapon.'});
+Object.assign(CLS.acct,{n:'Tax Warlock',d:'Made a pact with the Revenue Service of the Underworld. Spells never miss, like the IRS. Death and taxes, but mostly taxes.'});
+Object.assign(CLS.bard,{n:'Dirgemonger',d:'Knows four chords and forty funeral songs. Wins fights through sheer passive aggression. Crits a lot, mostly emotionally.'});
+Object.assign(CLS.chef,{n:'Grave Gourmet',d:'Cooks with ingredients that are technically still alive, briefly. Spells drain life and rot enemies. Health inspectors are not invited back.'});
+Object.assign(CLS.goose,{n:'Honkromancer',d:'Raised a flock of geese from the dead. They were angrier before. Commands very motivated birds. Stuns and multi-hits.'});
+Object.assign(CLS.dance,{n:'Death Waltzer',d:'Expresses violence through movement. Dodges almost everything, including responsibility. Hits with whatever is nearby.'});
+
+// darker, wittier lines
+GQ.push('It looks like it was raised by wolves, and the wolves were disappointed.','It looks like it has a tiny graveyard and plans to expand.','It looks like it skipped the five stages of grief and went straight to stabbing.','It looks hungry in a way that feels personal.','It looks like its last adventurer is still in there, somewhere.','It looks like it writes poems about your funeral. Bad ones.');
+MISS.push('You {v} it with total confidence and zero accuracy. Your ancestors look away.','You swing to {v} it and hit your own pride instead. Critical damage.','You try to {v} it. It sidesteps, then pats you on the head. Humiliating.','You miss. The monster files it away for your eulogy.','You {v} at it and miss so hard you briefly see your past lives. They also missed.');
+CRIT.push('<b>CRITICAL!</b> Its life flashes before its eyes. It was mostly eating.','<b>CRITICAL!</b> You hear its soul leave in a hurry.','<b>CRITICAL!</b> Its next of kin just felt a chill.','<b>CRITICAL!</b> Somewhere, a tiny coffin is being measured.','<b>CRITICAL!</b> That one is going on its tombstone.','<b>CRITICAL!</b> Several of its organs file for separation.');
+EVB.push('nibbles your will to live, then','gives you a look that ages you a year, then bites','whispers your browser history to you and slaps','hugs, menacingly, and then bites','reads you your rights and claws');
+DODGE.push('{n} lunges. You dodge so well it questions every decision that led here.','{n} swings and misses. It quietly adds you to a list.','{n} attacks a spot you were standing in four seconds ago. Rude, but slow.','{n} misses and pretends it was stretching.');
+KILL.push('{n} dies. Its last words are a recipe. It sounds delicious.','{n} expires like a coupon: quietly, and nobody noticed.','{n} collapses. A small funeral is organised by three flies.','{n} drops dead and leaves you its debts.','{n} perishes. Its ghost leaves a one-star review of you.','{n} dies with a look of mild surprise, which is fair.','{n} is no more. Gerald appears from nowhere and asks if you are keeping the body.','{n} meets its maker. The maker asks for a refund.');
+DEATH.push('You die briefly. The afterlife has a waiting room and it is the Endless Queue.','You are defeated. A goose eats your shoelaces as a trophy.','You fall. A local poet writes a limerick about it. It is cruel and it rhymes.','You are knocked out. You wake up in a ditch with a sticky note that says "lol".','You are defeated. The Reaper shows up, checks his clipboard, and says "not yet, you embarrass me".','You hit the ground. Several of your teeth go on to have exciting careers without you.');
+LVL.push('Your soul grows a size. It still doesn\'t fit.','The local undertaker quietly lowers your price estimate.','Monsters in the area update their wills.','Your shadow starts walking a little behind you, out of respect.','You feel the cold touch of power. It might just be the weather.');
+DREAM.push('You dream of your own funeral. Attendance is low. The buffet is excellent.','You dream a goose is reading your will. It leaves everything to itself.','You dream of a door that says "Do Not Open". You open it. It is more taxes.','You dream you are soup. It is the most peaceful you have ever been.','You dream of Gerald blinking. You wake up screaming.','You dream the Endless Queue moved one step. Nobody believes you.');
+GER.push('"Pre-owned. Previous owner is fine. Mostly. Some of him."','"That sword is cursed, but in a fun way."','"I offer a lifetime warranty. Your lifetime. Not mine."','"Buy two, get a third one at the funeral."','"Don\'t mind the screaming, that\'s just the stockroom."');
+FACT.push('Shire fact: the graveyard is the most popular neighbourhood. Nobody ever leaves.','Shire fact: the Mayor\'s cause of death is listed as "pending".','Shire fact: the local doctor\'s only prescription is soup. The mortality rate is soup-related.','Shire fact: the Shire has one undertaker and he is booked until the heat death of the universe.','Shire fact: every gravestone in the Shire is a little bit sarcastic.','Shire fact: the geese have a pension plan. It is funded by adventurers.');
+
+// ---------- detailed hero sprites ----------
+const HEAD='<circle cx="50" cy="24" r="10" class="sk-skin"/>';
+const LEGS='<path d="M50 60L41 85M50 60L59 85"/><path d="M41 85h-7M59 85h7" stroke-width="4"/>';
+Object.assign(SP,{
+ spoon:
+  '<path class="sk-cloth" d="M42 35q8-4 16 0l9 42H33z"/><path d="M33 77l4 5 4-5 4 6 4-6 4 5 4-5 4 6 4-6 4 5" stroke-width="2"/>'+
+  '<path d="M41 86h-6M59 86h6" stroke-width="4"/>'+
+  '<path class="sk-dark" d="M37 32q-3-24 13-24q16 0 13 24q-5-7-13-7t-13 7z"/>'+
+  '<circle class="sk-eye" cx="46" cy="25" r="1.8"/><circle class="sk-eye" cx="54" cy="25" r="1.8"/>'+
+  '<path d="M45 42L33 52M55 42L69 50"/><circle cx="33" cy="52" r="2.2" class="sk-skin"/>'+
+  '<path d="M69 92L81 4" stroke-width="3.5"/><path class="sk-metal" d="M81 4q-24 0-29 18q13-11 29-11z"/><path d="M60 14q8-4 18-4" stroke-width="1.5"/>'+
+  '<path class="k-blood" stroke="none" d="M56 20q-1 4 0 7q1-3 0-7z"/>',
+ acct:
+  '<path class="sk-cloth" d="M44 34h12l7 50H37z"/><path d="M47 50q3-3 6 0q-6 4 0 7q-3 3-6 0M50 46v15" stroke-width="1.8"/>'+
+  HEAD+'<circle cx="46" cy="24" r="3.2"/><circle cx="54" cy="24" r="3.2"/><path d="M49.2 24h1.6"/><path d="M46 30q4 1.5 8 0" stroke-width="1.8"/>'+
+  '<path class="sk-dark" d="M35 15h30l-10-3L49-6l-6 18z"/><path d="M49-6q5 1 7-2" stroke-width="2"/><path class="sk-magic" stroke="none" d="M42 11h14v3H42z"/>'+
+  '<path d="M45 40L33 48M55 40L68 34"/>'+
+  '<g class="sk-float"><path class="sk-paper" d="M14 40h16v13H14z"/><path d="M22 40v13M17 44h3M17 47h3M24 44h3M24 47h3" stroke-width="1.3"/><circle class="sk-spark" cx="12" cy="37" r="1.4"/></g>'+
+  '<path d="M68 34L80 18" stroke-width="2"/><path class="sk-magic" d="M80 18l5-8-8 3z"/><circle class="sk-spark" cx="86" cy="8" r="1.6"/><circle class="sk-spark" cx="90" cy="16" r="1"/>',
+ bard:
+  LEGS+'<path class="sk-cloth" d="M43 34h14l2 27H41z"/><path d="M45 44h10M46 50h8" stroke-width="1.5"/>'+
+  HEAD+'<circle cx="46" cy="25" r="1.3" fill="currentColor"/><circle cx="54" cy="25" r="1.3" fill="currentColor"/><path d="M46 31q4-2 8 0" stroke-width="1.8"/><path d="M44 21l4 1M56 21l-4 1" stroke-width="1.5"/>'+
+  '<path class="sk-dark" d="M34 17q16-12 32 0q-16 4-32 0z"/><path class="sk-feather" d="M62 13q12-16 22-13q-8 8-18 16z"/>'+
+  '<g transform="rotate(-62 46 56)"><ellipse class="sk-wood" cx="46" cy="62" rx="8.5" ry="11"/><circle cx="46" cy="62" r="2.5" class="sk-dark"/><path d="M46 51V27" stroke-width="2.6"/><path d="M42.5 27h7"/><path d="M44.5 52v18M47.5 52v18" stroke-width=".8"/></g>'+
+  '<path d="M45 40L36 50M55 40L60 56"/>'+
+  '<g class="sk-float"><path d="M74 31v-11l7-2v11" stroke-width="2"/><ellipse cx="72.5" cy="31.5" rx="2.4" ry="1.8" fill="currentColor"/><ellipse cx="79.5" cy="29.5" rx="2.4" ry="1.8" fill="currentColor"/><path d="M86 42v-7" stroke-width="1.8"/><ellipse cx="84.6" cy="42.4" rx="2" ry="1.5" fill="currentColor"/></g>',
+ chef:
+  LEGS+'<path d="M50 34v26"/><path class="sk-paper" d="M42 38h16v28H42z"/><circle class="k-blood" stroke="none" cx="47" cy="55" r="2.6"/><circle class="k-blood" stroke="none" cx="53" cy="60" r="1.6"/><circle class="k-blood" stroke="none" cx="54" cy="47" r="1"/>'+
+  HEAD+'<circle cx="46" cy="23" r="1.3" fill="currentColor"/><circle cx="54" cy="23" r="1.3" fill="currentColor"/><path d="M44 28q3 3 6 0q3 3 6 0" stroke-width="2"/>'+
+  '<path class="sk-paper" d="M40 15q-9-9 3-13q7-9 14 0q12 4 3 13z"/><path d="M41 15h18M46 4v6M54 4v6" stroke-width="1.5"/>'+
+  '<path d="M45 40L33 50M55 40L68 46"/>'+
+  '<path class="sk-dark" d="M19 50h18l-2 11H21z"/><path d="M17 50h22" /><path class="sk-steam" d="M24 46q-3-4 0-8q3-4 0-8M31 46q3-4 0-8"/><circle class="sk-steam" cx="28" cy="27" r="3"/><path d="M27 27h.5M29 27h.5" stroke-width="1"/>'+
+  '<path d="M68 46l7-7" stroke-width="2.6"/><path class="sk-metal" d="M72 42l11-13 8 7-11 13z"/><circle cx="84" cy="33" r="1" fill="currentColor"/>',
+ goose:
+  '<g class="sk-float sk-ghostg"><path class="sk-ghostfill" d="M-4 66q0-9 11-9q5 0 7 2q1-8 3-13q1-5 5-5q4 0 4 4l6 2-6 2q-1 1-3 0q-2 6-2 14q0 9-9 11l-3 3-3-3-3 3-3-3q-5-1-7-8z"/><circle cx="19" cy="40.5" r="1.1" fill="currentColor" stroke="none"/><path d="M2 64q4 3 8 0" stroke-width="1.5"/></g>'+
+  '<path class="sk-cloth" d="M42 34q8-3 16 0l8 50H34z"/><path d="M42 50l8 6 8-6" stroke-width="1.5"/>'+
+  '<path class="sk-dark" d="M37 32q-3-24 13-24q16 0 13 24q-5-7-13-7t-13 7z"/>'+
+  '<circle class="sk-eye sk-eyeg" cx="46" cy="25" r="1.8"/><circle class="sk-eye sk-eyeg" cx="54" cy="25" r="1.8"/>'+
+  '<path d="M45 42L32 52M55 42L70 40"/>'+
+  '<path d="M71 90L73 14" stroke-width="3"/><path class="sk-paper" d="M72 15q-3-11 6-11q6 0 5 6l9 2-9 3q-2 3-11 0z"/><circle cx="78" cy="8" r="1.3" fill="currentColor"/><path d="M84 12l6 1" stroke-width="1"/>',
+ dance:
+  '<path d="M50 34V56M50 40L28 26M50 40L74 28M50 56L36 82M50 56L72 70"/><path d="M36 82l-5 2M72 70l4 4" stroke-width="3.5"/>'+
+  '<circle cx="50" cy="22" r="10" class="sk-skin"/><ellipse cx="46" cy="21" rx="2.4" ry="3" fill="currentColor"/><ellipse cx="54" cy="21" rx="2.4" ry="3" fill="currentColor"/><path d="M50 24l-1 2h2z" fill="currentColor" stroke-width="1"/><path d="M45 28h10M47 26.5v3M50 26.5v3M53 26.5v3" stroke-width="1.2"/>'+
+  '<path class="sk-tutu" d="M37 56h26l8 9H29z"/><path d="M34 60l2 5M42 58l1 7M50 58v7M58 58l-1 7M66 60l-2 5" stroke-width="1.2"/>'+
+  '<path class="sk-ribbon" d="M74 28q12-10 6-20q-6-9 6-16" stroke-width="2.4"/><path class="sk-ribbon" d="M28 26q-10 -8 -6-18" stroke-width="2"/>'+
+  '<path class="k-blood" stroke="none" d="M57 12q4-2 6 1q-2 3-6 1z"/><path d="M56 13l-3 2" stroke-width="1"/>'
+});
+// where each class holds its weapon (for weapon glow)
+const WPOS={spoon:[72,10],acct:[82,14],bard:[24,46],chef:[82,36],goose:[78,10],dance:[76,24]};
+
+// ---------- gear auras ----------
+function gearFx(eq){const g=Object.values(eq||{}).filter(Boolean),leg=g.filter(x=>x.r==='unique').length,sets={};
+ g.forEach(x=>{if(x.r==='set'&&x.set)sets[x.set]=(sets[x.set]||0)+1});const setN=Object.values(sets).reduce((a,b)=>Math.max(a,b),0),enh=g.reduce((a,x)=>Math.max(a,x.enh||0),0),w=eq&&eq.weapon;
+ return{leg,setN,enh,wleg:w&&w.r==='unique',wenh:w?(w.enh||0):0}}
+function fxLayers(k,fx,small){let back='',front='';const[wx,wy]=WPOS[k]||[70,20];
+ if(fx.leg){back+=`<g class="fx-leg"><circle cx="50" cy="50" r="47" class="fx-ring"/><circle cx="50" cy="50" r="40" class="fx-ring fx-ring2"/></g>`;
+  if(!small)front+=`<g class="fx-embers">${[18,30,44,58,70,84].map((x,i)=>`<circle cx="${x}" cy="${88-i%3*4}" r="${1.2+(i%2)*.6}" style="animation-delay:${(i*.37).toFixed(2)}s"/>`).join('')}</g>`}
+ if(fx.setN>=2||(!fx.leg&&fx.setN)){back+=`<g class="fx-set ${fx.setN>=2?'full':''}"><g class="fx-orbit">${[0,120,240].map(a=>`<g transform="rotate(${a} 50 50)"><path d="M50 2l3 4-3 4-3-4z"/></g>`).join('')}</g></g>`}
+ if(fx.wenh>=4||fx.wleg){const t=fx.wenh>=10?'e3':fx.wenh>=7?'e2':fx.wleg&&fx.wenh<4?'el':'e1';
+  front+=`<g class="fx-weap ${t}"><circle cx="${wx}" cy="${wy}" r="${t==='e3'?11:8}" class="fx-glow"/>${t==='e2'||t==='e3'?`<path class="fx-flame" d="M${wx-4} ${wy+4}q-2-8 4-14q-1 6 4 8q1-5-1-8q7 5 3 14z"/>`:''}${t==='e3'?`<path class="fx-bolt" d="M${wx+6} ${wy-14}l-5 8h4l-5 9" />`:''}</g>`}
+ return[back,front]}
+function heroSpr(k,n,eq,small){const fx=gearFx(eq),[b,f]=fxLayers(k,fx,small);const cls=['sp','sp-hero',fx.leg?'has-leg':'',fx.setN>=2?'has-set':'',fx.enh>=7?'has-enh':''].join(' ');
+ return`<svg class="${cls}" viewBox="-5 -8 110 110" width="${n}" height="${n}" aria-hidden="true">${b}<g class="sk-body">${SP[k]}</g>${f}</svg>`}
+function auraLabel(eq){const fx=gearFx(eq),o=[];if(fx.leg)o.push(`${fx.leg} Legendary`);if(fx.setN>=2)o.push('Set bonus active');if(fx.enh>=7)o.push(`+${fx.enh} gear`);return o.join(' · ')}
+
+// ---------- power-up moment when special gear is equipped ----------
+const PU_LINES={unique:['The item hums with ancient grudges. You feel overqualified.','Somewhere, a lich mutters "that was mine".','Your enemies feel a disturbance. Their insurance premiums rise.','It whispers your name. Correctly, which is unsettling.'],
+ set:['It recognises its siblings. Family reunion energy, but with stabbing.','The set is coming together. So is your enemies\' funeral.','It clicks into place like a coffin lid.'],
+ enh:['Dennis would be proud. Dennis is always proud. It\'s concerning.','It glows like a bad decision you will never regret.','The edge is sharp enough to cut through small talk.']};
+let puT=0;
+function powerUp(it,setBefore){if(!it)return;const t=it.r==='unique'?'unique':it.r==='set'?'set':(it.enh||0)>=4?'enh':null;if(!t)return;
+ const setNow=gearFx(S.eq).setN,woke=t==='set'&&setNow>=2&&setBefore<2;
+ const title=t==='unique'?'Legendary equipped':t==='set'?(woke?'Set bonus awakened':'Set piece equipped'):`+${it.enh} gear equipped`;
+ const old=document.getElementById('pu');if(old)old.remove();
+ const d=document.createElement('div');d.id='pu';d.className='pu pu-'+t;d.setAttribute('role','status');
+ d.innerHTML=`<div class="pu-card"><div class="pu-burst">${heroSpr(S.cls,190,S.eq)}<span class="pu-ring"></span><span class="pu-ring r2"></span></div><div class="pu-t">${title}</div><div class="pu-n r-${it.r}">${esc(enm(it))}</div><div class="pu-l">${pick(PU_LINES[t])}</div><div class="soft" style="font-size:13px;margin-top:8px">Tap to close</div></div>`;
+ d.onclick=()=>d.remove();document.body.appendChild(d);clearTimeout(puT);puT=setTimeout(()=>{const e=document.getElementById('pu');if(e){e.classList.add('out');setTimeout(()=>e.remove(),400)}},3600)}
 // ---------- arena (async pvp) ----------
 let DB=null,dbState='off',live=[],canWrite=true,lastPub={},shareOpen=false,addOpen=false,arenaMsg='';
 const RANKS=[[0,'Bronze'],[1100,'Silver'],[1250,'Gold'],[1400,'Platinum'],[1600,'Diamond'],[1850,'Mythic']];
@@ -696,7 +794,7 @@ function arenaH(){const p=S.pvp||{r:1000,w:0,l:0},fs=foes(),me=snapOf(S),code=en
   ${o.gear.length?`<div class="props" style="font-size:13px;margin-top:4px">${o.gear.slice(0,3).map(g=>`<span class="r-${g.r}">${g.n}</span>`).join('')}</div>`:''}${o.pet?`<div class="soft" style="margin-top:4px">Pet: ${o.pet.n} (L${o.pet.lv} ${PETS[o.pet.k].n})</div>`:''}
   <div class="actbar"><button class="btn pri sm" data-a="pvp" data-v="${o.key}" ${S.adv<1&&!M('inf')?'disabled':''}>Fight</button></div></div>`;
  const sortF=fs.slice().sort((a,b)=>Math.abs(a.r-p.r)-Math.abs(b.r-p.r));
- return`<div class="card pad arena-me"><div class="qg">${spr(S.cls,64)}<div><b class="hand" style="font-size:20px">${esc(S.name)}</b><div class="soft">Arena rating <b style="color:var(--ink)">${p.r}</b> · ${rankOf(p.r)} · ${p.w}W ${p.l}L</div></div></div>
+ return`<div class="card pad arena-me"><div class="qg">${heroSpr(S.cls,64,S.eq,true)}<div><b class="hand" style="font-size:20px">${esc(S.name)}</b><div class="soft">Arena rating <b style="color:var(--ink)">${p.r}</b> · ${rankOf(p.r)} · ${p.w}W ${p.l}L</div></div></div>
  <p class="soft" style="margin:6px 0">${st}</p>
  <div class="wrapb"><button class="btn sm ${shareOpen?'pri':''}" data-a="share">Share my fighter</button><button class="btn sm ${addOpen?'pri':''}" data-a="addcodeopen">Add a friend's code</button></div>
  ${shareOpen?`<div class="codebox"><p class="soft" style="margin:8px 0 4px">Paste this code in your group chat. Anyone who adds it can fight your ghost. Share a fresh code after you level up or change gear.</p><textarea id="mycode" readonly rows="3">${code}</textarea><button class="btn sm pri" data-a="copycode">Copy code</button></div>`:''}
@@ -816,6 +914,7 @@ function ascH(){ascInit(S);const A=S.asc,tab=S.ascTab||'ascend',rw=ascReward(),c
  return`<div class="ph"><h1>Ascension</h1>${seg}</div>${body}`}
 // ---------- what's new ----------
 const NEWS=[
+ {v:20,d:'Dec 3',t:'Grimmer, prettier, deadlier',i:['The classes have new names: Ladle Reaper, Tax Warlock, Dirgemonger, Grave Gourmet, Honkromancer and Death Waltzer. Your heroes keep everything.','Every hero has been redrawn with more detail: hoods, glowing eyes, haunted ledgers, a lute, a cleaver, a goose skull staff and one very dramatic ribbon.','Your gear now shows on your hero: Legendaries give a golden aura with rising embers, a full set adds orbiting runes, and +4 and higher weapons glow (+7 burns, +10 crackles).','Equipping a Legendary, a set piece or enhanced gear gets a little celebration.','Lots of new jokes. Most of them are about death. Some are about geese. A few are about both.']},
  {v:19,d:'Dec 3',t:'Gear enhancement',i:['Dennis\'s Grim Forge is open in the village Market Square.','Enhance any weapon or armor from +1 up to +10. Each level adds 10% base damage or armor and 4% to its properties.','Up to +3 always works. After that the odds drop, and when trying for +7 or higher a failure knocks it down a level, unless you pay an Abyss Sigil for an Anvil Blessing.','Enhancing costs Grim Scrap and buttons. Get scrap by salvaging gear you don\'t need (in the bag or at the forge), or buy it from Dennis.','+7 and higher items glow.']},
  {v:18,d:'Dec 3',t:'Gems and sockets',i:['Gear now rolls with sockets: better rarity, more sockets (up to 3).','Monsters drop gems: Ruby, Sapphire, Emerald, Topaz, Amethyst and Tooth, in five sizes from Chipped to Perfect. Elites, dungeons, bosses and the Abyss drop more and bigger ones.','Visit Grizelda\'s Gem Grinder in the village to socket gems, combine three into a bigger one, drill new sockets or pop gems back out.','Each gem does something different in a weapon, armor or a trinket.','Six hidden Gem Rites unlock bonus powers when you fill one item with the right gems. Hints are in the Rites tab.','Gems can be traded on the Flea Market.']},
  {v:17,d:'Dec 3',t:'A whole world map',i:['The Map is now one big illustrated map of the Shire. Tap a place to go there.','Every zone has interior areas: Goose Pond, the Lost and Found, the Audit Wing, the Very Back of the Queue and more. Each has its own monsters, level and perks.','Pumpernickel Village: the Market Square (Gerald and the new Flea Market), the Town Hall (main quest, bounties, side jobs, Hall of Fame) and more.','The Campground: rest there and build a better home, from a Leaky Tent to a Mushroom Hut to a Haunted Manor. Better homes give more adventures each day and a Well Rested XP bonus.','The Flea Market (online Shire only): list items from your bag for buttons, and buy what other players are selling.']},
@@ -1227,7 +1326,7 @@ function itemRow(it,acts,ctx=''){const op=openItem===it.id;return`<div class="it
 
 function topH(z){if(!S||z)return`<div class="topin"><span class="brand">Shire of Minor Peril</span></div>`;const d=D(),c=CLS[S.cls];
  return`<div class="topin"><span class="brand">Shire of Minor Peril</span>
- <div class="who"><div class="ava">${spr(S.cls,40)}</div><div><b>${esc(S.name)}</b><span class="soft">Lv ${S.lv}<span class="cl"> ${c.n}</span></span></div></div>
+ <div class="who"><div class="ava">${heroSpr(S.cls,40,S.eq,true)}</div><div><b>${esc(S.name)}</b><span class="soft">Lv ${S.lv}<span class="cl"> ${c.n}</span></span></div></div>
  <div class="bars"><div class="bar"><div class="row"><span>HP</span><span>${S.hp}/${d.hp}</span></div>${meter(S.hp,d.hp)}</div><div class="bar"><div class="row"><span>MP</span><span>${S.mp}/${d.mp}</span></div>${meter(S.mp,d.mp,'mpm')}</div><div class="bar"><div class="row"><span>XP</span><span>${Math.floor(S.xp/xpNeed()*100)}%</span></div>${meter(S.xp,xpNeed(),'xp')}</div></div>
  <div class="res"><span class="pill" title="Buttons">${ic('coin')}${S.btn.toLocaleString()}</span><span class="pill" title="Adventures left today">${ic('bolt')}${S.adv}</span>${S.sig?`<span class="pill" title="Abyss Sigils">${ic('gem')}${S.sig}</span>`:''}</div>
  <button class="btn ghost chatbtn" data-a="view" data-v="chat" aria-label="Chat${unread?`, ${unread} new`:''}">${ic('chat')}${unread?`<span class="badge">${unread>9?'9+':unread}</span>`:''}</button>
@@ -1261,7 +1360,7 @@ function fightH(){const f=S.fight,d=D(),acts=SK[S.cls].filter(s=>s.t==='a'&&rk(s
   ${cur('nopot')||f.pvp?'':`<details class="dd"><summary class="btn" ${cons.length?'':'aria-disabled="true"'}>${ic('flask')}Items ${ic('chev')}</summary><div class="ddm">${cons.length?cons.map(k=>`<button data-a="act" data-v="${k}"><span>${CONS[k].n}</span><span class="soft">×${S.cons[k]}</span></button>`).join(''):'<span class="soft" style="padding:8px">No potions left.</span>'}</div></details>`}
   <button class="btn ghost" data-a="act" data-v="run" ${f.boss||f.dun?'disabled':''}>Run away</button>`;
  return`${runBar()}${f.over&&!RUN&&!f.pvp&&(()=>{const y=story(),mc=CH[y.mq.ch];return mc&&y.mq.stage==='active'&&ready(mc.o,y.mq.start)})()?storyBanner():''}<div class="fhead">${head}</div><div class="stage">${sceneOf(f.z)}<div class="arena">
- <div class="fighter">${curPet()?`<div class="petmini" title="${esc(curPet().name)}">${spr(PETS[curPet().k].sp,64)}</div>`:''}${spr(S.cls)}<div class="plate"><b>${esc(S.name)}</b><div class="row"><span>HP</span><span>${S.hp}/${d.hp}</span></div>${meter(S.hp,d.hp)}</div></div>
+ <div class="fighter">${curPet()?`<div class="petmini" title="${esc(curPet().name)}">${spr(PETS[curPet().k].sp,64)}</div>`:''}${heroSpr(S.cls,160,S.eq)}<div class="plate"><b>${esc(S.name)}</b><div class="row"><span>HP</span><span>${S.hp}/${d.hp}</span></div>${meter(S.hp,d.hp)}</div></div>
  <div class="fighter ${f.round&&!f.over?'hit':''}" style="${f.hp<=0?'opacity:.4':''}">${spr(f.sp)}<div class="plate"><b class="${f.boss?'r-unique':f.elite?'r-magic':''}">${f.n}</b><div class="row"><span>Level ${f.lv}</span><span>${Math.max(0,f.hp)}/${f.max}</span></div>${meter(f.hp,f.max)}</div></div></div></div>
  ${chips.length?`<div class="chips">${chips.map(c=>`<span>${c}</span>`).join('')}</div>`:''}<div class="log" id="log">${S.log.join('')}</div><div class="actbar">${bar}</div>`}
 
@@ -1269,7 +1368,7 @@ function ncH(){const n=NC[S.nc.z][S.nc.i];return`${runBar()}<div class="fhead"><
  <div class="actbar">${S.nc.done?`<button class="btn pri" data-a="go" data-v="${S.nc.z}:${S.lastSub||''}" ${S.adv<=0?'disabled':''}>Adventure again</button>${RUN?'':runBtns(S.nc.z+':'+(S.lastSub||''))}<button class="btn" data-a="loc" data-v="${S.nc.z}">Back</button>`:n.o.map((o,i)=>`<button class="btn ${i?'':'pri'}" data-a="nc" data-v="${i}">${o[0]}</button>`).join('')}</div></div></div>`}
 
 function heroH(){const d=D(),tab=S.heroTab||'stats',c=CLS[S.cls];
- const head=`<div class="card pad heroc"><div class="port">${spr(S.cls,100)}</div><div><h2>${esc(S.name)}</h2><div class="soft">Level ${S.lv} ${c.n} · day ${S.day}</div><div style="margin-top:8px;max-width:360px"><div class="bar"><div class="row"><span>XP</span><span>${S.xp} / ${xpNeed()}</span></div>${meter(S.xp,xpNeed(),'xp')}</div></div></div></div>`;
+ const head=`<div class="card pad heroc"><div class="port">${heroSpr(S.cls,100,S.eq)}</div><div><h2>${esc(S.name)}</h2><div class="soft">Level ${S.lv} ${c.n} · day ${S.day}</div>${auraLabel(S.eq)?`<div class="aura-l">${auraLabel(S.eq)}</div>`:''}<div style="margin-top:8px;max-width:360px"><div class="bar"><div class="row"><span>XP</span><span>${S.xp} / ${xpNeed()}</span></div>${meter(S.xp,xpNeed(),'xp')}</div></div></div></div>`;
  let body;
  if(tab==='stats'){const rows=[['Melee damage',`${d.dmin}–${d.dmax}`],['Spell and verbal power',`×${d.sp.toFixed(2)}`],['Hit chance',`${Math.round(hitCh(d,S.lv)*100)}%`],['Crit chance',d.crit+'%'],['Dodge',d.dodge+'%'],['Armor',`${d.armor} · blocks ${Math.round(d.red*100)}%`],['Max HP and MP',`${d.hp} / ${d.mp}`],['Regen per round',`${d.hpr} HP · ${d.mpr} MP`],['Life steal',d.ls+'%'],['Damage reflected',d.refl+'%'],['Act twice',d.dbl+'%'],['Magic find',d.mf+'%'],['Buttons found',d.gf+'%']];
   body=`<div class="two"><div class="card pad"><div class="ph" style="margin-bottom:4px"><h3>Attributes</h3><span class="${S.sp?'good':'soft'}">${S.sp?`${S.sp} points to spend`:'5 points per level'}</span></div>
@@ -1383,7 +1482,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');
  if(a==='learn'&&S.skp>0){S.sk[v]=rk(v)+1;S.skp--;clamp()}
  if(a==='use'&&hc('nopot')){S.log=['<p>Soupless: no potions this run.</p>'];render();return}
  if(a==='use'&&S.cons[v]){S.cons[v]--;heal(CONS[v].hp||0,CONS[v].mp||0);S.log=[`<p>You consume the ${CONS[v].n}. ${CONS[v].d}</p>`]}
- if(a==='eq'){const i=fi(v);if(i>=0&&canEq(S.bag[i])){const it=S.bag[i];S.bag.splice(i,1);if(S.eq[it.slot])S.bag.push(S.eq[it.slot]);S.eq[it.slot]=it;clamp();openItem=null;S.log=[`<p>Equipped ${nm(it)}.</p>`]}}
+ if(a==='eq'){const i=fi(v);if(i>=0&&canEq(S.bag[i])){const it=S.bag[i];const sb0=gearFx(S.eq).setN;setTimeout(()=>powerUp(it,sb0),60);S.bag.splice(i,1);if(S.eq[it.slot])S.bag.push(S.eq[it.slot]);S.eq[it.slot]=it;clamp();openItem=null;S.log=[`<p>Equipped ${nm(it)}.</p>`]}}
  if(a==='uneq'&&S.eq[v]){if(S.bag.length<bagMax()){S.bag.push(S.eq[v]);S.eq[v]=null;clamp()}else S.log=['<p>Your bag is full.</p>']}
  if(a==='sell'){const i=fi(v);if(i>=0){gemsBack(S.bag[i]);S.btn+=S.bag[i].v;S.log=[`<p>Gerald buys ${nm(S.bag[i])} for ${S.bag[i].v} buttons.</p>`];S.bag.splice(i,1);openItem=null}}
  if(a==='sellj'){let t=0,n=0;S.bag=S.bag.filter(x=>{if(x.r==='normal'||x.r==='magic'){gemsBack(x);t+=x.v;n++;return false}return true});S.btn+=t;S.log=[`<p>Sold ${n} items for ${t} buttons.</p>`]}
