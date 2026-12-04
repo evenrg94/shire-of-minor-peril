@@ -297,6 +297,34 @@ button.dslot{border-style:solid}button.dslot.empty{border-style:dashed}
 .loc-row{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:12px 14px}.loc-row>span{display:grid;gap:2px}.loc-row .soft .ic{width:14px;height:14px;vertical-align:-2px}
 .rmap .mk .lbl{font-size:12px}
 .bulk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 12px}.bulk .chk{display:flex;align-items:center;gap:6px;font-size:14px}.bulkcf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}
+
+/* ---- quality pass ---- */
+.ddm{left:auto;right:0;max-width:calc(100vw - 24px)}
+.upb{margin-left:6px;vertical-align:middle;min-height:30px;padding:2px 10px}
+.cmp.up{white-space:nowrap}
+.mk.el{transform:translate(-12px,-21px)}.mk.el .lbl{align-self:start}
+.mk.er{transform:translate(calc(-100% + 12px),-21px)}.mk.er .lbl{justify-self:end}
+.wmap{overflow:hidden}
+.badge{background:#c2410c}
+.mail{margin-bottom:12px;border-color:color-mix(in srgb,var(--gold,#e0a030) 50%,var(--line))}
+.bulk select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);font:inherit;font-size:15px;padding:0 10px}
+.bulk .chk{min-height:40px;padding:0 6px;cursor:pointer}.bulk .chk input{width:20px;height:20px;accent-color:var(--red)}
+h1,h2,h3,.hand{font-family:Kalam,"Segoe Print","Bradley Hand","Comic Sans MS",system-ui,sans-serif}
+#toast{cursor:pointer;max-height:40vh;overflow:auto}
+#toast.show{pointer-events:auto}
+@media(pointer:coarse){.btn.sm{min-height:44px}.seg button,.chipsrow button,.tabs button{min-height:44px}}
+@media(max-width:720px){
+ #toast{top:calc(62px + env(safe-area-inset-top));bottom:auto;transform:translate(-50%,-20px)}
+ #toast.show{transform:translate(-50%,0)}
+ .notice{padding:6px 10px;font-size:14px;margin-bottom:8px;gap:8px}.notice .sp{width:30px!important;height:30px!important}
+ .fbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+ .fbar .btn.pri[data-v=atk]{grid-column:1/-1;order:-1}
+ .stage .sp{max-height:120px}
+ .fbar>*{width:100%;min-width:0}.fbar .dd summary{width:100%}
+ .log{height:150px;max-height:none}
+ .fbar .ddm{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));min-width:0;max-width:none;z-index:60}
+}
+.recent{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 12px}.recent .btn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -307,7 +335,7 @@ button.dslot{border-style:solid}button.dslot.empty{border-style:dashed}
 <script>
 // Online mode: Supabase accounts, saves, arena, chat and crier, shaped like the capabilities the game already uses.
 (function(){
-const SB_URL='https://crtzczfsftlvwnwmzxba.supabase.co',SB_KEY='sb_publishable_9VDfrCvpjxOJYwSt2Z-74g_5jD3KeiQ',VERSION='1796367369';
+const SB_URL='https://crtzczfsftlvwnwmzxba.supabase.co',SB_KEY='sb_publishable_9VDfrCvpjxOJYwSt2Z-74g_5jD3KeiQ',VERSION='1796392208';
 let sb=null,UID=null,EMAIL='',REV=0;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

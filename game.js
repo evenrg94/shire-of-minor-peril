@@ -146,8 +146,8 @@ const BASES={
 };
 const c2=l=>Math.ceil(l/2),c3=l=>Math.ceil(l/3);
 const AFX=[
- ['p','Sturdy','armor',l=>[1,2+l]],['p','Sharp','dmg',l=>[1,1+c2(l)]],['p','Cruel','dmgP',l=>[5,10+l*2]],['p','Lucky','mf',l=>[5,10+l*3]],
- ['p','Thirsty','ls',l=>[2,3+c3(l)]],['p','Pondering','mp',l=>[3,5+l]],['p','Greedy','gf',l=>[10,20+l*3]],['p','Arcane','spellP',l=>[5,10+l*2]],
+ ['p','Sturdy','armor',l=>[1,2+l]],['p','Sharp','dmg',l=>[1,1+c2(l)]],['p','Cruel','dmgP',l=>[5,10+Math.min(40,l)]],['p','Lucky','mf',l=>[5,10+l*3]],
+ ['p','Thirsty','ls',l=>[2,3+c3(l)]],['p','Pondering','mp',l=>[3,5+l]],['p','Greedy','gf',l=>[10,20+l*3]],['p','Arcane','spellP',l=>[5,10+Math.min(40,l)]],
  ['s','of Brawn','brawn',l=>[1,2+c2(l)]],['s','of Weirdness','weird',l=>[1,2+c2(l)]],['s','of Sass','sass',l=>[1,2+c2(l)]],['s','of Gumption','gum',l=>[1,2+c2(l)]],
  ['s','of Dodging','dodge',l=>[2,3+c3(l)]],['s','of Crits','crit',l=>[2,3+c3(l)]],['s','of the Nap','hp',l=>[5,8+l*3]],['s','of Regrowth','hpr',l=>[1,1+Math.ceil(l/4)]]
 ];
@@ -179,11 +179,11 @@ const DUN=[
  {id:'vault',n:'The Audit Vaults',lv:14,ml:[16,18],m:[['Vault Auditor','goblin'],['Ancient Receipt','paper'],['Compliance Imp','imp']],b:['The Chief Financial Lich','goblin',['curse','fire','stone']]},
  {id:'pantry',n:'The Bottomless Pantry',lv:20,ml:[22,25],m:[['Feral Casserole','blob'],['Expired Goose','bird'],['Pantry Weed','plant']],b:['The Soup Titan','dragon',['fast','fire','vamp']]}
 ];
-const DIFF=[{n:'Normal',lv:0,mf:0,x:1},{n:'Nightmare',lv:8,mf:100,x:2},{n:'Hell',lv:16,mf:250,x:4}];
+const DIFF=[{n:'Normal',lv:0,mf:0,x:1},{n:'Nightmare',lv:8,mf:100,x:1.5},{n:'Hell',lv:16,mf:250,x:2}];
 const AFN={fast:'Extra Fast',vamp:'Vampiric',curse:'Cursed',fire:'Fire Enchanted',stone:'Stone Skin'};
 const AFD={fast:'often attacks twice',vamp:'heals from damage it deals',curse:'drains your MP',fire:'hits 30% harder',stone:'takes 30% less damage'};
 const DROOMS=5;
-const CONS={soup:{n:'Slightly Warm Soup',d:'Restores 25 HP. Tepid. Something in it blinked.',p:12,hp:25},stew:{n:'Hearty Stew',d:'Restores 70 HP. Contains at least one mystery chunk. The chunk had a name.',p:40,hp:70},grog:{n:'Fizzy Grog',d:'Restores 15 MP. Tastes purple. Leaves your teeth glowing for a week.',p:18,mp:15}};
+const CONS={soup:{n:'Slightly Warm Soup',d:'Restores 25 HP or 15% of your max HP, whichever is more. Tepid. Something in it blinked.',p:12,hp:25,pct:.15},stew:{n:'Hearty Stew',d:'Restores 70 HP or 35% of your max HP, whichever is more. Contains at least one mystery chunk. The chunk had a name.',p:40,hp:70,pct:.35},grog:{n:'Fizzy Grog',d:'Restores 15 MP or 30% of your max MP, whichever is more. Tastes purple. Leaves your teeth glowing for a week.',p:18,mp:15,mpct:.3}};
 // monsters: name, sprite, hp mult, atk mult, special
 const ZN=[
  {id:'meadow',n:'The Suspicious Meadow',lv:1,ml:[1,2],d:'The grass is watching. The grass is hungry. Mind your ankles.',m:[['Angry Dandelion','plant',1,1],['Goose with Opinions','bird',1.1,1.1,'double'],['Lost Tourist Slime','blob',.9,.9,'steal']]},
@@ -208,11 +208,12 @@ const eqBag=()=>{let n=0;if(S&&S.eq)for(const k in S.eq){const it=S.eq[k];if(it&
 const M=k=>k==='inf'||(isMod&&S.mod&&S.mod[k]); // adventures are unlimited for everyone
 const canEq=it=>!(hc('naked')&&(it.slot==='head'||it.slot==='body'||it.slot==='legs'))&&(isMod||S.lv>=it.req);
 const has=(f,x)=>f.spc===x||(f.aff||[]).includes(x);
-const xpNeed=()=>Math.round(22*S.lv**2.1+20);
+const BAL={hp:15,q:14,atk:18,arm:8,xp:2.4};const MS=ml=>{ml=Math.max(0,ml);return 1+ml/BAL.hp+(ml/BAL.q)**2},MA=ml=>1+Math.max(0,ml)/BAL.atk,MSD=ml=>1+Math.max(0,ml)/22,MAD=ml=>1+Math.max(0,ml)/30;
+const xpNeed=()=>Math.round(22*S.lv**BAL.xp+20);
 const rk=id=>S.sk[id]||0;
 const nm=it=>`<b class="r-${it.r}">${enm(it)}</b>`;
 function fresh(name,cls){S={ver:VER,name,cls,lv:1,xp:0,st:{...CLS[cls].base},sp:0,skp:1,sk:{},hp:1,mp:1,btn:25,adv:MAXADV,day:1,cons:{soup:3},bag:[],eq:{weapon:null,offhand:null,head:null,body:null,legs:null,neck:null,ear:null,ring1:null,ring2:null,trinket:null},key:false,taxFights:0,clears:{},mod:{},dun:null,won:false,view:'map',fight:null,nc:null,log:[],stock:[]};
- S.eq.weapon=mk({slot:'weapon',base:'Rusty Ladle',name:'Rusty Ladle',r:'normal',ilvl:1,req:1,min:2,max:5,mods:{}});restock();const d=D();S.hp=d.hp;S.mp=d.mp}
+ S.tips={};S.eq.weapon=mk({slot:'weapon',base:'Rusty Ladle',name:STARTW[cls]||'Rusty Ladle',r:'normal',ilvl:1,req:1,min:2,max:5,mods:{}});restock();const d=D();S.hp=d.hp;S.mp=d.mp}
 function mods(){const m={},add=o=>{for(const k in o)m[k]=(m[k]||0)+o[k]},cnt={};
  for(const s in S.eq){const it=S.eq[s];if(!it)continue;add(it.mods||{});if(it.gems&&it.gems.length)add(gemMods(it));if(it.armor)add({armor:it.armor});if(it.set)cnt[it.set]=(cnt[it.set]||0)+1}
  for(const k in cnt){const b=SETS[k].bon;for(const n in b)if(cnt[k]>=+n)add(b[n])}
@@ -220,23 +221,24 @@ function mods(){const m={},add=o=>{for(const k in o)m[k]=(m[k]||0)+o[k]},cnt={};
  const pp=petPassive();if(pp)add(pp);ascMods(add);if(rested()&&home().mf)add({mf:home().mf});
  return{m,cnt}}
 function D(){const{m,cnt}=mods(),g=k=>m[k]||0,st={};for(const k in STATS)st[k]=S.st[k]+g(k)+g('all');
- const w=S.eq.weapon,flat=g('dmg')+st.brawn*.6,mul=1+g('dmgP')/100,armor=g('armor')+Math.floor(st.gum/2);
+ const w=S.eq.weapon,flat=g('dmg')+st.brawn*.6+S.lv*.5,mul=1+g('dmgP')/100,armor=g('armor')+Math.floor(st.gum/2);
  return{m,cnt,st,dmin:Math.round(((w?w.min:1)+flat)*mul),dmax:Math.round(((w?w.max:3)+flat)*mul),sp:1+g('spellP')/100,
-  hp:Math.max(5,Math.round((15+st.gum*2+S.lv*3+g('hp'))*(1+g('hpP')/100))),mp:Math.round(5+st.weird*2+S.lv+g('mp')),armor,red:armor/(armor+40),
-  crit:Math.min(60,Math.round(5+st.sass*.4+g('crit'))),dodge:Math.min(50,Math.round(3+st.sass*.5+g('dodge'))),
-  hpr:g('hpr'),mpr:g('mpr')+Math.floor(st.weird/10),ls:g('ls'),mf:g('mf')+(M('mf')?1000:0),gf:g('gf'),refl:g('refl'),dbl:g('dbl')}}
+  hp:Math.max(5,Math.round((15+st.gum*2+S.lv*3+g('hp'))*(1+g('hpP')/100))),mp:Math.round(5+st.weird*2+S.lv*3+g('mp')),armor,red:armor/(armor+40),
+  crit:Math.min(60,Math.round(5+st.sass*.3+g('crit'))),dodge:Math.min(45,Math.round(3+st.sass*.3+g('dodge'))),
+  hpr:g('hpr')+Math.floor(S.lv/6),mpr:g('mpr')+Math.floor(st.weird/10)+1+Math.floor(S.lv/8),ls:Math.min(20,g('ls')),mf:Math.min(300,g('mf')+(S.curator?15:0))+(M('mf')?1000:0),gf:Math.min(200,g('gf')+(S.curator?15:0)+perk('adv')*4+(rested()?home().adv*3:0)),refl:Math.min(50,g('refl')),dbl:Math.min(40,g('dbl'))}}
 const hitCh=(d,ml)=>Math.max(.5,Math.min(.97,.82+d.st.sass*.006-(ml-S.lv)*.04));
+function consHeal(k){const c=CONS[k],d=D();heal(Math.max(c.hp||0,Math.round(d.hp*(c.pct||0))),Math.max(c.mp||0,Math.round(d.mp*(c.mpct||0))))}
 function heal(h,m){const d=D();S.hp=Math.min(d.hp,S.hp+h);S.mp=Math.min(d.mp,S.mp+m)}
 function clamp(){const d=D();S.hp=Math.min(S.hp,d.hp);S.mp=Math.min(S.mp,d.mp)}
-function gainXP(n){if(S.lv>=LVCAP){S.xp=0;return''}n=Math.round(n*(1+perk('xp')*.03+(rested()?home().xp/100:0)));S.xp+=n;let out='';while(S.lv<LVCAP&&S.xp>=xpNeed()){S.xp-=xpNeed();S.lv++;S.sp+=5;S.skp++;const d=D();S.hp=d.hp;S.mp=d.mp;out+=`<p class="good">Level up! You are now level ${S.lv}. ${pick(LVL)} You gain 5 stat points and 1 skill point.</p>`}if(S.lv>=LVCAP){S.xp=0;out+=`<p class="r-unique"><b>Level ${LVCAP}! That's the cap.</b> The Reincarnation Clerk would like a word (⋯ → Ascension).</p>`}return out}
+function gainXP(n){if(S.lv>=LVCAP){S.xp=0;return''}n=Math.round(n*(1+perk('xp')*.03+(rested()?home().xp/100:0)));S.xp+=n;let out='';while(S.lv<LVCAP&&S.xp>=xpNeed()){S.xp-=xpNeed();try{navigator.vibrate&&navigator.vibrate(20)}catch(e){};S.lv++;S.sp+=5;S.skp++;const d=D();S.hp=d.hp;S.mp=d.mp;out+=`<p class="good">Level up! You are now level ${S.lv}. ${pick(LVL)} You gain 5 stat points and 1 skill point.</p>`}if(S.lv>=LVCAP){S.xp=0;out+=`<p class="r-unique"><b>Level ${LVCAP}! That's the cap.</b> The Reincarnation Clerk would like a word (⋯ → Ascension).</p>`}return out}
 
 // ---------- loot ----------
 function mk(it){if(!it.id)it.id=Math.random().toString(36).slice(2,10);if(it.sock==null&&it.slot)it.sock=sockRoll(it.r);if(!it.gems)it.gems=[];it.v=Math.round((4+it.ilvl*2)*{normal:1,magic:2.5,rare:5,set:8,unique:12,ultra:40}[it.r]);return it}
 function rollR(mf){const u=1.5*(1+mf/250),s=3*(1+mf/250),r=9*(1+mf/150),m=30*(1+mf/100);let x=Math.random()*(u+s+r+m+55);
  if((x-=u)<0)return'unique';if((x-=s)<0)return'set';if((x-=r)<0)return'rare';if((x-=m)<0)return'magic';return'normal'}
 function genItem(il,mf=0,rar,slot,all){rar=rar||rollR(mf);
- if(rar==='unique'){const p=UNQ.filter(u=>(all||(!u.dun&&u.lv<=il+3))&&(!slot||u.slot===slot));if(p.length){const u=pick(p);return mk({...u,r:'unique',ilvl:il,req:u.lv,mods:{...u.mods}})}rar='rare'}
- if(rar==='set'){const p=Object.entries(SETS).filter(([k,s])=>all||!s.dun).flatMap(([k,s])=>s.items.map(i=>({...i,set:k}))).filter(i=>(all||i.lv<=il+3)&&(!slot||i.slot===slot));if(p.length){const i=pick(p);return mk({...i,r:'set',ilvl:il,req:i.lv,mods:{...i.mods}})}rar='rare'}
+ if(rar==='unique'){let p=UNQ.filter(u=>(all||(!u.dun&&u.lv<=il+3))&&(!slot||u.slot===slot));const near=p.filter(u=>u.lv>=il-12);if(near.length&&!all)p=near;if(p.length){const u=pick(p);return mk(scaleU({...u,r:'unique',ilvl:il,req:u.lv,mods:{...u.mods}},il,u.lv))}rar='rare'}
+ if(rar==='set'){const p=Object.entries(SETS).filter(([k,s])=>all||!s.dun).flatMap(([k,s])=>s.items.map(i=>({...i,set:k}))).filter(i=>(all||i.lv<=il+3)&&(!slot||i.slot===slot));if(p.length){const i=pick(p);return mk(scaleU({...i,set:i.set,r:'set',ilvl:il,req:i.lv,mods:{...i.mods}},il,i.lv))}rar='rare'}
  slot=slot||pick(['weapon','weapon','weapon','head','head','body','body','trinket','offhand','offhand','legs','legs','neck','ear','ring','ring']);if(JEWEL.includes(slot)&&rar==='normal')rar='magic';
  const bs=BASES[slot].filter(b=>b[1]<=il),b=bs[Math.max(0,bs.length-1-R(0,1))];
  const it={slot,base:b[0],r:rar,ilvl:il,req:b[1],mods:{}};
@@ -245,14 +247,17 @@ function genItem(il,mf=0,rar,slot,all){rar=rar||rollR(mf);
  let n=rar==='magic'?R(1,2):rar==='rare'?R(3,5):0,pre=null,suf=null;const pool=AFX.slice();
  while(n>0&&pool.length){const a=pool.splice(R(0,pool.length-1),1)[0];if(rar==='magic'&&((a[0]==='p'&&pre)||(a[0]==='s'&&suf)))continue;
   const[lo,hi]=a[3](il);it.mods[a[2]]=(it.mods[a[2]]||0)+R(lo,hi);if(a[0]==='p')pre=pre||a[1];else suf=suf||a[1];n--}
- it.name=rar==='normal'?b[0]:rar==='magic'?[pre,b[0],suf].filter(Boolean).join(' '):pick(RN1)+' '+pick(RN2[slot]);
- if(rar==='rare')it.req=Math.max(b[1],il-2);
+ it.name=rar==='normal'?b[0]:rar==='magic'?[pre&&!b[0].includes(pre)?pre:null,b[0],suf].filter(Boolean).join(' '):pick(RN1)+' '+pick(RN2[slot]);
+ if(rar==='rare')it.req=Math.min(LVCAP,Math.max(b[1],il-2));it.req=Math.min(LVCAP,it.req);
  return mk(it)}
-function addItem(it){if(S.bag.length>=bagMax())return false;S.bag.push(it);return true}
+function scaleU(it,il,lv){const k=Math.min(1.8,1+Math.max(0,il-lv-3)/30);if(k>1.01){for(const x in it.mods)if(it.mods[x]>0&&x!=='bag')it.mods[x]=Math.round(it.mods[x]*k);if(it.armor)it.armor=Math.round(it.armor*k);if(it.min){it.min=Math.round(it.min*k);it.max=Math.round(it.max*k)}}return it}
+function addItem(it){if(S.bag.length<bagMax()){S.bag.push(it);return true}S.mail=S.mail||[];if(S.mail.length>=100)return false;S.mail.push(it);S.mailNew=(S.mailNew||0)+1;if(S.fight)L.push(`<p class="soft">Your bag is full, so ${it.name} went to your Lost &amp; Found (in the Bag).</p>`);return true}
+function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+const bossy=f=>!!(f&&(f.boss||f.zboss||f.marge||f.dboss));
 function restock(){S.stock=[0,1,2,3].map(i=>genItem(Math.max(1,S.lv),0,i<2?'normal':'magic'))}
 
 // ---------- adventure & combat ----------
-function adventure(id,sub){const z=ZN.find(x=>x.id===id);if(!z)return;let sz=subOf(id,sub);if(sz&&sz.req&&S.lv<sz.req&&!isMod)sz=(SUBZ[id]||[])[0]||null;if(sz&&!z.mob&&subLock(z,sz))sz=(SUBZ[id]||[]).find(q=>!q.boss&&!subLock(z,q))||null;S.lastSub=sz?sz.id:'';S.log=[];S.dun=null;
+function adventure(id,sub){const z=ZN.find(x=>x.id===id);if(!z)return;let sz=subOf(id,sub);if(sz&&sz.req&&S.lv<sz.req&&!isMod)sz=(SUBZ[id]||[])[0]||null;if(sz&&!z.mob&&subLock(z,sz))sz=(SUBZ[id]||[]).find(q=>!q.boss&&!subLock(z,q))||null;S.lastSub=sz?sz.id:'';S.log=[];S.dun=null;if(!(sz&&sz.boss)&&!z.boss)noteRecent(id,sz&&sz.id);
  if(S.adv<=0&&!M('inf')){S.view='map';S.log=['<p>You are far too tired. Go to sleep.</p>'];return}
  if(S.hp<=0){S.view='map';S.log=['<p>You are Beaten Up. Eat some soup or sleep it off.</p>'];return}
  if(!M('inf'))S.adv--;
@@ -261,10 +266,10 @@ function adventure(id,sub){const z=ZN.find(x=>x.id===id);if(!z)return;let sz=sub
  if(!z.boss&&!(sz&&sz.id==='hall')&&ultraRoll())return ultraFight(id,sz);
  if(z.mob)return mobFight(z,sz);
  let f;
- if(z.boss){if(S.bossDay===S.day&&!isMod){S.adv++;S.view='map';return}S.bossDay=S.day}
- if(z.boss)f={n:'Grumblesnatch the Moderately Large',sp:'dragon',lv:10,hp:340+(S.won?S.lv*15:0),atk:20+(S.won?Math.round(S.lv*.8):0),xp:S.won?150:400,b:S.won?[40,80]:[200,300],spc:'boss',boss:1};
+ if(z.boss){if(S.bossDay===today()&&!isMod){S.view='map';return}S.bossDay=today()}
+ if(z.boss)f={n:'Grumblesnatch the Moderately Large',sp:'dragon',lv:10,hp:Math.round((700+(S.won?S.lv*15:0))*(S.won?MS(S.lv):1)),atk:Math.round((30+(S.won?Math.round(S.lv*.8):0))*(S.won?MA(S.lv):1)),xp:S.won?150:400,b:S.won?[40,80]:[200,300],spc:'boss',boss:1};
  else{const m=z.post?pick(ZN.filter(x=>x.m).flatMap(x=>x.m)):wpick(z.m,sz&&sz.w),ml=(z.post?R(S.lv,S.lv+2):R(...z.ml))+(sz?sz.lv:0),el=Math.random()<(sz&&sz.ch||.12);
-  f={n:(el?'Champion ':'')+(z.post?'Queue-Hardened ':'')+m[0],sp:m[1],lv:ml,hp:Math.round((12+ml*8)*m[2]*(el?1.8:1)),atk:Math.round((2+ml*1.4)*m[3]*(el?1.3:1)),xp:Math.round((6+ml*4)*(el?2.5:1)),b:[ml*2,ml*4+3],spc:m[4],elite:el}
+  f={n:(el?'Champion ':'')+(z.post?'Queue-Hardened ':'')+m[0],sp:m[1],lv:ml,hp:Math.round((12+ml*8)*m[2]*(el?1.8:1)*MS(ml)),atk:Math.round((2+ml*1.4)*m[3]*(el?1.3:1)*MA(ml)),xp:Math.round((6+ml*4)*(el?2.5:1)),b:[ml*2,ml*4+3],spc:m[4],elite:el}
   if(z.post){f.hp=Math.round(f.hp*(1+S.lv*.1));f.atk=Math.round(f.atk*(1+S.lv*.05));f.xp=Math.round(f.xp*1.25);f.b=f.b.map(x=>Math.round(x*1.3))}
   if(id==='tax'){S.taxFights++;if(m[0]==='Goblin Auditor'&&!S.key)f.key=S.taxFights>=8?1:.25}}
  if(sz){f.sub=sz.id;if(sz.btn)f.b=f.b.map(x=>Math.round(x*sz.btn));if(sz.mf)f.mfb=sz.mf}
@@ -275,13 +280,13 @@ function enterDun(id,di){S.log=[];if(S.hp<=0){S.view='map';S.log=['<p>You are Be
 function nextRoom(){const r=S.dun;if(!r||r.dead||r.done)return;const ab=r.id==='abyss',g=ab?abyssG(r):DUN.find(x=>x.id===r.id),df=ab?{lv:0,x:1+r.tier*.15,mf:200+r.tier*15,n:'Tier '+r.tier}:DIFF[r.di];S.log=[];
  if(!M('inf')){if(S.adv<1){S.view='map';S.log=['<p>You are too tired to go deeper. Sleep, and the dungeon resets.</p>'];return}S.adv--}
  r.room++;const boss=r.room===DROOMS,ml=R(...g.ml)+df.lv+(boss?2:0);let f;
- if(boss)f={n:g.b[0],sp:g.b[1],lv:ml,hp:Math.round((12+ml*8)*2.6*4),atk:Math.round((2+ml*1.4)*1.7*1.3),xp:Math.round((6+ml*4)*8*df.x),b:[ml*15*df.x,ml*30*df.x],aff:g.b[2],spc:'boss',boss:1,dboss:1};
+ if(boss)f={n:g.b[0],sp:g.b[1],lv:ml,hp:Math.round((12+ml*8)*2.6*(ab?2.6:4)*MSD(ml)),atk:Math.round((2+ml*1.4)*1.7*1.3*MAD(ml)),xp:Math.round((6+ml*4)*8*df.x),b:[ml*15*df.x,ml*30*df.x],aff:g.b[2],spc:'boss',boss:1,dboss:1};
  else{const m=pick(g.m),aff=[],pool=Object.keys(AFN);while(aff.length<(r.room>=4?2:1)){const a=pick(pool);if(!aff.includes(a))aff.push(a)}
-  f={n:aff.map(a=>AFN[a]).join(' ')+' '+m[0],sp:m[1],lv:ml,hp:Math.round((12+ml*8)*2.6),atk:Math.round((2+ml*1.4)*1.7),xp:Math.round((6+ml*4)*3*df.x),b:[ml*3*df.x,ml*6*df.x],aff,elite:1}}
+  f={n:aff.map(a=>AFN[a]).join(' ')+' '+m[0],sp:m[1],lv:ml,hp:Math.round((12+ml*8)*2.6*MSD(ml)),atk:Math.round((2+ml*1.4)*1.7*MAD(ml)),xp:Math.round((6+ml*4)*3*df.x),b:[ml*3*df.x,ml*6*df.x],aff,elite:1}}
  if(ab)abyssMod(f,r);
  Object.assign(f,{max:f.hp,z:'dun',dun:1,over:false,round:0,stun:0,dot:null,weak:0,shield:0,absorb:0});S.fight=f;S.view='fight';
- S.log=[`<p>${boss?'<b>The dungeon boss awakens!</b> ':''}A level ${f.lv} <b class="${boss?'r-unique':'r-magic'}">${f.n}</b> blocks the way. <span class="soft">(It ${f.aff.map(a=>AFD[a]).join(', ')}${boss?', attacks twice, heals once, and enrages at half health':''}.)</span></p>`]}
-function dunLoot(f,d){if(S.dun.id==='abyss')return abyssLoot(f,d);const r=S.dun,df=DIFF[r.di],give=it=>L.push(addItem(it)?`<p>It drops ${nm(it)}! <span class="soft">${RL[it.r]} ${SLOTN[it.slot].toLowerCase()}</span></p>`:`<p class="soft">It drops ${nm(it)} but your bag is full.</p>`);
+ S.log=[`<p>${boss?'<b>The dungeon boss awakens!</b> ':''}${/^The /.test(f.n)?'':`A level ${f.lv} `}<b class="${boss?'r-unique':'r-magic'}">${f.n}</b>${/^The /.test(f.n)?` (level ${f.lv})`:''} blocks the way. <span class="soft">(It ${[...new Set([...f.aff.map(a=>AFD[a]),...(boss?['attacks twice','heals once','enrages at half health']:[])])].join(', ')}.)</span></p>`]}
+function dunLoot(f,d){if(S.dun.id==='abyss')return abyssLoot(f,d);const r=S.dun,df=DIFF[r.di],give=it=>L.push(addItem(it)?`<p>It drops ${nm(it)}! <span class="soft">${RL[it.r]} ${SLOTN[it.slot].toLowerCase()}</span>${upB(it)}</p>`:`<p class="soft">It drops ${nm(it)} but your bag is full.</p>`);
  if(f.boss){const n=3+r.di;for(let i=0;i<n;i++)give(genItem(f.lv,d.mf+300+df.mf));
   const boost=1+r.di*.5;
   if(Math.random()<.25*boost||M('mf')){const u=pick(UNQ.filter(x=>x.dun===r.id));give(mk({...u,r:'unique',ilvl:f.lv,req:u.lv,mods:{...u.mods},id:null}))}
@@ -325,12 +330,12 @@ function hit(kind,mult,verb,o={}){const f=S.fight,d=D();
  return x}
 function act(a){const f=S.fight;if(!f||f.over)return;const d=D(),c=CLS[S.cls];L=[];f.round++;
  if(a==='atk'){hit('melee',1,pick(c.v));if(f.hp>0&&Math.random()*100<d.dbl){L.push('<p class="good">Encore! You go again.</p>');hit('melee',1,pick(c.v))}}
- else if(CONS[a]){if(!S.cons[a]||cur('nopot')||f.pvp||hc('nopot'))return;S.cons[a]--;if(CONS[a].dmg){const x=Math.round((CONS[a].dmg+S.lv*6)*(R(85,115)/100));f.hp-=x;L.push(`<p>You throw a ${CONS[a].n}. It explodes for <span class="dmg">${x}</span> damage. Crumbs everywhere.</p>`)}else{heal(CONS[a].hp||0,CONS[a].mp||0);L.push(`<p>You consume ${CONS[a].n}. <span class="good">${CONS[a].d}</span></p>`)}}
- else if(a==='run'){if(!f.boss&&Math.random()<.4+d.st.sass*.01){f.over=true;L.push('<p>You run away, screaming in a dignified fashion.</p>');S.log=S.log.concat(L);return}L.push('<p>You try to run. Your legs refuse on principle. They have seen what you do with them.</p>')}
+ else if(CONS[a]){if(!S.cons[a]||cur('nopot')||f.pvp||hc('nopot'))return;S.cons[a]--;if(CONS[a].dmg){const x=Math.round((CONS[a].dmg+S.lv*6)*(R(85,115)/100));f.hp-=x;L.push(`<p>You throw a ${CONS[a].n}. It explodes for <span class="dmg">${x}</span> damage. Crumbs everywhere.</p>`)}else{consHeal(a);L.push(`<p>You consume ${CONS[a].n}. <span class="good">${CONS[a].d}</span></p>`)}}
+ else if(a==='run'){if(bossy(f)){L.push('<p>You try to run. The boss steps on your cape. There is no running from this one.</p>')}else if(Math.random()<.4+d.st.sass*.01){f.over=true;f.fled=1;if(S.dun){S.dun=null;L.push('<p>You flee the dungeon entirely, screaming in a dignified fashion. Whatever was further in can stay there.</p>')}else L.push('<p>You run away, screaming in a dignified fashion.</p>');S.log=S.log.concat(L);return}else L.push('<p>You try to run. Your legs refuse on principle. They have seen what you do with them.</p>')}
  else{const s=SK[S.cls].find(x=>x.id===a),r=rk(a);if(!s||!r||S.mp<mpc(s))return;S.mp-=mpc(s);const e=s.e(er(r));L.push(`<p>You use <b>${s.n}</b>!</p>`);
   if(e.hit){const x=hit(c.kind,e.hit,c.kind==='spell'?'blast':c.kind==='verbal'?'insult':'smash',e);
    if(x&&e.stun){f.stun=e.stun;L.push(`<p>${f.n} is stunned!</p>`)}
-   if(x&&e.stunCh&&!f.boss&&Math.random()*100<e.stunCh){f.stun=2;L.push(`<p>${f.n} is too exhausted by your sigh to act.</p>`)}}
+   if(x&&e.stunCh&&!bossy(f)&&Math.random()*100<e.stunCh){f.stun=2;L.push(`<p>${f.n} is too exhausted by your sigh to act.</p>`)}}
   if(e.shield){f.shield=e.shield;L.push(`<p class="good">A shimmering wall of soup surrounds you for ${e.shield} rounds.</p>`)}
   if(e.absorb){f.absorb=Math.round(d.st.weird*e.absorb);L.push(`<p class="good">You shelter ${f.absorb} damage worth of assets.</p>`)}
   if(e.dot){f.dot=[Math.max(1,Math.round(d.st.weird*e.dot)),4];f.weak=e.weak;L.push(`<p>${f.n} begins to depreciate.</p>`)}}
@@ -339,15 +344,17 @@ function act(a){const f=S.fight;if(!f||f.over)return;const d=D(),c=CLS[S.cls];L=
  enemy(d);if(S.hp<=0)return lose();
  if(f.dot){f.hp-=f.dot[0];L.push(`<p>${f.n} depreciates for <span class="dmg">${f.dot[0]}</span>.</p>`);if(--f.dot[1]<=0)f.dot=null;if(f.hp<=0)return win()}
  if(d.hpr||d.mpr)heal(d.hpr,d.mpr);if(f.shield)f.shield--;if(f.weak)f.weak--;if(f.expose)f.expose--;if(f.pep)f.pep--;
+ if(f.round>=60&&!f.over){f.over=true;f.fled=1;L.push('<p class="soft">Sixty rounds in, you and your opponent are both exhausted. It wanders off to lie down. So do you.</p>')}
  S.log=S.log.concat(L)}
-function enemy(d){const f=S.fight;if(cur('regen')&&f.hp>0&&f.hp<f.max){const h=Math.ceil(f.max*.04);f.hp=Math.min(f.max,f.hp+h)}
+function enemy(d){const f=S.fight;if(cur('regen')&&f.hp>0&&f.hp<f.max){const h=Math.ceil(f.max*.02);f.hp=Math.min(f.max,f.hp+h)}
  if(f.stun>0){f.stun--;L.push(`<p>${f.n} is stunned and stares into the middle distance.</p>`);return}
+ if(f.boss&&/^Grumblesnatch/.test(f.n)&&f.round%3===0&&f.hp<f.max){const h=Math.round(f.max*.1);f.hp=Math.min(f.max,f.hp+h);L.push(`<p>${f.n} eats a whole slice of the Shire\'s toast and heals <span class="good">${h}</span>. <span class="soft">(Stun him to stop his toast breaks.)</span></p>`);return}
  if((f.spc==='heal'&&f.hp<f.max*.5&&Math.random()<.3)||(f.spc==='boss'&&f.hp<f.max*.3&&!f.healed)){const h=Math.round(f.max*.2);f.hp+=h;f.healed=1;L.push(`<p>${f.n} eats a snack and heals <span class="good">${h}</span>.</p>`);return}
  if(f.dboss&&!f.rage&&f.hp<f.max*.5){f.rage=1;f.atk=Math.round(f.atk*1.4);L.push(`<p class="dmg"><b>${f.n} becomes enraged!</b></p>`)}
- const mbn=f.mob?mobRound(f):0;if(f.ultra&&f.round>=6){f.over=true;L.push(`<p class="soft">${f.n} checks a pocket watch, sighs, and leaves. Whatever it was carrying, it took with it.</p>`);return}
+ const mbn=f.mob?mobRound(f):0;if(f.ultra&&f.round>=5){f.over=true;L.push(`<p class="soft">${f.n} checks a pocket watch, sighs, and leaves. Whatever it was carrying, it took with it.</p>`);return}
  const n=mbn||(((f.spc==='double'&&Math.random()<.25)||(f.spc==='boss'&&Math.random()<.3)||(has(f,'fast')&&Math.random()<.35))?2:1);if(n>1&&!f.mob)L.push(`<p>${f.n} attacks twice!</p>`);
  for(let i=0;i<n;i++){if(Math.random()*100<d.dodge){L.push(`<p>${fill(pick(DODGE),{n:f.n})}</p>`);continue}
-  let x=f.atk*R(80,120)/100*(f.weak?.75:1)*(has(f,'fire')?1.3:1)*(1-d.red);if(f.shield)x*=.5;x=Math.max(1,Math.round(x));if(M('god'))x=0;
+  let x=f.atk*R(80,120)/100*(f.weak?.75:1)*(has(f,'fire')?1.3:1)*(1-(f.pvp?d.red:d.armor/(d.armor+40+BAL.arm*Math.max(0,f.lv))));if(f.shield)x*=.5;x=Math.max(1,Math.round(x));if(M('god'))x=0;
   if(f.absorb){const ab=Math.min(f.absorb,x);f.absorb-=ab;x-=ab;if(ab)L.push(`<p class="soft">Your shelter absorbs ${ab}.</p>`)}
   if(has(f,'vamp')&&x){const v=Math.round(x*.5);f.hp=Math.min(f.max,f.hp+v)}
   S.hp-=x;L.push(`<p>${f.n} ${f.pvp?pick([`uses ${f.osk} on`,'swings at','lunges at','throws something sharp at']):pick(EVB)} you for <span class="dmg">${x}</span> damage.</p>`);
@@ -361,7 +368,7 @@ function win(){if(S.fight.pvp)return pvpEnd(true);const f=S.fight,d=D();f.over=t
  if(f.dun){dunLoot(f,d)}else{
  const drops=f.mob||f.ultra||f.marge?0:f.boss?3:f.elite?(Math.random()<.8?1:0)+(Math.random()<.3?1:0):(Math.random()<.35?1:0);
  for(let i=0;i<drops;i++){const it=f.boss&&i===0&&!S.won?mk({...UNQ[5],r:'unique',ilvl:10,req:9,mods:{...UNQ[5].mods}}):genItem(f.lv,d.mf+(f.elite?100:0)+(f.boss?200:0)+(f.mfb||0));
-  L.push(addItem(it)?`<p>It drops ${nm(it)}! <span class="soft">${RL[it.r]} ${SLOTN[it.slot].toLowerCase()}</span></p>`:`<p class="soft">It drops ${nm(it)} but your bag is full.</p>`)}
+  L.push(addItem(it)?`<p>It drops ${nm(it)}! <span class="soft">${RL[it.r]} ${SLOTN[it.slot].toLowerCase()}</span>${upB(it)}</p>`:`<p class="soft">It drops ${nm(it)} but your bag is full.</p>`)}
  if(Math.random()<.2){const k=f.lv>=6?'stew':pick(['soup','grog']);S.cons[k]=(S.cons[k]||0)+1;L.push(`<p>It drops ${CONS[k].n}.</p>`)}
  }
  gemDrop(f);
@@ -462,7 +469,7 @@ const SQ=[
   offer:[['philo','I have stood in this queue for three hundred years. I have learned that the queue is life, and life is a queue.'],['philo','Defeat ten of my fellow queuers, so I may move up ten spaces. Closer to the counter. Closer to... myself.']],
   done:[['philo','Ten spaces closer. Closer to what? The counter. Or perhaps the counter was within me all along.'],['philo','Take this. I do not need it. I have enlightenment, and a very sore back.']],r:{xp:800,item:{r:'set',il:14}}}
 ];
-function story(){if(!S.story)S.story={mq:{ch:0,stage:'intro'},sq:{},cnt:{},qi:{},note:{}};const y=S.story;if(y.mq.stage==='end'&&y.mq.ch<CH.length)y.mq.stage='intro';return y}
+function story(){if(!S.story)S.story={mq:{ch:0,stage:'intro'},sq:{},cnt:{},qi:{},note:{},v:2};const y=S.story;if(!y.v){if(y.mq.ch>=5)y.mq.ch++;y.v=2}if(y.mq.stage==='end'&&y.mq.ch<CH.length)y.mq.stage='intro';return y}
 const baseName=f=>f.n.replace(/^(Champion |Queue-Hardened )+/,'');
 function prog(o,st){const y=story(),c=y.cnt,s0=st||0;switch(o.t){
  case'kill':return[Math.min(o.n,(c['z:'+o.z]||0)-s0),o.n];
@@ -476,17 +483,18 @@ function prog(o,st){const y=story(),c=y.cnt,s0=st||0;switch(o.t){
  case'lvl':return[Math.min(S.lv,o.n),o.n];
  case'clearc':return[Math.min(o.n,(c['c:'+o.d]||0)-s0),o.n];
  case'abyssc':return[Math.min(o.n,(c.abyss||0)-s0),o.n];
+ case'zboss':return[Math.min(o.n||1,(c['b:'+o.z]||0)-s0),o.n||1];
  case'mobk':return[Math.min(o.n,(c.mobk||0)-s0),o.n];
  case'mobf':return[Math.min(o.n,(c.mobf||0)-s0),o.n];
  case'marge':return[Math.min(o.n,(c.marge||0)-s0),o.n];
  case'cnt':return[Math.min(o.n,(c[o.k]||0)-s0),o.n];
- case'mobstage':return[Math.min(o.n,typeof mobStage==='function'?mobStage():0),o.n];
+ case'mobstage':return[Math.min(o.n,Math.max(typeof mobStage==='function'?mobStage():0,(S.mob||{}).maxSt||0)),o.n];
  case'equip':return[S.eq[o.s]?1:0,1];
  case'rings':return[(S.eq.ring1?1:0)+(S.eq.ring2?1:0),2]}return[0,1]}
-const okey=o=>o.t==='kill'?'z:'+o.z:o.t==='killm'?'m:'+o.m:o.t==='champ'?'champ':o.t==='clearc'?'c:'+o.d:o.t==='abyssc'?'abyss':o.t==='mobk'?'mobk':o.t==='mobf'?'mobf':o.t==='marge'?'marge':o.t==='cnt'?o.k:null;
+const okey=o=>o.t==='kill'?'z:'+o.z:o.t==='killm'?'m:'+o.m:o.t==='champ'?'champ':o.t==='clearc'?'c:'+o.d:o.t==='abyssc'?'abyss':o.t==='mobk'?'mobk':o.t==='mobf'?'mobf':o.t==='marge'?'marge':o.t==='cnt'?o.k:o.t==='zboss'?'b:'+o.z:null;
 const ready=(o,st)=>{const[a,b]=prog(o,st);return a>=b};
 const plu=m=>({'Goose with Opinions':'Geese with Opinions','Very Loud Man':'Very Loud Men','Grievance Goose':'Grievance Geese','Lint Golem':'Lint Golems'})[m]||m+'s';
-function oText(o){switch(o.t){case'kill':return`Defeat ${o.n} monsters in ${zoneName(o.z)}`;case'killm':return`Defeat ${o.n} ${plu(o.m)}`;case'champ':return`Defeat ${o.n} Champion monsters (anywhere outside dungeons)`;case'collect':return`Collect ${o.n>1?o.n+' ':''}${o.it} from ${plu(o.m)}`;case'key':return'Get the Key Made of Spite from a Goblin Auditor';case'won':return'Defeat Grumblesnatch the Moderately Large';case'clear':return`Clear ${DUN.find(x=>x.id===o.d).n} on any difficulty`;case'anyclear':return'Clear any dungeon';case'lvl':return`Reach level ${o.n}`;case'clearc':return`Clear ${DUN.find(x=>x.id===o.d).n} (any difficulty)`;case'abyssc':return`Clear ${o.n} Abyss tier${o.n>1?'s':''}`;case'mobk':return`Defeat ${o.n} mob members in Gutterborough`;case'mobf':return`Defeat ${o.n} whole mobs in Gutterborough`;case'marge':return'Defeat Big Marge in the Grievance Hall';case'mobstage':return`Raise Gutterborough's Unrest to stage ${o.n}`;case'cnt':return o.txt;case'equip':return`Wear something in your ${SLOTN[o.s]} slot`;case'rings':return'Wear a ring on each hand'}}
+function oText(o){switch(o.t){case'kill':return`Defeat ${o.n} monsters in ${zoneName(o.z)}`;case'killm':return`Defeat ${o.n} ${plu(o.m)}`;case'champ':return`Defeat ${o.n} Champion monsters (anywhere outside dungeons)`;case'collect':return`Collect ${o.it}${o.n>1?` ×${o.n}`:''} from ${plu(o.m)}`;case'key':return'Get the Key Made of Spite from a Goblin Auditor';case'won':return'Defeat Grumblesnatch the Moderately Large';case'clear':return`Clear ${DUN.find(x=>x.id===o.d).n} on any difficulty`;case'anyclear':return'Clear any dungeon';case'lvl':return`Reach level ${o.n}`;case'clearc':return`Clear ${DUN.find(x=>x.id===o.d).n} (any difficulty)`;case'abyssc':return`Clear ${o.n} Abyss tier${o.n>1?'s':''}`;case'mobk':return`Defeat ${o.n} mob members in Gutterborough`;case'mobf':return`Defeat ${o.n} whole mobs in Gutterborough`;case'marge':return'Defeat Big Marge in the Grievance Hall';case'mobstage':return`Raise Gutterborough's Unrest to stage ${o.n}`;case'cnt':return o.txt;case'zboss':{const z=ZN.find(q=>q.id===o.z),b=(SUBZ[o.z]||[]).find(s=>s.boss);return`Defeat ${b?b.boss[0].split(',')[0]:'the boss'} in ${z?z.n:o.z}`}case'equip':return`Wear something in your ${SLOTN[o.s]} slot`;case'rings':return'Wear a ring on each hand'}}
 function storyKill(f){const y=story(),c=y.cnt,bn=baseName(f),inc=k=>c[k]=(c[k]||0)+1;
  if(f.dun)return;inc('z:'+f.z);if(!f.mob&&!f.ultra)inc('m:'+bn);if(f.elite&&!f.ultra)inc('champ');
  if(!f.mob)collectFor(bn);
@@ -496,9 +504,9 @@ function collectFor(bn){const y=story();for(const q of SQ){const s=y.sq[q.id];if
 function storyCheck(){const y=story();
  const mc=CH[y.mq.ch];if(mc&&y.mq.stage==='active'&&ready(mc.o,y.mq.start)&&!y.note['m'+y.mq.ch]){y.note['m'+y.mq.ch]=1;L.push(`<p class="r-unique"><b>Main quest ready:</b> ${mc.t}. Talk to ${PPL[mc.g].n}.</p>`)}
  for(const q of SQ){const s=y.sq[q.id];if(s&&s.state==='active'&&ready(q.o,s.start)&&!y.note[q.id]){y.note[q.id]=1;L.push(`<p class="good"><b>Side quest ready:</b> ${q.t}. Talk to ${PPL[q.g].n}.</p>`)}}}
-function sqAvail(q){const y=story();return!y.sq[q.id]&&(S.lv>=q.lv||isMod)&&(!q.req||S[q.req]||isMod)}
+function sqAvail(q){const y=story();return!y.sq[q.id]&&(!q.cls||q.cls===S.cls)&&(S.lv>=q.lv||isMod)&&(!q.req||S[q.req]||isMod)}
 function storyCount(){const y=story();let n=0;const mc=CH[y.mq.ch];if(mc&&(y.mq.stage==='intro'||(y.mq.stage==='active'&&ready(mc.o,y.mq.start))))n++;
- for(const q of SQ){const s=y.sq[q.id];if(s&&s.state==='active'&&ready(q.o,s.start))n++}if(S.bounty&&S.bounty.day===S.day)n+=S.bounty.list.filter(b=>!b.claimed&&ready(b,b.start)).length;return n}
+ for(const q of SQ){const s=y.sq[q.id];if(s&&s.state==='active'&&ready(q.o,s.start))n++}if(S.bounty&&S.bounty.day===today())n+=S.bounty.list.filter(b=>!b.claimed&&ready(b,b.start)).length;return n}
 function personState(id){const y=story(),mc=CH[y.mq.ch];
  if(mc&&mc.g===id&&y.mq.stage==='intro')return{k:'main-intro',label:'Main quest'};
  if(mc&&mc.g===id&&y.mq.stage==='active'&&ready(mc.o,y.mq.start))return{k:'main-done',label:'Main quest ready'};
@@ -533,19 +541,19 @@ function talkH(){const T=S.talk;
  const prev=!Array.isArray(st)&&!T.reply?T.s[T.i-1]:null;
  if(txt===null){const p=prev?who(prev[0]):sp;body=`<div class="spk">${spr(p.s,96)}<div><b class="hand">${p.n}</b></div></div>${prev?`<div class="bubble"><p>${fillN(prev[1])}</p></div>`:''}<div class="soft" style="margin-top:12px;font-weight:800">Your reply</div><div class="choices">${st.c.map((c,i)=>`<button class="btn" data-a="tch" data-v="${i}">${c[0]}</button>`).join('')}</div>`}
  else body=`<div class="spk ${sp.s===S.cls?'me':''}">${spr(sp.s,96)}<div><b class="hand">${sp.n}</b>${sp.s!==S.cls?`<span class="soft">${PPL[sp.s]?PPL[sp.s].t:''}</span>`:''}</div></div><div class="bubble ${sp.s===S.cls?'me':''}"><p>${fillN(txt)}</p></div><div class="actbar"><button class="btn pri" data-a="tnext">${last&&!T.reply?(T.then&&T.then.includes('accept')?'Accept quest':T.then?'Turn in':'Goodbye'):'Next'}</button>${T.then&&T.then.includes('accept')&&last&&!T.reply?'<button class="btn" data-a="tclose">Not now</button>':''}</div>`;
- return`<div class="talk card pad"><div class="soft" style="margin-bottom:8px">${T.i+1} / ${T.s.length}</div>${body}</div>`}
+ return`<div class="talk card pad"><div class="row" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="soft">${T.i+1} / ${T.s.length}</span>${T.i<T.s.length-1&&!T.reply?'<button class="btn sm ghost" data-a="tskip">Skip ›</button>':''}</div>${body}</div>`}
 function storyH(){const y=story(),tab=S.storyTab||'main',mc=CH[y.mq.ch];
  const pbar=(o,st)=>{const[a,b]=prog(o,st);return`<div class="obj"><div class="row"><span>${oText(o)}</span><b>${Math.max(0,a)}/${b}</b></div>${meter(Math.max(0,a),b,'xp')}</div>`};
- const goB=g=>g==='duns'||g==='map'?`<button class="btn" data-a="goto" data-v="map">Open the map</button>`:`<button class="btn" data-a="goto" data-v="${g}">Go to ${zoneName(g)}</button>`;
+ const goB=(g,o)=>{o=o||{};if(o.t==='clearc')g=o.d;if(o.t==='cnt'&&o.k==='sold')return`<button class="btn" data-a="view" data-v="bag">Open your bag</button>`;if(o.t==='cnt'&&o.k==='slept')return`<button class="btn" data-a="sleep">Sleep now</button>`;if(o.t==='equip'||o.t==='rings')return`<button class="btn" data-a="tab" data-v="heroTab:gear">Open the gear screen</button>`;return g==='duns'||g==='map'||!LOCS.find(l=>l.id===g)?`<button class="btn" data-a="goto" data-v="map">Open the map</button>`:`<button class="btn" data-a="goto" data-v="${g}">Go to ${zoneName(g)}</button>`};
  let body;
  if(tab==='main'){
   if(!mc)body=`<div class="card pad"><h2>The End</h2><p>You saved the soup, unmasked Gerald (sort of), and defeated the Soup Titan. The geese are still out there. They're always out there.</p><p class="soft">Thanks for playing. The dungeons on Hell difficulty would like a word.</p></div>`;
   else{const rd=y.mq.stage==='active'&&ready(mc.o,y.mq.start);
-   body=`<div class="card pad qmain"><div class="soft">Chapter ${y.mq.ch+1} of ${CH.length}</div><h2>${mc.t}</h2><div class="qg">${spr(mc.g,72)}<div><b>${PPL[mc.g].n}</b><div class="soft">${PPL[mc.g].w}</div></div></div><p>${mc.sum}</p>
-   ${y.mq.stage==='intro'?`<div class="actbar"><button class="btn pri" data-a="talk" data-v="${mc.g}">Talk to ${PPL[mc.g].n.split(' ')[0]==='Mayor'?'the Mayor':PPL[mc.g].n}</button></div>`:`${pbar(mc.o,y.mq.start)}<div class="actbar">${rd?`<button class="btn pri" data-a="talk" data-v="${mc.g}">Turn in to ${PPL[mc.g].n}</button>`:goB(mc.go)}</div>`}</div>
+   body=`<div class="card pad qmain"><div class="soft">Chapter ${y.mq.ch+1} of ${CH.length}${chLv(mc)?` · suggested level ${chLv(mc)}${S.lv<chLv(mc)?` <span class="dmg">(you're ${S.lv})</span>`:''}`:''}</div><h2>${mc.t}</h2><div class="qg">${spr(mc.g,72)}<div><b>${PPL[mc.g].n}</b><div class="soft">${PPL[mc.g].w}</div></div></div><p>${mc.sum}</p>
+   ${y.mq.stage==='intro'?`<div class="actbar"><button class="btn pri" data-a="talk" data-v="${mc.g}">Talk to ${PPL[mc.g].n.split(' ')[0]==='Mayor'?'the Mayor':PPL[mc.g].n}</button></div>`:`${pbar(mc.o,y.mq.start)}<div class="actbar">${rd?`<button class="btn pri" data-a="talk" data-v="${mc.g}">Turn in to ${PPL[mc.g].n}</button>`:goB(mc.go,mc.o)}</div>`}</div>
    ${y.mq.ch?`<h3 style="margin:18px 0 8px">Finished chapters</h3><div class="list">${CH.slice(0,y.mq.ch).map((c,i)=>`<div class="it"><div class="ith"><div class="itb"><span class="tick">✓</span><span><b>${i+1}. ${c.t}</b><span class="soft">${c.sum}</span></span></div></div></div>`).join('')}</div>`:''}`}}
- else if(tab==='side'){const act=SQ.filter(q=>(y.sq[q.id]||{}).state==='active'),av=SQ.filter(sqAvail),dn=SQ.filter(q=>(y.sq[q.id]||{}).state==='done'),lk=SQ.filter(q=>!y.sq[q.id]&&!sqAvail(q));
-  body=`${act.length?`<h3 class="sh">Active</h3><div class="list">${act.map(q=>{const s=y.sq[q.id],rd=ready(q.o,s.start);return`<div class="card pad qcard"><div class="qg">${spr(q.g,56)}<div><b>${q.t}</b><div class="soft">${PPL[q.g].n} · ${PPL[q.g].w}</div></div></div>${pbar(q.o,s.start)}<div class="actbar">${rd?`<button class="btn pri" data-a="talk" data-v="${q.g}">Turn in</button>`:goB(q.go)}</div></div>`}).join('')}</div>`:''}
+ else if(tab==='side'){const act=SQ.filter(q=>(y.sq[q.id]||{}).state==='active'),av=SQ.filter(sqAvail),dn=SQ.filter(q=>(y.sq[q.id]||{}).state==='done'),lk=SQ.filter(q=>!y.sq[q.id]&&!sqAvail(q)&&(!q.cls||q.cls===S.cls));
+  body=`${act.length?`<h3 class="sh">Active</h3><div class="list">${act.map(q=>{const s=y.sq[q.id],rd=ready(q.o,s.start);return`<div class="card pad qcard"><div class="qg">${spr(q.g,56)}<div><b>${q.t}</b><div class="soft">${PPL[q.g].n} · ${PPL[q.g].w}</div></div></div>${pbar(q.o,s.start)}<div class="actbar">${rd?`<button class="btn pri" data-a="talk" data-v="${q.g}">Turn in</button>`:goB(q.go,q.o)}</div></div>`}).join('')}</div>`:''}
   ${av.length?`<h3 class="sh">Available</h3><div class="list">${av.map(q=>`<div class="card pad qcard"><div class="qg">${spr(q.g,56)}<div><b>${q.t}</b><div class="soft">${PPL[q.g].n} · ${PPL[q.g].w}</div></div></div><div class="actbar"><button class="btn pri" data-a="talk" data-v="${q.g}">Talk to ${PPL[q.g].n}</button></div></div>`).join('')}</div>`:''}
   ${!act.length&&!av.length?'<div class="card empty">No quests right now. More people will need you as you level up.</div>':''}
   ${lk.length?`<p class="soft" style="margin-top:14px">${lk.length} more quest${lk.length>1?'s':''} unlock as you level up.</p>`:''}${dn.length?`<p class="soft">Completed: ${dn.map(q=>q.t).join(' · ')}</p>`:''}`}
@@ -554,13 +562,15 @@ function storyH(){const y=story(),tab=S.storyTab||'main',mc=CH[y.mq.ch];
  return`<div class="ph"><h1>Story</h1><div class="seg"><button data-a="tab" data-v="storyTab:main" aria-pressed="${tab==='main'}">Main quest</button><button data-a="tab" data-v="storyTab:side" aria-pressed="${tab==='side'}">Side quests</button><button data-a="tab" data-v="storyTab:bounty" aria-pressed="${tab==='bounty'}">Bounties</button><button data-a="tab" data-v="storyTab:people" aria-pressed="${tab==='people'}">People</button></div></div>${body}`}
 function storyBanner(){if(!S||S.view==='story')return'';const y=story(),mc=CH[y.mq.ch];if(!mc)return'';
  if(y.mq.stage==='intro')return`<div class="notice">${spr(mc.g,40)}<span>${PPL[mc.g].n} wants a word. <span class="soft">Chapter ${y.mq.ch+1}: ${mc.t}</span></span><button class="btn sm pri" data-a="talk" data-v="${mc.g}">Talk</button></div>`;
- if(y.mq.stage==='active'&&ready(mc.o,y.mq.start))return`<div class="notice">${spr(mc.g,40)}<span>Chapter ${y.mq.ch+1} is ready to turn in.</span><button class="btn sm pri" data-a="talk" data-v="${mc.g}">Talk to ${PPL[mc.g].n.split(' ').slice(-1)[0]}</button></div>`;return''}
+ if(y.mq.stage==='active'&&ready(mc.o,y.mq.start))return`<div class="notice">${spr(mc.g,40)}<span>Chapter ${y.mq.ch+1} is ready to turn in.</span><button class="btn sm pri" data-a="talk" data-v="${mc.g}">Talk to ${PPL[mc.g].n.split(',')[0]}</button></div>`;return''}
+
+function chLv(c){if(c.lv)return c.lv;const o=c.o||{},id=o.z||o.d||c.go,z=ZN.find(q=>q.id===id),g=DUN.find(q=>q.id===id);return z?(z.boss?9:z.lv||0):g?g.lv:o.t&&/^mob/.test(o.t)?8:o.t==='marge'?12:0}
 // ---------- endgame: abyss, sigils, crafting, bounties ----------
-const CURSE={regen:['Regenerating','Monsters heal 4% of their HP every round.'],nopot:['Dry Spell','You cannot use potions.'],brutal:['Brutal','Monsters hit 40% harder.'],thick:['Thick-Skinned','Monsters have 50% more HP.'],drain:['Mana Tax','Skills cost double MP.'],swarm:['Overachievers','Every monster gets an extra power.']};
+const CURSE={regen:['Regenerating','Monsters heal 2% of their HP every round.'],nopot:['Dry Spell','You cannot use potions.'],brutal:['Brutal','Monsters hit 40% harder.'],thick:['Thick-Skinned','Monsters have 50% more HP.'],drain:['Mana Tax','Skills cost 50% more MP.'],swarm:['Overachievers','Every monster gets an extra power.']};
 const cur=k=>!!(S&&S.dun&&S.dun.id==='abyss'&&(S.dun.cur||[]).includes(k));
-const mpc=s=>s.mp*(cur('drain')?2:1);
+const mpc=s=>Math.round(s.mp*(cur('drain')?1.5:1));
 const ABYLV=18;
-function abyssG(r){return{ml:[14+r.tier*2,16+r.tier*2],m:DUN.flatMap(x=>x.m),b:r.boss}}
+function abyssG(r){return{ml:[Math.round(12+r.tier*1.6),Math.round(14+r.tier*1.6)],m:DUN.flatMap(x=>x.m),b:r.boss}}
 function enterAbyss(t){S.log=[];if(S.hp<=0){S.view='map';S.log=['<p>You are Beaten Up. Heal before descending.</p>'];return}
  const mx=isMod?999:(S.abyssBest||0)+1;t=Math.max(1,Math.min(t||1,mx));
  const n=Math.min(5,1+Math.floor(t/4)),cu=[],pool=Object.keys(CURSE);while(cu.length<n){const k=pick(pool);if(!cu.includes(k))cu.push(k)}
@@ -568,35 +578,39 @@ function enterAbyss(t){S.log=[];if(S.hp<=0){S.view='map';S.log=['<p>You are Beat
  if(S.fight&&S.view==='fight')S.log.unshift(`<p class="r-unique"><b>Abyss tier ${t}.</b> Curses: ${cu.map(k=>`<b>${CURSE[k][0]}</b> (${CURSE[k][1].replace(/\.$/,'')})`).join('; ')}.</p>`)}
 function abyssMod(f,r){const t=r.tier;f.hp=Math.round(f.hp*(1+t*.08)*(cur('thick')?1.5:1));f.atk=Math.round(f.atk*(1+t*.05)*(cur('brutal')?1.4:1));
  if(cur('swarm')){const p=Object.keys(AFN).filter(a=>!f.aff.includes(a));if(p.length){const a=pick(p);f.aff=[...f.aff,a];if(!f.boss)f.n=AFN[a]+' '+f.n}}}
-function abyssLoot(f,d){const r=S.dun,t=r.tier,il=Math.min(60,16+t*2),give=it=>L.push(addItem(it)?`<p>It drops ${nm(it)}! <span class="soft">${RL[it.r]} ${SLOTN[it.slot].toLowerCase()}</span></p>`:`<p class="soft">It drops ${nm(it)} but your bag is full.</p>`);
+function abyssLoot(f,d){const r=S.dun,t=r.tier,il=Math.min(60,16+t*2),give=it=>L.push(addItem(it)?`<p>It drops ${nm(it)}! <span class="soft">${RL[it.r]} ${SLOTN[it.slot].toLowerCase()}</span>${upB(it)}</p>`:`<p class="soft">It drops ${nm(it)} but your bag is full.</p>`);
  if(f.boss){const n=3+Math.floor(t/4);for(let i=0;i<n;i++)give(genItem(il,d.mf+300+t*20));
   if(Math.random()<.2+t*.02||M('mf')){const u=pick(UNQ);give(mk({...u,r:'unique',ilvl:il,req:u.lv,mods:{...u.mods}}))}
-  const sg=2+t;S.sig=(S.sig||0)+sg;const nb=t>(S.abyssBest||0);S.abyssBest=Math.max(S.abyssBest||0,t);r.done=1;
+  const sg=2+t;S.sig=(S.sig||0)+sg;const nb=t>(S.abyssBest||0);S.abyssBest=Math.max(S.abyssBest||0,t);r.done=1;L.push(abyssMilestone(t));
   L.push(`<p class="r-unique"><b>Abyss tier ${t} cleared!</b>${nb?' New personal best!':''} +${sg} Abyss Sigils. Tier ${t+1} is open.</p>`)}
  else if(Math.random()<.65)give(genItem(il,d.mf+150+t*10));
  if(Math.random()<.3){S.cons.stew=(S.cons.stew||0)+1;L.push('<p>It drops a Hearty Stew.</p>')}}
 function dunTitle(){const r=S.dun;if(!r)return'';return r.id==='abyss'?`The Abyss · tier ${r.tier}`:`${DUN.find(x=>x.id===r.id).n} · ${DIFF[r.di].n}`}
 // crafting
-const CRAFT={reroll:[5,'Reroll properties'],up:[10,'Upgrade rarity'],anc:[25,'Make Ancient']};
+const CRAFT={reroll:[5,'Reroll properties'],one:[8,'Reroll one property'],up:[10,'Upgrade rarity'],sock:[15,'Add a socket'],anc:[25,'Make Ancient']};
 function rollMods(il,n,magic){const m={};let pre=null,suf=null;const pool=AFX.slice();while(n>0&&pool.length){const a=pool.splice(R(0,pool.length-1),1)[0];if(magic&&((a[0]==='p'&&pre)||(a[0]==='s'&&suf)))continue;const[lo,hi]=a[3](il);m[a[2]]=R(lo,hi);if(a[0]==='p')pre=pre||a[1];else suf=suf||a[1];n--}return{m,pre,suf}}
+function baseImp(it){const b=(BASES[it.slot]||[]).find(x=>x[0]===it.base);if(b&&b[3])for(const k in b[3])it.mods[k]=(it.mods[k]||0)+Math.round(b[3][k]*(1+(it.ilvl-b[1])*.04))}
+function baseImp0(it,x){const b=(BASES[it.slot]||[]).find(q=>q[0]===it.base);if(b&&b[3]&&b[3][x])it.mods[x]+=Math.round(b[3][x]*(1+(it.ilvl-b[1])*.04))}
 function ancBoost(it){for(const k in it.mods)if(it.mods[k]>0)it.mods[k]=Math.round(it.mods[k]*1.3)}
-function canCraft(it,k){if(k==='reroll')return it.r==='magic'||it.r==='rare';if(k==='up')return it.r==='normal'||it.r==='magic';if(k==='anc')return!it.anc;return false}
+function canCraft(it,k){if(k==='reroll')return it.r==='magic'||it.r==='rare';if(k==='up')return it.r==='normal'||it.r==='magic';if(k==='anc')return!it.anc;if(k==='one')return(it.r==='magic'||it.r==='rare')&&Object.keys(it.mods).some(x=>AFX.some(a=>a[2]===x));if(k==='sock')return(it.sock||0)<3;return false}
 function craft(id,k){const it=S.bag.find(x=>x.id===id);if(!it||!canCraft(it,k))return;const c=CRAFT[k][0];
  if((S.sig||0)<c&&!isMod){S.log=['<p>Not enough Abyss Sigils. Clear Abyss tiers or bounties to earn more.</p>'];return}
  const e0=it.enh||0;if(it.b0){it.min=it.b0.min;it.max=it.b0.max;it.armor=it.b0.armor;it.mods={...it.b0.mods};delete it.b0;delete it.v0}
  const nameIt=(o)=>{const b=it.base||it.name;it.name=(it.anc?'Ancient ':'')+(it.r==='magic'?[o.pre,b,o.suf].filter(Boolean).join(' '):pick(RN1)+' '+pick(RN2[it.slot]))};
- if(k==='reroll'){const o=rollMods(it.ilvl,it.r==='magic'?R(1,2):R(3,5),it.r==='magic');it.mods=o.m;if(it.anc)ancBoost(it);nameIt(o)}
- if(k==='up'){it.r=it.r==='normal'?'magic':'rare';const o=rollMods(it.ilvl,it.r==='magic'?R(1,2):R(3,5),it.r==='magic');it.mods=o.m;if(it.anc)ancBoost(it);nameIt(o);it.req=Math.max(it.req,it.r==='rare'?it.ilvl-2:it.req)}
+ if(k==='reroll'){const o=rollMods(it.ilvl,it.r==='magic'?R(1,2):R(3,5),it.r==='magic');it.mods=o.m;baseImp(it);if(it.anc)ancBoost(it);nameIt(o)}
+ if(k==='up'){it.r=it.r==='normal'?'magic':'rare';const o=rollMods(it.ilvl,it.r==='magic'?R(1,2):R(3,5),it.r==='magic');it.mods=o.m;if(it.anc)ancBoost(it);nameIt(o);it.req=Math.min(LVCAP,Math.max(it.req,it.r==='rare'?it.ilvl-2:it.req));baseImp(it)}
+ if(k==='one'){const ks=Object.keys(it.mods).filter(x=>AFX.some(a=>a[2]===x)),x=pick(ks),a=AFX.find(q=>q[2]===x),[lo,hi]=a[3](it.ilvl);it.mods[x]=R(lo,hi);baseImp0(it,x);if(it.anc&&it.mods[x]>0)it.mods[x]=Math.round(it.mods[x]*1.3)}
+ if(k==='sock'){it.sock=(it.sock||0)+1}
  if(k==='anc'){it.anc=1;ancBoost(it);if(it.armor)it.armor=Math.round(it.armor*1.3);if(it.min){it.min=Math.round(it.min*1.3);it.max=Math.round(it.max*1.3)}it.name='Ancient '+it.name}
  if(!isMod)S.sig-=c;delete it.v;const id0=it.id;mk(it);it.id=id0;if(e0){it.enh=e0;enhApply(it)}S.log=[`<p>${CRAFT[k][1]}: now ${nm(it)}.</p>`]}
 // bounties
-function bounties(){if(!S.bounty||S.bounty.day!==S.day)newBounties();return S.bounty}
+function bounties(){if(!S.bounty||S.bounty.day!==today()){if(S.bounty&&S.bounty.list){let g=0;S.bounty.list.forEach((b,i)=>{if(!b.claimed&&ready(b,b.start)){S.bounty.day0=1;b.claimed=1;S.sig=(S.sig||0)+b.r.sig;S.btn+=b.r.btn;g++}});if(g)setTimeout(()=>toast(`<p>You had ${g} finished bount${g>1?'ies':'y'} from yesterday. The board paid out automatically.</p>`),300)}newBounties()}return S.bounty}
 function newBounties(){const y=story(),c=y.cnt,o=[];
  (ZN.filter(z=>z.ml&&S.lv>=z.lv&&!zoneLock(z)&&z.ml[1]>=S.lv-8).length?ZN.filter(z=>z.ml&&S.lv>=z.lv&&!zoneLock(z)&&z.ml[1]>=S.lv-8):ZN.filter(z=>z.ml&&S.lv>=z.lv)).forEach(z=>o.push({t:'kill',z:z.id,n:R(8,14)}));
  o.push({t:'champ',n:R(2,4)});if(S.won)o.push({t:'kill',z:'queue',n:R(10,18)});
  DUN.filter(g=>S.lv>=g.lv).forEach(g=>o.push({t:'clearc',d:g.id,n:1}));if(S.lv>=ABYLV)o.push({t:'abyssc',n:R(1,2)});
  const list=[];while(list.length<3&&o.length){const b=o.splice(R(0,o.length-1),1)[0];const k=okey(b);b.start=k?(c[k]||0):0;const hard=b.t==='abyssc'||b.t==='clearc';b.r={sig:hard?R(4,7):R(2,4),btn:S.lv*25,rare:Math.random()<(hard?.8:.35)};list.push(b)}
- S.bounty={day:S.day,list}}
+ S.bounty={day:today(),list}}
 function bountyKill(f){const y=story(),inc=k=>y.cnt[k]=(y.cnt[k]||0)+1;
  if(f.dboss&&S.dun){if(S.dun.id==='abyss')inc('abyss');else inc('c:'+S.dun.id)}
  if(!S.bounty)return;for(const b of S.bounty.list){if(!b.claimed&&!b.note&&ready(b,b.start)){b.note=1;L.push(`<p class="good"><b>Bounty complete:</b> ${oText(b)}. Claim it in Story.</p>`)}}}
@@ -639,7 +653,7 @@ function petAct(d){const p=curPet(),f=S.fight;if(!p||!f||f.over||f.hp<=0)return;
  case'owl':if(Math.random()<.45){f.weak=Math.max(f.weak||0,2);f.expose=2;L.push(`<p class="pet">${nmP} stares at it until it questions everything. It is <b>weakened</b> and <b>exposed</b>.</p>`)}else hitE(petDmg(p,.5),'pecks it judgmentally');break;
  case'skel':if(f.round%3===1){f.pep=2;L.push(`<p class="pet">${nmP} rattles encouragingly: "You've got this! I didn't, but you do!" <span class="good">+30% damage for 2 rounds</span>.</p>`)}else hitE(petDmg(p,.6),'rattles a bone at it');break;
  case'pig':if(f.round%3===1){const a=Math.round(d.hp*.1+p.lv*3);f.absorb=(f.absorb||0)+a;L.push(`<p class="pet">${nmP} wraps you in a ghostly oink. <span class="good">Absorbs ${a} damage</span>.</p>`)}else hitE(petDmg(p,.5),'haunts it a little');break;
- case'gos':hitE(petDmg(p,1.3),pick(['bites it like it owes money','honks directly into its soul','tears off a small bit']));if(!f.boss&&Math.random()<.15){f.stun=Math.max(f.stun,1);L.push('<p class="pet">It is too shaken to move.</p>')}break;
+ case'gos':hitE(petDmg(p,1.3),pick(['bites it like it owes money','honks directly into its soul','tears off a small bit']));if(!bossy(f)&&Math.random()<.15){f.stun=Math.max(f.stun,1);L.push('<p class="pet">It is too shaken to move.</p>')}break;
  case'mimic':hitE(petDmg(p,.8),pick(['chomps it','tries to eat it whole','licks it with a tongue that is far too long']));break;
  case'broth':{hitE(petDmg(p,1.2),pick(['scalds it','boils it a little','drools boiling broth on it']));const h=Math.round(d.hp*.02+p.lv);heal(h,0)}break}
  if(f.pois&&f.hp>0){const x=Math.max(1,Math.round(f.pois*(1+p.lv*.5+S.lv*.3)));f.hp-=x;L.push(`<p class="pet soft">Poison eats away <span class="dmg">${x}</span>.</p>`)}}
@@ -751,9 +765,9 @@ const PU_LINES={unique:['The item hums with ancient grudges. You feel overqualif
  set:['It recognises its siblings. Family reunion energy, but with stabbing.','The set is coming together. So is your enemies\' funeral.','It clicks into place like a coffin lid.'],
  enh:['Dennis would be proud. Dennis is always proud. It\'s concerning.','It glows like a bad decision you will never regret.','The edge is sharp enough to cut through small talk.']};
 let puT=0;
-function powerUp(it,setBefore){if(!it)return;const t=it.r==='unique'||it.r==='ultra'?'unique':it.r==='set'?'set':(it.enh||0)>=4?'enh':null;if(!t)return;
+function powerUp(it,setBefore,ttl){if(!it)return;const t=it.r==='unique'||it.r==='ultra'?'unique':it.r==='set'?'set':(it.enh||0)>=4?'enh':null;if(!t)return;
  const setNow=gearFx(S.eq).setN,woke=t==='set'&&setNow>=2&&setBefore<2;
- const title=t==='unique'?(it.r==='ultra'?'Ultra Rare equipped':'Legendary equipped'):t==='set'?(woke?'Set bonus awakened':'Set piece equipped'):`+${it.enh} gear equipped`;
+ const title=ttl||(t==='unique'?(it.r==='ultra'?'Ultra Rare equipped':'Legendary equipped'):t==='set'?(woke?'Set bonus awakened':'Set piece equipped'):`+${it.enh} gear equipped`);
  const old=document.getElementById('pu');if(old)old.remove();
  const d=document.createElement('div');d.id='pu';d.className='pu pu-'+t;d.setAttribute('role','status');
  d.innerHTML=`<div class="pu-card"><div class="pu-burst">${heroSpr(S.cls,190,S.eq)}<span class="pu-ring"></span><span class="pu-ring r2"></span></div><div class="pu-t">${title}</div><div class="pu-n r-${it.r}">${esc(enm(it))}</div><div class="pu-l">${pick(PU_LINES[t])}</div><div class="soft" style="font-size:13px;margin-top:8px">Tap to close</div></div>`;
@@ -851,7 +865,7 @@ async function initRoom(){try{if(!window.claude)return;const r=await window.clau
     if(addFeed({k:p.peer+':'+clean(x.i,12),n:clean(u.n,24).trim()||'Someone',cls:CLS[u.cls]?u.cls:'spoon',lv:Math.max(1,Math.min(999,Math.round(+u.lv||1))),x:txt,t:Math.min(t,Date.now()),me:p.isMe,g:!!p.guest})&&!p.isMe)n++}}
   if(n&&S&&S.view!=='chat')unread+=n;if(S&&(S.view==='chat'||n))render()},e=>{roomState='none';if(S&&S.view==='chat')render()});
  r.onConnection(c=>{if(S&&S.view==='chat')render()},()=>{});setPresence()}catch(e){roomState='none'}}
-function sendChat(){const el=document.getElementById('chatin');if(!el||!ROOM)return;const x=clean(el.value,140).trim();if(!x)return;const now=Date.now();if(now-lastSend<1500){toast('<p>Slow down, bard. One message every couple of seconds.</p>');return}lastSend=now;
+function sendChat(){const el=document.getElementById('chatin');if(!el||!ROOM)return;const x=clean(el.value,140).trim();if(!x)return;const now=Date.now();if(now-lastSend<1500){toast('<p>Slow down, Dirgemonger. One message every couple of seconds.</p>');return}lastSend=now;
  if(window.SUPA){window.SUPA.chatSend({name:S.name,cls:S.cls,lv:S.lv,msg:x}).catch(()=>toast('<p>That message didn\'t send. Try again.</p>'));el.value='';return}
  const id=(++msgN).toString(36)+now.toString(36).slice(-4);myMsgs=[...myMsgs,{i:id,t:now,x}].slice(-6);addFeed({k:'me:'+id,n:String(S.name).slice(0,24),cls:S.cls,lv:S.lv,x,t:now,me:true});el.value='';lastPres='';setPresence()}
 function onlinePeers(){if(!ROOM)return[];const m=new Map();for(const p of ROOM.peers()){if(p.kind!=='viewer')continue;const u=p.presence&&p.presence.u||{};if(!u.n&&!p.isMe)continue;const key=p.by||p.peer;if(p.isMe&&!p.sameTab)continue;
@@ -883,7 +897,7 @@ const HC={
 const PERKS={
  xp:['Muscle Memory','+3% XP per rank. Your body remembers dying. Often.',10,6],
  btn:['Silver Spoon','Start each run with +300 buttons per rank.',5,4],
- adv:['Insomniac','+2 adventures per day per rank.',5,8],
+ adv:['Night Owl','+4% buttons found per rank. You never sleep; you just count money.',5,8],
  hp:['Thick Skull','+3% max HP per rank.',10,5],
  mf:['Grave Robber','+6% magic find per rank.',10,5],
  bag:['Deep Pockets','+10 bag slots per rank.',5,4],
@@ -903,13 +917,13 @@ function ascInit(s){s.asc=s.asc||{n:0,acc:0,perks:{},perm:[],run:{hc:[],start:s.
 const echo=()=>Math.min(25,(S&&S.asc&&S.asc.n)||0);
 function ascMods(add){if(!S||!S.asc)return;const p=S.asc.perks,e=echo();if(e)add({all:e,dmgP:e*2,hpP:e*2});if(p.hp)add({hpP:p.hp*3});if(p.mf)add({mf:p.mf*6});if(p.all)add({all:p.all});if(p.crit)add({crit:p.crit});if(p.dodge)add({dodge:p.dodge});if(p.regen)add({hpr:p.regen});if(p.gold)add({gf:p.gold*5});if(hc('glass'))add({hpP:-50,dmgP:25});
  for(const x of S.asc.perm){const s=(SK[x.c]||[]).find(k=>k.id===x.id);if(s&&s.t==='p'&&!(x.c===S.cls&&rk(s.id))){const o=s.mod(5);for(const k in o)o[k]=Math.round(o[k]);add(o)}}}
-function ascReward(){const r=S.asc.run,days=Math.max(1,S.day-(r.start||1)+1),hcB=(r.hc||[]).reduce((t,k)=>t+(HC[k]?HC[k][2]:0),0),speed=Math.max(0,25-days),story=Math.min(10,(S.story&&S.story.mq.ch)||0);return{base:20,hcB,speed,story,days,total:20+hcB+speed+story}}
+function ascReward(){const r=S.asc.run,days=Math.max(1,Math.ceil((Date.now()-(r.t0||Date.now()))/864e5)),hcB=(r.hc||[]).reduce((t,k)=>t+(HC[k]?HC[k][2]:0),0),speed=Math.max(0,25-days),story=Math.min(10,(S.story&&S.story.mq.ch)||0);return{base:20,hcB,speed,story,days,total:20+hcB+speed+story}}
 let ascPick={cls:null,hc:[]},ascConfirm=false;
 function doAscend(){if(S.lv<LVCAP&&!isMod)return;const rw=ascReward(),old=S.cls,cls=ascPick.cls||S.cls;
  for(const k in S.eq)if(S.eq[k]){ROS.stash.push(S.eq[k]);S.eq[k]=null}ROS.stash.push(...S.bag);S.bag=[];
  S.asc.n++;S.asc.acc+=rw.total;S.asc.hist.unshift({n:S.asc.n,cls:old,days:rw.days,hc:S.asc.run.hc,acc:rw.total,day:S.day});S.asc.hist=S.asc.hist.slice(0,20);
- const keep={pets:S.pets,pet:S.pet,sig:S.sig,pvp:S.pvp,asc:S.asc,cid:S.cid,name:S.name,day:S.day,mod:S.mod,abyssBest:S.abyssBest};
- fresh(S.name,cls);Object.assign(S,keep);S.asc.run={hc:[...ascPick.hc],start:S.day};S.btn+=perk('btn')*300;if(hc('hardcore'))S.cons={};S.adv=maxAdv();migrate(S);const d=D();S.hp=d.hp;S.mp=d.mp;
+ const keep={pets:S.pets,pet:S.pet,sig:S.sig,pvp:S.pvp,asc:S.asc,cid:S.cid,name:S.name,day:S.day,mod:S.mod,abyssBest:S.abyssBest,gems:S.gems,scrap:S.scrap,thim:S.thim,rites:S.rites,found:S.found,home:S.home,mail:S.mail,keys:{},curator:S.curator};
+ fresh(S.name,cls);Object.assign(S,keep);S.asc.run={hc:[...ascPick.hc],start:S.day,t0:Date.now()};S.btn+=perk('btn')*300;if(hc('hardcore'))S.cons={};S.adv=maxAdv();migrate(S);const d=D();S.hp=d.hp;S.mp=d.mp;
  S.view='map';ascPick={cls:null,hc:[]};ascConfirm=false;
  S.log=[`<p class="r-unique"><b>You have ascended!</b> Ascension #${S.asc.n}. +${rw.total} Accolades.</p><p>The Reincarnation Clerk stamps your new body. "Some assembly required."</p>`]}
 function ascBanner(){if(!S||S.lv<LVCAP)return'';return`<div class="notice"><span><b>Level ${LVCAP}: the cap.</b> You can ascend: start over stronger, earn Accolades, and pick a harder path for bigger rewards.</span><button class="btn sm pri" data-a="view" data-v="asc">Ascension</button></div>`}
@@ -936,6 +950,14 @@ function ascH(){ascInit(S);const A=S.asc,tab=S.ascTab||'ascend',rw=ascReward(),c
  return`<div class="ph"><h1>Ascension</h1>${seg}</div>${body}`}
 // ---------- what's new ----------
 const NEWS=[
+ {v:26,d:'Dec 4',t:'The Big Fix: bugs, balance and a lot of new stuff',i:[
+'Fixed: items from some events broke your buttons forever (and existing broken saves are repaired). Sleep can no longer be used mid-fight or mid-dungeon. Rare items no longer need a level above 35.',
+'Daily things (zone bosses, Grumblesnatch, bounties) now reset on the real-world day, not when you sleep. Unclaimed finished bounties pay out automatically. Stat gains from random events are capped at 6 per day.',
+'New Lost & Found in the Bag: loot and quest rewards that arrive while your bag is full are kept for you, up to 100 items.',
+'Bosses can no longer be run from or chance-stunned. Fleeing a dungeon now ends the run. Ascension keeps your gems, scrap, thimbles, display case and home.',
+'Rebalance: monsters scale harder with level, armor matters less against high-level foes, potions heal a percentage of max HP, everyone gets a little HP and MP regen, and big stat stacks are capped. Leveling to 35 now takes a good while longer.',
+'Phones: bigger buttons, Items opens as a bottom sheet, messages appear at the top and can be tapped away, "Equip ▲" buttons right in the fight log, and ▲ upgrade markers in the Bag and Shop.',
+'New: a level-11 story chapter (The Baron\'s Minotaur) and an epilogue (The Answer), a class-only side quest for every class, class starting weapons, gear and Legendaries up to level 35, two new homes, Abyss milestone rewards, two new sigil crafts (reroll one property, add a socket), a Curator reward for completing the display case, daily login streaks, a "Jump back in" row on the map, and a Skip button for long conversations.']},
  {v:25,d:'Dec 4',t:'Bulk selling for hoarders',i:['Bag and Forge: sell or salvage in bulk up to any rarity: Common and Magic, Rare and below, Set and below, or everything including Legendaries.','"Keep upgrades" (on by default) never sells anything that would raise your Gear Power. Ultra Rares are never bulk-sold.','You always get a confirmation showing how many items and what you\'ll get before anything goes.']},
  {v:24,d:'Dec 4',t:'Adventure forever',i:['Adventures are now unlimited for everyone. No more 30-a-day limit.','Sleep still starts a new day: full HP and MP, a fresh shop, new bounties, and daily bosses come back.','Auto-adventure\'s "Until tired" is now "Until stopped". It keeps going until you stop it, your bag fills up, or things get dangerous.']},
  {v:23,d:'Dec 4',t:'The Kingdom gets bigger. Much bigger.',i:['The map is now a Kingdom of 8 regions. Tap a region to open its own map: Pumpernickel Village, the Suspicious Fields, the Murkwood, the Lumpy Mountains, the Soggy Coast, the Isle of Feuds, the Underneath and the Grim Badlands.','31 new zones, for 44 places and over 100 areas in total. Every region has its own scenery, monsters and odd little events.','Complexes unlock like puzzles: Gravy Manor\'s rooms each hide the key to the next, the Moth Hole goes deeper the more you fight, and the Lost Village of Brunch needs four relics before its Ziggurat opens.','18 new zone bosses, once per day each, with guaranteed loot and a shot at Legendaries.','The Isle of Feuds needs a ferry ticket. Try the beach, or the lighthouse.']},
@@ -955,7 +977,7 @@ const NEWS=[
  {v:9,d:'Dec 3',t:'The Arena (PvP)',i:['Map → Arena: fight ghosts of other players\' characters.','Ratings and ranks from Bronze to Mythic, plus a leaderboard.','Share your fighter with a code; arena bots are always around.']},
  {v:8,d:'Dec 3',t:'Pets',i:['Hero → Pets: adopt a pet from Morticia. Your first is free.','Pets heal, bite, poison, debuff, buff or shield every round, and level up to 30.','Three rare pets drop from Champion geese, Abyss bosses and the Soup Titan.']},
  {v:7,d:'Dec 3',t:'Darker, gorier Shire',i:['Blood-red night theme.','A lot more cartoon gore in the jokes.']},
- {v:6,d:'Dec 3',t:'Story, classes and endless endgame',i:['Story tab: an 8-chapter main quest, 9 side quests and a cast of characters.','New classes: Necro-Chef, Goose Whisperer and Interpretive Dancer.','Multiple characters and a shared stash.','The Abyss: endless tiers with curses. Sigils for crafting. Daily bounties.','Auto-battle and a Help guide.']},
+ {v:6,d:'Dec 3',t:'Story, classes and endless endgame',i:['Story tab: an 8-chapter main quest, 9 side quests and a cast of characters.','New classes: Grave Gourmet, Honkromancer and Death Waltzer (then called Necro-Chef, Goose Whisperer and Interpretive Dancer).','Multiple characters and a shared stash.','The Abyss: endless tiers with curses. Sigils for crafting. Daily bounties.','Auto-battle and a Help guide.']},
  {v:5,d:'Dec 3',t:'Dungeons and loot',i:['Three dungeons with Normal, Nightmare and Hell difficulties.','Rarities, sets, Legendaries, stat points and skill trees.']}
 ];
 const NEWSV=NEWS[0].v;
@@ -970,12 +992,12 @@ function runStop(reason){if(!RUN)return;clearInterval(runT);const got=S.bag.filt
 function runTick(){if(!RUN||!S||!['fight','nc','map'].includes(S.view))return;const d=D();
  if(S.view==='fight'&&S.fight&&!S.fight.over)return;
  if(S.view==='fight'&&S.fight&&S.fight.over&&S.hp<=0)return runStop('You were defeated');
- if(S.view==='nc'&&S.nc&&!S.nc.done){const n=NC[S.nc.z][S.nc.i];const i=R(0,n.o.length-1);S.log=[`<p>${n.o[i][1]()}</p>`];S.nc.done=true;render();return}
+ if(S.view==='nc'&&S.nc&&!S.nc.done){const n=NC[S.nc.z][S.nc.i];const i=R(0,n.o.length-1);S.log=[`<p>${ncRun(n.o[i][1])}</p>`];S.nc.done=true;render();return}
  if(RUN.left<=0)return runStop(`Finished all ${RUN.total} adventures`);
  if(S.adv<=0&&!M('inf'))return runStop('Out of adventures. Time to sleep');
- if(S.hp<d.hp*.4){const k=['stew','soup'].find(k=>S.cons[k]);if(k&&!hc('nopot')){S.cons[k]--;heal(CONS[k].hp,0);return}return runStop('HP is low and you have no potions')}
+ if(S.hp<d.hp*.4){const k=['stew','soup'].find(k=>S.cons[k]);if(k&&!hc('nopot')){S.cons[k]--;consHeal(k);return}return runStop('HP is low and you have no potions')}
  if(S.mp<d.mp*.25&&S.cons.grog&&!hc('nopot')){S.cons.grog--;heal(0,CONS.grog.mp)}
- if(S.bag.length>=bagMax())RUN.reason='Bag full';
+ if(S.bag.length>=bagMax())return runStop('Your bag is full. Sell or salvage some loot (extra drops went to Lost & Found)');
  RUN.left--;S.log=[];adventure(RUN.z,RUN.sub);if(S.view==='fight')RUN.fights++;render()}
 function runBar(){if(RUN)return`<div class="runbar"><span><b>Auto-adventuring</b> in ${zoneName(RUN.z)}${RUN.sub&&subOf(RUN.z,RUN.sub)?' · '+subOf(RUN.z,RUN.sub).n:''} · ${RUN.total===0?'until stopped':`${RUN.left} left`} · ${RUN.wins} wins</span><button class="btn sm danger" data-a="runstop">Stop</button></div>`;
  if(runSum){const s=runSum;return`<div class="card pad runsum"><div class="skh"><b>Auto-adventure finished</b><button class="btn sm ghost" data-a="runclose">Close</button></div><p class="soft" style="margin:2px 0 8px">${s.reason}.</p>
@@ -1036,7 +1058,7 @@ function gemMods(it){const m={};if(!it||!it.gems)return m;const add=o=>{for(cons
 function riteOf(it){if(!it||!it.gems||!it.gems.length)return null;const have=it.gems.map(k=>(gp(k)||{}).t).sort().join();
  return RITES.find(r=>(!r.s||r.s===it.slot)&&r.g.slice().sort().join()===have)||null}
 function gemDrop(f){if(!S.gems)S.gems={};const ab=S.dun&&S.dun.id==='abyss';
- const ch=f.boss?1:ab?.45:f.dun?.25:f.elite?.3:.07;if(Math.random()>=ch)return;
+ const ch=bossy(f)?1:ab?.45:f.dun?.25:f.elite?.3:.07;if(Math.random()>=ch)return;
  const lv=f.lv||S.lv,top=lv<6?1:lv<12?2:lv<20?3:4,lo=lv<12?0:lv<20?1:2;let i=R(lo,top);if(ab||f.boss)i=Math.min(4,i+1);if(Math.random()<.6)i=Math.max(0,i-1);
  const k=gk(pick(Object.keys(GEMS)),i);S.gems[k]=(S.gems[k]||0)+1;L.push(`<p>${gdot(k)} It drops a <b>${gname(k)}</b>.</p>`)}
 const gemCount=()=>Object.values(S.gems||{}).reduce((a,b)=>a+b,0);
@@ -1075,7 +1097,7 @@ function gemAct(a,v){S.gems=S.gems||{};const sel=S.gsel&&findIt(S.gsel);
   else{if(S.btn<popCost(k)&&!isMod)return;if(!isMod)S.btn-=popCost(k);sel.gems.splice(i,1);if(Math.random()<.25)toast(`<p class="dmg">The ${gname(k)} shatters. Grizelda sweeps it up and keeps the dust.</p>`);else{S.gems[k]=(S.gems[k]||0)+1;toast(`<p>Pop! The ${gname(k)} is back in your pouch.</p>`)}}
   clamp();return}
  if(a==='gdrill'){if((sel.sock||0)>=3||(S.btn<drillCost(sel)&&!isMod))return;if(!isMod)S.btn-=drillCost(sel);sel.sock=(sel.sock||0)+1;let msg=`<p>Bzzzt. ${sel.name} now has ${sel.sock} socket${sel.sock>1?'s':''}.</p>`;
-  const ks=Object.keys(sel.mods||{});if(ks.length&&Math.random()<.08){const k=pick(ks);delete sel.mods[k];msg+='<p class="dmg">The drill slips! A property cracks off. Grizelda says that is "character".</p>'}clamp();toast(msg)}}
+  const ks=Object.keys(sel.mods||{});if(ks.length&&Math.random()<.08){const k=pick(ks);delete sel.mods[k];if(sel.b0&&sel.b0.mods)delete sel.b0.mods[k];msg+='<p class="dmg">The drill slips! A property cracks off. Grizelda says that is "character".</p>'}clamp();toast(msg)}}
 function gemsBack(it){for(const k of (it&&it.gems)||[])S.gems[k]=(S.gems[k]||0)+1}
 // ---------- Dennis's Grim Forge: enhancement + salvage ----------
 const EMAX=10,ECH=[100,100,95,85,75,65,55,45,35,25];
@@ -1105,7 +1127,7 @@ function forgeH(){const tab=S.forgeTab||'enh',sel=S.fsel&&findIt(S.fsel);S.scrap
    panel=`<div class="card pad gpanel"><div class="skh"><b class="r-${sel.r}" style="font-size:18px">${enm(sel)}</b><button class="btn sm ghost" data-a="fsel" data-v="">Close</button></div>
    <p style="margin:6px 0">Enhance to <b>+${n+1}</b></p><div class="props" style="flex-direction:column;align-items:flex-start;gap:2px">${diff.map(x=>`<span>${x}</span>`).join('')||'<span class="soft">Small boost to everything.</span>'}</div>
    <div class="meter" style="margin:10px 0 4px"><i style="width:${ch}%;background:${ch>=80?'#3fbf6f':ch>=50?'#f5b83d':'#e5484d'}"></i></div><div class="soft">${ch}% success · ${eScrap(n)} scrap · ${eBtn(sel).toLocaleString()} buttons${risk?' · <span class="dmg">on failure it drops to +'+(n-1)+'</span>':' · failure only costs materials'}</div>
-   ${risk?`<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="fbless" ${(S.sig||0)<1&&!isMod?'disabled':''}> Anvil Blessing: 1 Abyss Sigil, no level loss on failure (you have ${S.sig||0})</label>`:''}
+   ${risk?`<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="fbless" ${(S.sig||0)<1&&!isMod?'disabled':''}> Anvil Blessing: spend 1 Abyss Sigil on this attempt (win or lose) so a failure can't drop a level. You have ${S.sig||0}</label>`:''}
    <div class="actbar"><button class="btn pri" data-a="fenh" ${(S.scrap<eScrap(n)||S.btn<eBtn(sel))&&!isMod?'disabled':''}>Hit it with a hammer</button></div></div>`}}
  return head+panel+`<p class="soft" style="margin:0 0 10px">Each level adds 10% to base damage or armor and 4% to the item's properties. Up to +3 always works. When trying for +7 or higher, a failure knocks it down a level.</p><h3 class="sh">Pick an item</h3>${items.length?`<div class="list">${items.map(([it,e])=>`<button class="card pad grow ${sel&&sel.id===it.id?'on':''}" data-a="fsel" data-v="${it.id}">${ico(it.slot)}<span style="flex:1;text-align:left"><b class="r-${it.r}">${enm(it)}</b><span class="soft">${e?'Equipped · ':''}${(it.enh||0)>=EMAX?'Maxed':'Next: '+ECH[it.enh||0]+'% chance'}</span></span>${it.enh?`<span class="enhb e${Math.min(3,Math.floor(it.enh/4))}">+${it.enh}</span>`:''}</button>`).join('')}</div>`:'<div class="card empty">No gear.</div>'}`}
 function forgeAct(a,v){S.scrap=S.scrap||0;
@@ -1140,10 +1162,10 @@ function campH(){const h=S.home||0,H=HOMES[h],nx=HOMES[h+1],r=rested();
  const art=`<svg viewBox="0 0 400 180" style="display:block;width:100%;height:auto" aria-hidden="true"><rect width="400" height="180" fill="#0c100c"/>${rep(26,i=>`<circle cx="${(i*67)%400}" cy="${(i*29)%70+6}" r="${i%3?1:1.6}" fill="#ece4dc" opacity=".7"/>`)}<circle cx="340" cy="34" r="16" class="k-sun"/><rect y="150" width="400" height="30" class="k-grass"/><path d="M0 150H400" class="mline"/>${HOMEART[h]}<g transform="translate(300 150)"><path d="M-14 0l8-8 6 4 6-6 8 10z" class="k-fire"/><path d="M-18 0h36" class="mline"/></g><g transform="translate(90 150)"><path d="M-10 0q10-30 20 0" class="mtree"/></g></svg>`;
  return`<div class="card" style="overflow:hidden;margin-bottom:14px">${art}</div>
  <div class="card pad" style="margin-bottom:12px"><div class="skh"><h2>${H.n}</h2>${r?'<span class="tag hot">Well rested</span>':''}</div><p style="margin:6px 0">${H.d}</p>
-  <div class="props"><span>+${H.adv} adventures per day</span>${H.xp?`<span class="good">Well rested: +${H.xp}% XP</span>`:''}${H.mf?`<span class="r-magic">Well rested: +${H.mf}% magic find</span>`:''}</div>
+  <div class="props">${H.adv?`<span class="r-set">Well rested: +${H.adv*3}% buttons found</span>`:''}${H.xp?`<span class="good">Well rested: +${H.xp}% XP</span>`:''}${H.mf?`<span class="r-magic">Well rested: +${H.mf}% magic find</span>`:''}</div>
   <p class="soft" style="margin:8px 0 0">Sleeping here starts a new day with full HP and MP, a restocked shop and fresh bounties${H.xp?', and the Well Rested bonus for the whole day':''}.</p>
   <div class="actbar"><button class="btn pri" data-a="sleep">Rest until tomorrow</button>${S.cons.soup>=3&&!hc('nopot')?'<button class="btn" data-a="cook">Cook 3 soups into a stew</button>':''}</div></div>
- ${nx?`<div class="card pad"><h3>Upgrade: ${nx.n}</h3><p style="margin:6px 0">${nx.d}</p><div class="props">${nx.xp?`<span class="good">+${nx.xp}% XP when well rested</span>`:''}${nx.mf?`<span class="r-magic">+${nx.mf}% magic find when well rested</span>`:''}</div>
+ ${nx?`<div class="card pad"><h3>Upgrade: ${nx.n}</h3><p style="margin:6px 0">${nx.d}</p><div class="props">${nx.adv?`<span class="r-set">+${nx.adv*3}% buttons found when well rested</span>`:''}${nx.xp?`<span class="good">+${nx.xp}% XP when well rested</span>`:''}${nx.mf?`<span class="r-magic">+${nx.mf}% magic find when well rested</span>`:''}</div>
   <div class="actbar"><button class="btn pri" data-a="buildhome" ${S.btn<nx.c||(nx.sig&&(S.sig||0)<nx.sig&&!isMod)?'disabled':''}>Build for ${nx.c.toLocaleString()} buttons${nx.sig?` and ${nx.sig} sigils`:''}</button></div></div>`:'<div class="card pad"><b>You own the finest home in the Shire.</b> <span class="soft">The ghosts have made you tea.</span></div>'}`}
 // ---------- flea market (player trading, online only) ----------
 let FM={rows:[],mine:[],loading:false,err:'',watch:false,t:0,busy:false};
@@ -1210,7 +1232,7 @@ const LOCS=[
 const subOf=(z,s)=>(SUBZ[z]||[]).find(x=>x.id===s)||null;
 const wpick=(a,w)=>{if(!w)return pick(a);let t=w.reduce((x,y)=>x+y,0),r=Math.random()*t;for(let i=0;i<a.length;i++){r-=w[i]||0;if(r<0)return a[i]}return a[a.length-1]};
 function locLock(L){if(isMod)return'';const rg=REG.find(r=>r.id===L.reg);if(rg&&regLock(rg))return regLock(rg);const z=ZN.find(x=>x.id===L.id),g=DUN.find(x=>x.id===L.id);
- if(z)return S.lv<z.lv?`Level ${z.lv}`:z.boss&&!S.key?'Needs the key':z.post&&!S.won?'Beat Grumblesnatch':'';
+ if(z)return S.lv<z.lv?`Level ${z.lv}`:z.boss&&!S.key?'Needs a Key Made of Spite (Goblin Auditors in the Tax Office drop it)':z.post&&!S.won?'Beat Grumblesnatch':'';
  if(g)return S.lv<g.lv?`Level ${g.lv}`:'';if(L.k==='abyss')return S.lv<ABYLV?`Level ${ABYLV}`:'';return''}
 const MAPART=(()=>{const tr=[[30,150],[48,168],[140,96],[158,110],[250,92],[262,108],[240,250],[228,266],[150,262],[140,282],[330,220],[346,236],[20,280],[34,296],[380,150],[372,170],[120,380],[300,400],[260,360],[96,414],[180,300],[320,270],[100,250]];
  const roads=LOCS.filter(l=>l.id!=='town').map(l=>`<path d="M200 216Q${(200+l.x)/2+((l.y>216)?18:-18)} ${(216+l.y)/2} ${l.x} ${l.y}" class="mroad"/>`).join('');
@@ -1238,7 +1260,7 @@ function worldH(){return`<div class="ph"><h1>The Shire, after dark</h1><span cla
  <div class="wmap">${MAPART}${LOCS.map(L=>{const lk=locLock(L);return`<button class="mk ${lk?'lk':''} mk-${L.k}" style="left:${L.x/4}%;top:${L.y/4.3}%" data-a="loc" data-v="${L.id}" aria-label="${L.n}${lk?`, locked: ${lk}`:''}"><span class="dot"></span><span class="lbl">${lk?ic('lock'):''}${L.s}</span></button>`}).join('')}</div>
  <p class="soft" style="margin-top:12px">${pick(FACT)} Adventures are unlimited. Sleep (in the ⋯ menu) to heal up and start a new day.</p>`}
 function dunCardH(g){const lock=S.lv<g.lv&&!isMod,sel=(S.dsel||{})[g.id]||0;
- return`<div class="card pad"><p style="margin-top:0">Five rooms of elite monsters, then <b>${g.b[0]}</b>, who throws a tantrum at half health. HP does not refill between rooms. Each room costs 1 adventure. Clear a difficulty to open the next.</p><p class="soft">Monster level ${g.ml[0]}–${g.ml[1]} on Normal. Legendaries here: <span class="r-unique">${UNQ.filter(u=>u.dun===g.id).map(u=>u.name).join(', ')}</span></p>
+ return`<div class="card pad"><p style="margin-top:0">Five rooms of elite monsters, then <b>${g.b[0]}</b>, who throws a tantrum at half health. HP does not refill between rooms. Clear a difficulty to open the next.</p><p class="soft">Monster level ${g.ml[0]}–${g.ml[1]} on Normal. Legendaries here: <span class="r-unique">${UNQ.filter(u=>u.dun===g.id).map(u=>u.name).join(', ')}</span></p>
  ${lock?`<span class="lock">${ic('lock')}Requires level ${g.lv}</span>`:`<div class="drow"><select data-c="dsel" data-v="${g.id}" aria-label="Difficulty for ${g.n}">${DIFF.map((df,i)=>{const open=i===0||isMod||(S.clears[g.id+':'+(i-1)]||0)>0,c=S.clears[g.id+':'+i]||0;return`<option value="${i}" ${open?'':'disabled'} ${+sel===i?'selected':''}>${df.n}${c?` · cleared ×${c}`:open?'':' · locked'}</option>`}).join('')}</select><button class="btn pri" data-a="dun" data-v="${g.id}">Enter</button></div>`}</div>`}
 function locH(L){const back=`<button class="btn sm ghost" data-a="locback">← ${(REG.find(r=>r.id===L.reg)||{n:'Map'}).n}</button>`,lk=locLock(L),z=ZN.find(x=>x.id===L.id),g=DUN.find(x=>x.id===L.id);
  const head=(sc,sub)=>`<div class="ph" style="margin-bottom:10px"><div>${back}<h1 style="margin-top:4px">${L.n}</h1>${sub?`<span class="soft">${sub}</span>`:''}</div></div>${sc?`<div class="card" style="overflow:hidden;margin-bottom:14px">${sc.replace('<svg','<svg style="display:block;width:100%;height:auto"')}</div>`:''}`;
@@ -1251,7 +1273,7 @@ function locH(L){const back=`<button class="btn sm ghost" data-a="locback">← $
  if(z.mob&&!lk)return head(mobScene(mobStage()),`Mob zone · monsters match your level (${z.lv}+)`)+mobH(z);
  const subTxt=z.ml?`Monster level ${z.ml[0]}–${z.ml[1]}`:z.boss?'Boss · level 10':'Monsters match your level';
  if(lk)return head(sceneOf(z.id),subTxt)+`<div class="card pad"><span class="lock">${ic('lock')}${lk==='Needs the key'?'Locked. Goblin Auditors in the Tax Office\'s Audit Wing carry the Key Made of Spite.':lk==='Beat Grumblesnatch'?'Opens after you defeat Grumblesnatch.':`Requires ${lk.toLowerCase()}.`}</span><p style="margin-bottom:0">${z.d}</p></div>`;
- if(z.boss)return head(sceneOf(z.id),subTxt)+`<div class="card pad"><p style="margin-top:0">${z.d}</p>${S.bossDay===S.day&&!isMod?'<p class="soft">Grumblesnatch is sulking. Come back tomorrow.</p>':''}<button class="btn pri" data-a="go" data-v="lair" ${S.bossDay===S.day&&!isMod||S.adv<1?'disabled':''}>Face Grumblesnatch</button></div>`;
+ if(z.boss)return head(sceneOf(z.id),subTxt)+`<div class="card pad"><p style="margin-top:0">${z.d}</p>${S.bossDay===today()&&!isMod?'<p class="soft">Grumblesnatch is sulking. Come back tomorrow.</p>':''}<button class="btn pri" data-a="go" data-v="lair" ${S.bossDay===today()&&!isMod?'disabled':''}>Face Grumblesnatch</button></div>`;
  const subs=SUBZ[z.id]||[];const base=z.ml||[S.lv,S.lv+2];
  return head(sceneOf(z.id),subTxt)+`<p style="margin:-4px 0 12px">${z.d}</p><div class="list">${subs.map(s=>`<div class="card pad sub"><div class="skh"><b class="hand" style="font-size:19px">${s.n}</b>${s.tag?`<span class="tag hot">${s.tag}</span>`:''}</div><div class="soft">${s.boss?`Boss · level ${base[0]+s.lv+2}–${base[1]+s.lv+2}`:`Monster level ${base[0]+s.lv}–${base[1]+s.lv}`}</div><p style="margin:6px 0 0">${s.d}</p>
   ${subLock(z,s)?`<div class="actbar"><span class="lock">${ic('lock')}${subLock(z,s)}</span></div></div>`:`<div class="actbar"><button class="btn pri" data-a="go" data-v="${z.id}:${s.id}" ${S.adv<1&&!M('inf')||S.hp<=0?'disabled':''}>${s.boss?`Fight ${s.boss[0].split(',')[0]}`:'Explore'}</button>${s.boss?'':runBtns(z.id+':'+s.id)}</div></div>`}`).join('')}</div>${keysH()}`}
@@ -1284,7 +1306,7 @@ function autoEquip(){const before=gearPow(),changed=[];let room=bagMax()-S.bag.l
  for(let pass=0;pass<3;pass++){let any=false;
   for(const s in GSLOT){let best=S.eq[s],bp=powWith(s,best);
    for(const it of S.bag){if(it.slot!==k2s(s)||!canEq(it))continue;const p=powWith(s,it);if(p>bp){bp=p;best=it}}
-   if(best!==S.eq[s]){const i=S.bag.indexOf(best);S.bag.splice(i,1);if(S.eq[s])S.bag.push(S.eq[s]);S.eq[s]=best;changed.push(best);any=true}}
+   if(best!==S.eq[s]&&S.bag.length+(S.eq[s]?1:0)-1<=bagMax()-((S.eq[s]&&S.eq[s].mods&&S.eq[s].mods.bag)||0)+((best.mods&&best.mods.bag)||0)){const i=S.bag.indexOf(best);S.bag.splice(i,1);if(S.eq[s])S.bag.push(S.eq[s]);S.eq[s]=best;changed.push(best);any=true}}
   if(!any)break}
  const fin=changed.filter(it=>Object.values(S.eq).includes(it));clamp();
  return{before,after:gearPow(),items:[...new Set(fin)]}}
@@ -1327,6 +1349,9 @@ function gearAct(a,v){
   const top=r.items.slice().sort((a,b)=>RORD[a.r]-RORD[b.r])[0];
   if(top&&(top.r==='unique'||top.r==='set'||top.enh>=4))setTimeout(()=>powerUp(top,sb0),60);
   toast(`<p><b>Equipped ${r.items.length} item${r.items.length>1?'s':''}.</b> Gear power ${r.before.toLocaleString()} → ${r.after.toLocaleString()}.</p><p class="soft">${pick(AUTOQ)}</p>`)}}
+
+function upB(it){if(!S.bag.includes(it)||!canEq(it))return'';const dl=gearDelta(it);return dl>0?` <button class="btn sm pri upb" data-a="eq" data-v="${it.id}">Equip · ▲${dl}</button>`:''}
+function dTag(it){if(!canEq(it))return`<span class="cmp down">Lv ${it.req}</span>`;const dl=gearDelta(it);return dl>0?`<span class="cmp up">▲${dl}</span>`:''}
 // ---------- expansion: Gutterborough (the mob), Ultra Rares, the Emporium, new quests, renaming ----------
 Object.assign(SP,{
  peasant:body+'<path d="M66 56L78 6"/><path d="M71 10l7-4 7 4M78 6V-2M72 10v-8M84 10v-8"/><path d="M42 34q8-5 16 0"/>',
@@ -1385,19 +1410,19 @@ function mobFight(z,sz){const m=S.mob=S.mob||{k:0,tok:0,cyc:0},st=mobStage();
  if(!sz||(sz.st&&st<sz.st&&!isMod))sz=SUBZ.mob[0];S.lastSub=sz.id;
  if(sz.id==='hall')return margeFight();
  const mm=wpick(z.m,sz.w),N=R(...(sz.sz||[3,5])),ml=Math.max(z.lv,S.lv)+(sz.lv||0)+Math.min(5,m.cyc),el=Math.random()<(sz.ch||.1);
- const per=Math.round((12+ml*8)*mm[2]*.42*(el?1.4:1)),pa=Math.max(1,Math.round((2+ml*1.4)*mm[3]*.34*(el?1.25:1)));
+ const per=Math.round((12+ml*8)*mm[2]*.42*(el?1.4:1)*MS(ml)),pa=Math.max(1,Math.round((2+ml*1.4)*mm[3]*.34*(el?1.25:1)*MA(ml)));
  const f={n:`${el?'Riled-Up ':''}Mob of ${N} ${MOBPL[mm[0]]}`,sp:'mob',lv:ml,hp:per*N,atk:pa*N,xp:Math.round((6+ml*4)*N*.55*(el?1.8:1)),b:[ml*N,ml*N*2],spc:mm[4],elite:el,mob:{n:N,per,pa,m:mm[0],alive:N}};
  if(sz.btn)f.b=f.b.map(x=>Math.round(x*sz.btn));if(sz.mf)f.mfb=sz.mf;f.sub=sz.id;
  Object.assign(f,{max:f.hp,z:'mob',over:false,round:0,stun:0,dot:null,weak:0,shield:0,absorb:0});S.fight=f;S.view='fight';
  S.log=[`<p>A level ${f.lv} <b class="${el?'r-magic':''}">${f.n}</b> surges toward you! ${pick(MOBQ)} <span class="soft">(Mobs attack as a group. Every one you drop hits you less, but the rest get angrier.)</span></p>`]}
 function margeFight(){const m=S.mob,ml=Math.max(12,S.lv)+3+Math.min(5,m.cyc);
- const f={n:'Big Marge, Speaker of the Grievance Committee',sp:'marge',lv:ml,hp:Math.round((12+ml*8)*2.6*3.2),atk:Math.round((2+ml*1.4)*1.6*1.2),xp:Math.round((6+ml*4)*10),b:[ml*12,ml*25],spc:'boss',boss:1,dboss:1,marge:1,aff:[]};
+ const f={n:'Big Marge, Speaker of the Grievance Committee',sp:'marge',lv:ml,hp:Math.round((12+ml*8)*2.6*3.2*MS(ml)),atk:Math.round((2+ml*1.4)*1.6*1.2*MA(ml)),xp:Math.round((6+ml*4)*10),b:[ml*12,ml*25],spc:'boss',boss:1,dboss:1,marge:1,aff:[]};
  Object.assign(f,{max:f.hp,z:'mob',sub:'hall',over:false,round:0,stun:0,dot:null,weak:0,shield:0,absorb:0});S.fight=f;S.view='fight';
  S.log=[`<p><b class="r-unique">${f.n}</b> rises from behind a podium made of confiscated soup pots. ${pick(MQ[f.n])} <span class="soft">(Level ${ml}. Attacks twice, heals once, and loses her temper at half health.)</span></p>`]}
 function mobRound(f){const mb=f.mob,alive=Math.max(1,Math.ceil(f.hp/mb.per));
  if(alive<mb.alive){const k=mb.alive-alive;L.push(`<p>${k>1?k+' '+MOBPL[mb.m]+' fall':'One '+mb.m+' falls'} over. ${pick(MOBF)} <span class="soft">${alive} left.</span></p>`);mb.alive=alive}
  const fury=1+(mb.n-alive)*.08,hits=Math.min(alive,3);f.atk=Math.max(1,Math.round(mb.pa*alive*fury/hits));return hits}
-const giveL=it=>L.push(addItem(it)?`<p>It drops ${nm(it)}! <span class="soft">${RL[it.r]} ${SLOTN[it.slot].toLowerCase()}</span></p>`:`<p class="soft">It drops ${nm(it)} but your bag is full.</p>`);
+const giveL=it=>L.push(addItem(it)?`<p>It drops ${nm(it)}! <span class="soft">${RL[it.r]} ${SLOTN[it.slot].toLowerCase()}</span>${upB(it)}</p>`:`<p class="soft">It drops ${nm(it)} but your bag is full.</p>`);
 const setPiece=(k,nm0)=>{const s=SETS[k],i=nm0?s.items.find(x=>x.name===nm0):pick(s.items);return mk({...i,set:k,r:'set',ilvl:Math.max(i.lv,S.lv),req:i.lv,mods:{...i.mods}})};
 const unqPiece=n=>{const u=UNQ.find(x=>x.name===n);return mk({...u,r:'unique',ilvl:Math.max(u.lv,S.lv),req:u.lv,mods:{...u.mods}})};
 function mobWin(f,d){const m=S.mob,y=story(),c=y.cnt,s0=mobStage(),inc=(k,n)=>c[k]=(c[k]||0)+n;
@@ -1412,7 +1437,7 @@ function mobWin(f,d){const m=S.mob,y=story(),c=y.cnt,s0=mobStage(),inc=(k,n)=>c[
  for(let i=0;i<n;i++)giveL(genItem(f.lv,d.mf+(f.elite?100:0)+(f.mfb||0)));
  if(Math.random()<.035+(f.elite?.04:0)||M('mf'))giveL(setPiece('rabble'));
  if(Math.random()<.15){S.cons.fund=(S.cons.fund||0)+1;L.push(`<p>Someone drops a ${CONS.fund.n}.</p>`)}
- const s1=mobStage();if(s1>s0)L.push(`<p class="r-unique"><b>${['','Torchlight Alley is open. The mob has discovered fire.','The Pitchfork Market is open. The mob has discovered capitalism.','The Grievance Hall is open. Big Marge has noticed you. Big Marge has a gavel.'][s1]}</b></p>`);
+ const s1=mobStage();m.maxSt=Math.max(m.maxSt||0,s1);if(s1>s0)L.push(`<p class="r-unique"><b>${['','Torchlight Alley is open. The mob has discovered fire.','The Pitchfork Market is open. The mob has discovered capitalism.','The Grievance Hall is open. Big Marge has noticed you. Big Marge has a gavel.'][s1]}</b></p>`);
  storyCheck()}
 const MOBSHOP=[['fund','Strike Fund Soup','Heals 120 HP and 20 MP.',6],['muffin','Molotov Muffin','Throw in a fight for big damage.',10],['bindle','Mystery Bindle','A Rare item at your level. Smells of feet.',30],['rabble','A Rabble Set piece','One random piece of The Rabble-Rouser\'s Regalia.',70]];
 function mobScene(st){return`<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SCN.mob}${st>=1?[120,210,280].map(x=>`<path class="k-fire" d="M${x} 70q-8-14 0-26q8 12 0 26z"/>`).join(''):''}${st>=2?'<path d="M0 30L400 40" stroke="#ece4dc" stroke-width=".8"/>'+[30,90,150,250,310,370].map(x=>`<path d="M${x} 32l6 12h-12z" fill="#5a1820"/>`).join(''):''}${st>=3?'<circle cx="190" cy="36" r="20" fill="#ff3b3b" opacity=".18" stroke="none"/><path d="M182 30h16M190 30v14" stroke-width="2"/>':''}</svg>`}
@@ -1459,33 +1484,35 @@ const MFL=({'Mr. Knickknack':'A knickknack of great distinction. Mr. Knickknack\
  'A Pocket-Sized Abyss':'Do not put your hand in. Do not put anyone else\'s hand in. Okay, maybe Gerald\'s.',
  'Ring of Unreasonable Confidence':'Wearers report feeling like they could fight a dragon. Some of them did. Results varied.'});
 function mkUltra(u,il){const k=u.fixed?1:Math.max(.6,.5+il/20),sc=v=>Math.round(v*k),mods={};for(const x in u.mods)mods[x]=x==='bag'?u.mods[x]:sc(u.mods[x]);
- const it={slot:u.slot,base:u.base,name:u.name,r:'ultra',ilvl:Math.max(1,il),req:1,mods};if(u.min){it.min=sc(u.min);it.max=sc(u.max)}if(u.armor)it.armor=sc(u.armor);
+ const it={slot:u.slot,base:u.base,name:u.name,r:'ultra',ilvl:Math.max(1,il),req:u.fixed?1:Math.min(LVCAP,Math.max(1,il-3)),mods};if(u.min){it.min=sc(u.min);it.max=sc(u.max)}if(u.armor)it.armor=sc(u.armor);
  S.found=S.found||{};S.found[u.name]=1;return mk(it)}
 const ultraRoll=()=>(S.lv>=2||isMod)&&Math.random()<(M('mf')?.25:1/600);
 function ultraFight(id,sz){const z=ZN.find(x=>x.id===id)||{},ml=Math.max(S.lv,(z.ml?R(...z.ml):S.lv)+(sz?sz.lv||0:0)),y=story();y.cnt.ultra=(y.cnt.ultra||0)+1;
- const f={n:'A Suspiciously Well-Dressed Stranger',sp:'stranger',lv:ml,hp:Math.round((12+ml*8)*1.6),atk:Math.round((2+ml*1.4)*.8),xp:Math.round((6+ml*4)*5),b:[ml*10,ml*20],ultra:1,elite:1};
+ const f={n:'Suspiciously Well-Dressed Stranger',sp:'stranger',lv:ml,hp:Math.round((12+ml*8)*1.6*MS(ml)),atk:Math.round((2+ml*1.4)*.8*MA(ml)),xp:Math.round((6+ml*4)*5),b:[ml*10,ml*20],ultra:1,elite:1};
  Object.assign(f,{max:f.hp,z:id,over:false,round:0,stun:0,dot:null,weak:0,shield:0,absorb:0});S.fight=f;S.view='fight';
- S.log=[`<p class="r-ultra"><b>ULTRA RARE ENCOUNTER!</b></p><p>A <b class="r-ultra">${f.n}</b> is standing where a monster should be. He tips his hat. Something very valuable is bulging in his waistcoat. <span class="soft">(He looks ready to leave. You have 5 rounds.)</span></p>`];storyCheck()}
+ S.log=[`<p class="r-ultra"><b>ULTRA RARE ENCOUNTER!</b></p><p>A <b class="r-ultra">${f.n}</b> is standing where a monster should be. He tips his hat. Something very valuable is bulging in his waistcoat. <span class="soft">(He looks ready to leave. You have 5 rounds to beat him.)</span></p>`];storyCheck()}
 function ultraWin(f){let t=ULTRA.reduce((a,u)=>a+u.w,0),r=Math.random()*t,u=ULTRA[0];for(const x of ULTRA){r-=x.w;if(r<0){u=x;break}}
- const it=mkUltra(u,Math.max(f.lv,S.lv));L.push(addItem(it)?`<p class="r-ultra"><b>The stranger drops ${it.name}!</b> An Ultra Rare ${SLOTN[it.slot].toLowerCase()}. People will talk about this. Mostly with envy.</p>`:`<p class="dmg">The stranger drops ${it.name}, but your bag is full. It rolls into a drain. You will think about this for years.</p>`)}
+ const it=mkUltra(u,Math.max(f.lv,S.lv));setTimeout(()=>powerUp(it,0,'Ultra Rare found!'),200);L.push(addItem(it)?`<p class="r-ultra"><b>The stranger drops ${it.name}!</b> An Ultra Rare ${SLOTN[it.slot].toLowerCase()}. People will talk about this. Mostly with envy.</p>`:`<p class="dmg">The stranger drops ${it.name}, but your bag is full. It rolls into a drain. You will think about this for years.</p>`)}
 
 // ---------- Mr. Knickknack's Emporium ----------
 const isMrK=it=>it&&it.r==='ultra'&&it.name==='Mr. Knickknack';
+const mrkPick=()=>{const c=S.bag.filter(isMrK).sort((a,b)=>((a.enh||0)+(a.gems||[]).length)-((b.enh||0)+(b.gems||[]).length))[0];if(c)gemsBack(c);return c};
 const curioCost=(c,i)=>c.cost||(i===new Date().getMonth()%CURIO.length?1:2);
 function emporiumH(){const mk0=S.bag.filter(isMrK).length,th=S.thim||0,found=S.found||{},mi=new Date().getMonth()%CURIO.length;
  const mon=new Date().toLocaleString('en',{month:'long'});
- const row=(c,i)=>{const cost=curioCost(c,i);return`<div class="it"><div class="ith"><div class="itb">${ico(c.slot)}<span><b class="r-ultra">${c.name}</b><span class="soft">${SLOTN[c.slot]} · ${Object.entries(c.mods).map(([k,v])=>fm(k,v)).join(', ')}${c.armor?` · ${c.armor} armor`:''}${c.fixed?'':' · grows with your level'}${i===mi&&!c.cost?` · <b class="good">Curio of the Month (${mon})</b>`:''}</span></span></div><button class="btn sm pri" data-a="emb" data-v="${i}" ${mk0<cost&&!isMod?'disabled':''}>${cost} Mr. K</button></div></div>`};
+ const row=(c,i)=>{const cost=curioCost(c,i);return`<div class="it"><div class="ith"><div class="itb">${ico(c.slot)}<span><b class="r-ultra">${c.name}</b><span class="soft">${SLOTN[c.slot]} · ${Object.entries(c.mods).map(([k,v])=>fm(k,v)).join(', ')}${c.armor?` · ${c.armor} armor`:''}${c.fixed?'':' · scaled to your level when bought'}${i===mi&&!c.cost?` · <b class="good">Curio of the Month (${mon})</b>`:''}</span></span></div><button class="btn sm pri" data-a="emb" data-v="${i}" ${mk0<cost&&!isMod?'disabled':''}>${cost} Mr. K</button></div></div>`};
  const all=[...ULTRA,...CURIO],got=all.filter(u=>found[u.name]).length;
  return`<div class="ph"><h1>Mr. Knickknack's Emporium</h1><span class="soft">Of Unnecessary Splendor</span></div>
- <div class="card pad"><p style="margin-top:0">"Welcome. I am Mr. Shopkeep. This is the Emporium. We do not take buttons. We do not take tokens. We take <b class="r-ultra">Mr. Knickknacks</b>, and only Mr. Knickknacks."</p><p class="soft">Mr. Knickknacks are Ultra Rare. A Suspiciously Well-Dressed Stranger turns up in roughly 1 in 600 fights and may be carrying one. Big Marge drops Cousin Thimbles, and ten Thimbles glue into a Mr. Knickknack. You can also buy and sell them on the Flea Market.</p>
+ <div class="card pad"><p style="margin-top:0">"Welcome. I am Reginald Knickknack, Mr. Knickknack's much less valuable brother. This is the Emporium. We do not take buttons. We do not take tokens. We take <b class="r-ultra">Mr. Knickknacks</b>, and only Mr. Knickknacks."</p><p class="soft">Mr. Knickknacks are Ultra Rare. A Suspiciously Well-Dressed Stranger turns up in roughly 1 in 600 fights and may be carrying one. Big Marge drops Cousin Thimbles, and ten Thimbles glue into a Mr. Knickknack. You can also buy and sell them on the Flea Market.</p>
  <div class="drow" style="flex-wrap:wrap;gap:8px"><span class="pill">${mk0} Mr. Knickknack${mk0===1?'':'s'} in your bag</span><span class="pill">${th} Cousin Thimble${th===1?'':'s'}</span><button class="btn sm" data-a="emsplit" ${mk0<1?'disabled':''}>Grind 1 Mr. K into 10 Thimbles</button><button class="btn sm" data-a="emglue" ${th<10||S.bag.length>=bagMax()?'disabled':''}>Glue 10 Thimbles into 1 Mr. K</button></div></div>
  <h3 class="sh" style="margin:16px 0 8px">Curios</h3><p class="soft" style="margin:-4px 0 10px">Exclusive items you can't get anywhere else. The Curio of the Month costs 1 instead of 2.</p><div class="list">${CURIO.map(row).join('')}</div>
- <h3 class="sh" style="margin:16px 0 8px">Your display case · ${got} of ${all.length}</h3><div class="dcase">${all.map(u=>found[u.name]?`<div class="dc on">${ico(u.slot)}<b class="r-ultra">${u.name}</b></div>`:`<div class="dc">${ico(u.slot)}<span class="soft">???</span></div>`).join('')}</div>`}
-function empAct(a,v){if(a==='emsplit'){const i=S.bag.findIndex(isMrK);if(i<0)return;S.bag.splice(i,1);S.thim=(S.thim||0)+10;toast('<p>You drop a Mr. Knickknack into the nearest grinder. Ten Cousin Thimbles fall out, looking ashamed.</p>');return}
+ <h3 class="sh" style="margin:16px 0 8px">Your display case · ${got} of ${all.length}</h3>${curatorH()}<div class="dcase" style="margin-top:10px">${all.map(u=>found[u.name]?`<div class="dc on">${ico(u.slot)}<b class="r-ultra">${u.name}</b></div>`:`<div class="dc">${ico(u.slot)}<span class="soft">???</span></div>`).join('')}</div>`}
+function empAct(a,v){if(a==='curator'){const all=[...ULTRA,...CURIO];if(all.every(u=>(S.found||{})[u.name])){S.curator=1;toast('<p><b>You are now Curator of the Shire.</b> Reginald hands you a tiny brass badge. It says CURATOR. It also says MADE IN GUTTERBOROUGH.</p>')}return}
+ if(a==='emsplit'){const c=mrkPick();if(!c)return;S.bag.splice(S.bag.indexOf(c),1);S.thim=(S.thim||0)+10;toast('<p>You drop a Mr. Knickknack into the nearest grinder. Ten Cousin Thimbles fall out, looking ashamed.</p>');return}
  if(a==='emglue'){if((S.thim||0)<10||S.bag.length>=bagMax())return;S.thim-=10;addItem(mkUltra(ULTRA[0],S.lv));toast('<p>You glue ten Cousin Thimbles together. A Mr. Knickknack blinks into existence. It seems annoyed.</p>');return}
  if(a==='emb'){const c=CURIO[+v];if(!c)return;const cost=curioCost(c,+v);if(S.bag.length>=bagMax()){toast('<p>Your bag is full.</p>');return}
-  if(!isMod){if(S.bag.filter(isMrK).length<cost)return;for(let n=0;n<cost;n++)S.bag.splice(S.bag.findIndex(isMrK),1)}
-  const it=mkUltra(c,S.lv);addItem(it);setTimeout(()=>powerUp(it,0),60);toast(`<p>Mr. Shopkeep wraps ${it.name} in tissue paper made of smaller tissue paper. "A fine choice. Tell no one what you paid."</p>`)}}
+  if(!isMod){if(S.bag.filter(isMrK).length<cost)return;for(let n=0;n<cost;n++){const c=mrkPick();S.bag.splice(S.bag.indexOf(c),1)}}
+  const it=mkUltra(c,S.lv);addItem(it);setTimeout(()=>powerUp(it,0),60);toast(`<p>Reginald wraps ${it.name} in tissue paper made of smaller tissue paper. "A fine choice. Tell no one what you paid."</p>`)}}
 
 // ---------- renaming ----------
 function renameH(){return`<div class="card pad rename"><b>Change your name</b><p class="soft" style="margin:4px 0 8px">The Deed Poll Office stamps it for free. Your rival Doug will still call you "Dougle".</p><div class="drow"><input id="rnm" type="text" maxlength="24" value="${esc(S.name)}" autocomplete="off" aria-label="New name"><button class="btn pri" data-a="renmok">Save</button><button class="btn" data-a="renm">Cancel</button></div></div>`}
@@ -1495,7 +1522,8 @@ function renameAct(a){if(a==='renm'){S.renaming=!S.renaming;return}
   const old=S.name;S.name=n;S.renaming=false;toast(`<p>${n===old?'You fill out the form and change nothing. The clerk respects it.':`The clerk stamps your form. You are now <b>${esc(n)}</b>. Everyone will pretend they always called you that.`}</p>`)}}
 
 // ---------- slot migration for old saves ----------
-function migrate2(s){s.eq=s.eq||{};for(const k of ['weapon','offhand','head','body','legs','neck','ear','ring1','ring2','trinket'])if(s.eq[k]===undefined)s.eq[k]=null;s.mob=s.mob||{k:0,tok:0,cyc:0};s.thim=s.thim||0;s.found=s.found||{};s.keys=s.keys||{};s.adv=Math.max(s.adv||0,MAXADV);s.zb=s.zb||{};if(s.loc&&!s.reg)s.reg=regOf(s.loc)}
+function fixItem(it){if(!it)return;if(!RL[it.r])it.r='magic';if(it.req>LVCAP)it.req=LVCAP;if(!isFinite(it.v)){delete it.v;const id=it.id;mk(it);it.id=id}}
+function migrate2(s){if(!s.tips)s.tips=s.lv>3?{fight:1,sp:1,eq:1,dead:1,map:1}:{};if(!isFinite(s.btn))s.btn=0;for(const it of [...(s.bag||[]),...Object.values(s.eq||{}),...(s.mail||[])])fixItem(it);if(s.mob&&s.mob.maxSt==null)s.mob.maxSt=0;if(s.asc&&s.asc.run&&!s.asc.run.t0)s.asc.run.t0=Date.now();s.eq=s.eq||{};for(const k of ['weapon','offhand','head','body','legs','neck','ear','ring1','ring2','trinket'])if(s.eq[k]===undefined)s.eq[k]=null;s.mob=s.mob||{k:0,tok:0,cyc:0};s.thim=s.thim||0;s.found=s.found||{};s.keys=s.keys||{};s.adv=Math.max(s.adv||0,MAXADV);s.zb=s.zb||{};if(s.loc&&!s.reg)s.reg=regOf(s.loc)}
 function cntInc(k,n){if(!n)return;const y=story();y.cnt[k]=(y.cnt[k]||0)+n}
 
 // ---------- new people, chapters and side quests ----------
@@ -1567,6 +1595,17 @@ function bulkAct(a,v){if(a==='bulkask'){S.bulkCf=v;return}if(a==='bulkno'){S.bul
  if(a==='bulkgo'){const L0=new Set(bulkList());let n=0,t=0;S.bag=S.bag.filter(x=>{if(!L0.has(x))return true;gemsBack(x);if(v==='sell')t+=x.v;else t+=salv(x);n++;return false});
   if(v==='sell'){S.btn+=t;cntInc('sold',n);S.log=[`<p>Gerald buys ${n} items for ${t.toLocaleString()} buttons. He doesn't ask. He never asks.</p>`]}else{S.scrap=(S.scrap||0)+t;toast(`<p>${n} items become ${t} Grim Scrap. Dennis weeps with joy.</p>`)}
   S.bulkCf=null;openItem=null}}
+
+// ---------- Lost & Found (overflow loot) ----------
+function mailH(){const m=S.mail||[];if(!m.length)return'';const room=bagMax()-S.bag.length;
+ return`<div class="card pad mail"><div class="skh"><b>Lost &amp; Found · ${m.length} item${m.length>1?'s':''}</b><span class="soft">Loot that arrived while your bag was full. Holds up to 100.</span></div>
+ <div class="actbar"><button class="btn sm pri" data-a="mtakeall" ${room>0?'':'disabled'}>Take ${Math.min(room,m.length)} that fit</button><button class="btn sm" data-a="msellall">Sell all for ${m.reduce((a,x)=>a+(x.v||0),0).toLocaleString()} buttons</button></div>
+ <div class="list">${m.slice(0,20).map(it=>`<div class="it"><div class="ith"><div class="itb">${ico(it.slot)}<span><b class="r-${it.r}">${esc(it.name)}</b><span class="soft">${RL[it.r]} ${SLOTN[it.slot].toLowerCase()}</span></span></div><div class="wrapb"><button class="btn sm" data-a="mtake" data-v="${it.id}" ${room>0?'':'disabled'}>Take</button><button class="btn sm" data-a="msell" data-v="${it.id}">Sell ${it.v}</button></div></div></div>`).join('')}${m.length>20?`<p class="soft">…and ${m.length-20} more.</p>`:''}</div></div>`}
+function mailAct(a,v){const m=S.mail=S.mail||[];S.mailNew=0;
+ if(a==='mtake'){const i=m.findIndex(x=>x.id===v);if(i>=0&&S.bag.length<bagMax())S.bag.push(m.splice(i,1)[0])}
+ if(a==='msell'){const i=m.findIndex(x=>x.id===v);if(i>=0){const it=m.splice(i,1)[0];gemsBack(it);S.btn+=it.v||0;cntInc('sold',1)}}
+ if(a==='mtakeall'){while(m.length&&S.bag.length<bagMax())S.bag.push(m.shift())}
+ if(a==='msellall'){let t=0;for(const it of m){gemsBack(it);t+=it.v||0}cntInc('sold',m.length);S.btn+=t;S.mail=[];toast(`<p>Gerald buys the whole Lost &amp; Found pile for ${t.toLocaleString()} buttons, sight unseen.</p>`)}}
 // ---------- the Kingdom map: regions → locations → zones → areas ----------
 Object.assign(SP,{
  rat:'<ellipse cx="48" cy="66" rx="26" ry="16"/><circle cx="76" cy="56" r="10"/><circle cx="74" cy="44" r="5"/><circle cx="82" cy="46" r="5"/><path d="M22 66q-20 4-22 -14"/><path d="M84 58l12 2M84 61l11 5"/><circle cx="79" cy="54" r="1.4" fill="currentColor"/><path d="M36 80v8M58 80v8"/>',
@@ -1617,14 +1656,14 @@ function sceneGen(b,seed,extra=''){const c=BIOME[b]||BIOME.field;let s=seed*9301
  return`<g stroke="none"><rect width="400" height="160" fill="${c[0]}" stroke="none"/>${stars}<circle cx="${300+rn()*60}" cy="${26+rn()*16}" r="12" fill="#ece4dc" opacity=".8" stroke="none"/>${hills}${mid}<rect y="132" width="400" height="30" fill="${c[1]}" stroke="none"/>${extra}</g>`}
 
 // ---------- non-combat helper ----------
-function ncFx(o){if(o.cost){if(S.btn<o.cost)return`You don't have ${o.cost} buttons. Everyone pretends not to notice.`;S.btn-=o.cost}
+function ncFx(o){if(o.cost&&o.key&&(S.keys||{})[o.key])return`You already have ${KEYS[o.key].n}. The shack keeps your buttons for once.`;if(o.cost){if(S.btn<o.cost)return`You don't have ${o.cost} buttons. Everyone pretends not to notice.`;S.btn-=o.cost}
  if(o.p!=null)o=Math.random()<o.p?o.a:o.b;const t=[];if(o.t)t.push(o.t);
  if(o.st){const n=o.n||1;S.st[o.st]+=n;t.push(`Your ${STATS[o.st]} goes up by ${n}.`)}
  if(o.btn){S.btn+=o.btn;t.push(`You gain ${o.btn} buttons.`)}
  if(o.hp){if(o.hp>0){heal(o.hp,0);t.push(`You regain ${o.hp} HP.`)}else{S.hp=Math.max(1,S.hp+o.hp);t.push(`You lose ${-o.hp} HP.`)}}
  if(o.mp){heal(0,o.mp);t.push(`You regain ${o.mp} MP.`)}
  if(o.cons){S.cons[o.cons]=(S.cons[o.cons]||0)+(o.cn||1);t.push(`You get ${o.cn||1} × ${CONS[o.cons].n}.`)}
- if(o.item){const it=genItem(Math.max(1,S.lv),o.mf||0,o.item==='any'?null:o.item,o.slot);t.push(addItem(it)?`You find ${nm(it)}!`:'Something shiny was here, but your bag is full.')}
+ if(o.item){const it=genItem(Math.max(1,S.lv),o.mf||0,null,o.item==='any'?null:o.item);t.push(addItem(it)?`You find ${nm(it)}!`:'Something shiny was here, but your bag is full.')}
  if(o.key){if(S.keys[o.key])t.push('You already have one of those. You take it anyway, out of spite.');else{S.keys[o.key]=1;t.push(`<b class="r-set">You got ${KEYS[o.key].n}!</b> ${KEYS[o.key].d}`)}}
  if(o.sp){S.sp+=o.sp;t.push(`You gain ${o.sp} stat point${o.sp>1?'s':''}.`)}
  let h=t.join(' ');if(o.xp)h+=` <span class="good">You gain ${o.xp} XP.</span>`+gainXP(o.xp);return h}
@@ -1856,21 +1895,21 @@ const SHORT=n=>n.replace(/^The /,'').replace(/ of .*/,'').replace(/ \(.*\)/,'');
 LOCS.length=0;
 for(const r of REG)for(const[id,x,y]of r.locs){const z=ZN.find(q=>q.id===id),m=LOCMETA[id];LOCS.push({id,reg:r.id,n:m?m[0]:z.n,s:m?m[1]:SHORT(z.n),k:m?m[2]:'zone',x,y})}
 const regOf=id=>(LOCS.find(l=>l.id===id)||{}).reg||null;
-const regLock=r=>isMod?'':S.lv<r.lv?`Level ${r.lv}`:r.need&&!(S.keys||{})[r.need]?`Needs ${KEYS[r.need].n}`:'';
+const regLock=r=>isMod?'':S.lv<r.lv?`Level ${r.lv}`:r.need&&!(S.keys||{})[r.need]?`Needs ${KEYS[r.need].n}${keySrc(r.need)}`:'';
 const zoneLock=z=>{const L=LOCS.find(l=>l.id===z.id);const r=L&&REG.find(q=>q.id===L.reg);return(r&&regLock(r))||(isMod?'':S.lv<z.lv?`Level ${z.lv}`:'')};
 const zk=id=>(story().cnt['z:'+id]||0);
 function subLock(z,s){if(isMod)return'';const k=S.keys||{};
  if(s.req&&S.lv<s.req)return`Requires level ${s.req}`;
- if(s.need&&!k[s.need])return`Needs ${KEYS[s.need].n}`;
+ if(s.need&&!k[s.need])return`Needs ${KEYS[s.need].n}${keySrc(s.need)}`;
  if(s.needAll){const miss=s.needAll.filter(x=>!k[x]);if(miss.length)return`Needs ${miss.map(x=>KEYS[x].n.replace(/^The Relic of /,'')).join(', ')} relic${miss.length>1?'s':''}`}
  if(s.kills&&zk(z.id)<s.kills)return`Defeat ${s.kills} monsters in ${z.n} (${zk(z.id)} so far)`;
- if(s.boss&&(S.zb||{})[z.id+':'+s.id]===S.day)return'Defeated today. Come back tomorrow.';return''}
-function zoneBoss(z,s){const ml=R(...z.ml)+s.lv+2,b=s.boss;S.zb=S.zb||{};
- const f={n:b[0],sp:b[1],lv:ml,hp:Math.round((12+ml*8)*2.4*3*b[2]),atk:Math.round((2+ml*1.4)*1.5*1.2*b[3]),xp:Math.round((6+ml*4)*8),b:[ml*10,ml*20],spc:'boss',dboss:1,zboss:1,aff:[]};
+ if(s.boss&&(S.zb||{})[z.id+':'+s.id]===today())return'Defeated today. Back tomorrow (real-world day).';return''}
+function zoneBoss(z,s){const ml=R(...z.ml)+s.lv+(z.ml[1]<5?0:2),b=s.boss;S.zb=S.zb||{};
+ const f={n:b[0],sp:b[1],lv:ml,hp:Math.round((12+ml*8)*2.4*2*b[2]*MS(ml)),atk:Math.round((2+ml*1.4)*1.5*1.05*b[3]*MA(ml)),xp:Math.round((6+ml*4)*8),b:[ml*10,ml*20],spc:'boss',dboss:1,zboss:1,aff:[]};
  Object.assign(f,{max:f.hp,z:z.id,sub:s.id,over:false,round:0,stun:0,dot:null,weak:0,shield:0,absorb:0});S.fight=f;S.view='fight';
  S.log=[`<p><b class="r-unique">${f.n}</b> blocks your way. ${pick(MQ[f.n]||GQ)} <span class="soft">(Level ${ml}. Attacks twice, heals once, and loses its temper at half health. Once per day.)</span></p>`]}
 function zoneWin(f){if(f.dun||!f.sub)return;const s=subOf(f.z,f.sub);if(!s)return;S.keys=S.keys||{};const d=D();
- if(f.zboss){S.zb=S.zb||{};S.zb[f.z+':'+f.sub]=S.day;const y=story();y.cnt['b:'+f.z]=(y.cnt['b:'+f.z]||0)+1;
+ if(f.zboss){S.zb=S.zb||{};S.zb[f.z+':'+f.sub]=today();const y=story();y.cnt['b:'+f.z]=(y.cnt['b:'+f.z]||0)+1;
   L.push(`<p class="r-unique"><b>${f.n} is defeated!</b></p>`);for(let i=0;i<3;i++)giveL(genItem(f.lv,d.mf+250));
   if(Math.random()<.15||M('mf')){const p=UNQ.filter(u=>!u.dun&&u.lv<=f.lv+3);if(p.length){const u=pick(p);giveL(mk({...u,r:'unique',ilvl:f.lv,req:u.lv,mods:{...u.mods}}))}}
   if(s.gives&&!S.keys[s.gives]){S.keys[s.gives]=1;L.push(`<p class="r-set"><b>You got ${KEYS[s.gives].n}!</b></p>`)}
@@ -1891,18 +1930,116 @@ const KMAP=(()=>{const tr=Array.from({length:26},(_,i)=>[(i*97)%400,(i*61)%430])
  <path d="M200 220Q120 210 60 200M200 220Q190 140 170 70M200 220Q280 230 340 230M200 220Q180 280 150 310M200 220Q210 320 220 390M200 220Q120 140 60 80M340 230Q350 300 350 360" class="mroad"/>
  <g transform="translate(200 220)"><rect x="-22" y="-8" width="16" height="14" class="mhouse"/><path d="M-24 -8l10-10 10 10z" class="mroof"/><rect x="2" y="-12" width="18" height="18" class="mhouse"/><path d="M0 -12l11-11 11 11z" class="mroof"/></g></svg>`})();
 function kingdomH(){return`<div class="ph"><h1>The Kingdom of the Shire</h1><span class="soft">${REG.length} regions · ${LOCS.length} places · ${ZN.reduce((a,z)=>a+(SUBZ[z.id]||[{}]).length,0)+DUN.length*3} areas to explore</span></div>
- <div class="wmap">${KMAP}${REG.map(r=>{const lk=regLock(r);return`<button class="mk ${lk?'lk':''} mk-zone" style="left:${r.x/4}%;top:${r.y/4.3}%" data-a="reg" data-v="${r.id}" aria-label="${r.n}${lk?`, locked: ${lk}`:''}"><span class="dot"></span><span class="lbl">${lk?ic('lock'):''}${r.s}</span></button>`}).join('')}</div>
- <div class="regl">${REG.map(r=>{const lk=regLock(r),n=LOCS.filter(l=>l.reg===r.id).length;return`<button class="card pad townb" data-a="reg" data-v="${r.id}">${ic('map')}<span><b>${r.n}</b><span class="soft">${lk?`${ic('lock')}${lk}`:`${n} places · from level ${r.lv}`}</span></span></button>`}).join('')}</div>
+ ${recentH()}<div class="wmap">${KMAP}${REG.map(r=>{const lk=regLock(r);return`<button class="mk ${lk?'lk':''} mk-zone ${r.x<60?'el':r.x>340?'er':''}" style="left:${r.x/4}%;top:${r.y/4.3}%" data-a="reg" data-v="${r.id}" aria-label="${r.n}${lk?`, locked: ${lk}`:''}"><span class="dot"></span><span class="lbl">${lk?ic('lock'):''}${r.s}</span></button>`}).join('')}</div>
+ <div class="regl">${REG.slice().sort((a,b)=>a.lv-b.lv).map(r=>{const lk=regLock(r),n=LOCS.filter(l=>l.reg===r.id).length;return`<button class="card pad townb" data-a="reg" data-v="${r.id}">${ic('map')}<span><b>${r.n}</b><span class="soft">${lk?`${ic('lock')}${lk}`:`${n} places · from level ${r.lv}`}</span></span></button>`}).join('')}</div>
  <p class="soft" style="margin-top:12px">${pick(FACT)} Adventures are unlimited. Sleep (in the ⋯ menu) to heal up and start a new day.</p>`}
 function locLv(L){const z=ZN.find(q=>q.id===L.id),g=DUN.find(q=>q.id===L.id);if(z&&z.ml){const s=SUBZ[z.id]||[];return`Lv ${z.ml[0]}–${z.ml[1]+Math.max(0,...s.map(q=>q.lv||0))}`}if(z&&z.mob)return'Lv 8+';if(z&&z.post)return'Your level';if(z&&z.boss)return'Boss';if(g)return`Dungeon · lv ${g.lv}+`;return''}
 function regionH(id){const r=REG.find(q=>q.id===id);if(!r)return kingdomH();const lk=regLock(r),locs=LOCS.filter(l=>l.reg===r.id);
  const back=`<button class="btn sm ghost" data-a="regback">← Kingdom map</button>`;
  if(lk)return`<div class="ph"><div>${back}<h1 style="margin-top:4px">${r.n}</h1></div></div><div class="card pad"><span class="lock">${ic('lock')}${lk}</span><p style="margin-bottom:0">${r.d}</p>${r.need==='ferry'?'<p class="soft">Ferry tickets turn up on the Soggy Coast: on the beach, or in the lighthouse.</p>':''}</div>`;
  return`<div class="ph"><div>${back}<h1 style="margin-top:4px">${r.n}</h1><span class="soft">${r.d}</span></div></div>
- <div class="wmap rmap"><svg viewBox="0 0 400 300" class="wsvg" aria-hidden="true" preserveAspectRatio="xMidYMid slice">${sceneGen(r.biome,r.id.length*13).replace('<rect width="400" height="160"','<rect width="400" height="300"').replace('y="132" width="400" height="30"','y="200" width="400" height="100"')}${locs.map(l=>`<path d="M200 150L${l.x} ${l.y}" class="mroad"/>`).join('')}</svg>${locs.map(L=>{const l2=locLock(L);return`<button class="mk ${l2?'lk':''} mk-${L.k}" style="left:${L.x/4}%;top:${L.y/3}%" data-a="loc" data-v="${L.id}" aria-label="${L.n}${l2?`, locked: ${l2}`:''}"><span class="dot"></span><span class="lbl">${l2?ic('lock'):''}${L.s}</span></button>`}).join('')}</div>
- <div class="list" style="margin-top:12px">${locs.map(L=>{const l2=locLock(L),z=ZN.find(q=>q.id===L.id),subs=z?(SUBZ[z.id]||[]):[],open=subs.filter(s=>!subLock(z,s)).length;
+ ${recentH()}<div class="wmap rmap"><svg viewBox="0 0 400 300" class="wsvg" aria-hidden="true" preserveAspectRatio="xMidYMid slice">${sceneGen(r.biome,r.id.length*13).replace('<rect width="400" height="160"','<rect width="400" height="300"').replace('y="132" width="400" height="30"','y="200" width="400" height="100"')}${locs.map(l=>`<path d="M200 150L${l.x} ${l.y}" class="mroad"/>`).join('')}</svg>${locs.map(L=>{const l2=locLock(L);return`<button class="mk ${l2?'lk':''} mk-${L.k} ${L.x<70?'el':L.x>330?'er':''}" style="left:${L.x/4}%;top:${L.y/3}%" data-a="loc" data-v="${L.id}" aria-label="${L.n}${l2?`, locked: ${l2}`:''}"><span class="dot"></span><span class="lbl">${l2?ic('lock'):''}${L.s}</span></button>`}).join('')}</div>
+ <div class="list" style="margin-top:12px">${locs.slice().sort((a,b)=>locMin(a)-locMin(b)).map(L=>{const l2=locLock(L),z=ZN.find(q=>q.id===L.id),subs=z?(SUBZ[z.id]||[]):[],open=subs.filter(s=>!subLock(z,s)).length;
   return`<button class="it townb loc-row" data-a="loc" data-v="${L.id}"><span><b>${L.n}</b><span class="soft">${l2?`${ic('lock')}${l2}`:`${locLv(L)}${subs.length?` · ${open}/${subs.length} areas open`:''}`}</span></span></button>`}).join('')}</div>`}
 function keysH(){const k=Object.keys(S.keys||{}).filter(x=>KEYS[x]);if(!k.length)return'';return`<div class="card pad" style="margin-top:14px"><h3 style="margin:0 0 6px">Keys and relics</h3><div class="chips">${k.map(x=>`<span title="${KEYS[x].d}">${KEYS[x].n}</span>`).join('')}</div></div>`}
+
+// non-combat stat gains are capped per real day (unlimited adventures made them farmable)
+const NCCAP=6;
+function ncRun(fn){const st0={...S.st},sp0=S.sp;let r=fn();const gain=Object.keys(S.st).reduce((a,k)=>a+Math.max(0,S.st[k]-st0[k]),0)+Math.max(0,S.sp-sp0);
+ if(gain>0){const t=today();if(!S.ncst||S.ncst.d!==t)S.ncst={d:t,n:0};let left=Math.max(0,NCCAP-S.ncst.n),over=Math.max(0,gain-left);S.ncst.n+=gain-over;
+  if(over>0){let x=Math.min(over,Math.max(0,S.sp-sp0));S.sp-=x;over-=x;for(const k of Object.keys(S.st)){const g=Math.max(0,S.st[k]-st0[k]),y=Math.min(g,over);S.st[k]-=y;over-=y}
+   r+=' <span class="soft">(You\'ve learned all you can from wandering today. Stat gains from events reset tomorrow.)</span>';clamp()}}return r}
+
+const KEYHINT={ferry:'the beach or the lighthouse on the Soggy Coast',gear:'the Goat Ledge',bell:'a rental shack in the Briny Shallows'};
+function keySrc(id){if(KEYHINT[id])return` (try ${KEYHINT[id]})`;for(const z of ZN)for(const s of (SUBZ[z.id]||[]))if(s.key&&s.key.id===id)return` (found in ${s.n}, ${z.n})`;return''}
+function locMin(L){const z=ZN.find(q=>q.id===L.id),g=DUN.find(q=>q.id===L.id);return z&&z.ml?z.ml[0]:z?z.lv||0:g?g.lv:L.k==='abyss'?ABYLV:0}
+// ---------- content pass: endgame gear, chapters, class quests, tips, milestones, homes, streaks ----------
+BASES.weapon.push(['Grim Reaping Ladle',30,[30,52]],['The Final Spoon',35,[36,62]]);
+BASES.head.push(['Bucket of Destiny',30,28],['Crown of Cutlery',35,34]);
+BASES.body.push(['Fridge-Door Plate',30,38],['The Last Apron',35,46]);
+BASES.trinket.push(['Haunted Egg Timer',25,0],['Pocket Sundial',33,0]);
+BASES.offhand.push(['Cauldron Lid of Warding',29,20],['Grimoire of Final Recipes',34,0,{spellP:40,mp:32}]);
+BASES.legs.push(['Trousers of Grim Purpose',30,28],['Pantaloons of the Last Stand',35,34]);
+BASES.neck.push(['Choker of Many Regrets',27,0,{hp:40,armor:6}],['Amulet of the Endless Queue',34,0,{hp:55,armor:8}]);
+BASES.ear.push(['Earring of Eavesdropping',27,0,{crit:5,dodge:3}],['Dangle of Doom',34,0,{crit:6,dodge:4}]);
+BASES.ring.push(['Ring of Quiet Menace',27,0,{dmg:6}],['Band of the Final Boss',34,0,{dmg:8}]);
+UNQ.push(
+ {slot:'weapon',base:'Ladle',name:'The Ladle That Ended Soup',lv:26,min:34,max:58,mods:{brawn:18,ls:8,crit:10,dmgP:35}},
+ {slot:'weapon',base:'Quill',name:'The Quill of Final Assessment',lv:28,min:22,max:40,mods:{weird:20,spellP:60,mpr:4}},
+ {slot:'body',base:'Apron',name:'The Apron of the Last Supper',lv:27,armor:44,mods:{gum:18,hpP:25,hpr:6}},
+ {slot:'head',base:'Crown',name:'The Crown of Unanswered Questions',lv:30,armor:30,mods:{all:12,mf:60}},
+ {slot:'offhand',base:'Lid',name:'The Pot Lid at the End of the World',lv:31,armor:26,mods:{hpP:25,refl:25,dodge:6}},
+ {slot:'legs',base:'Trousers',name:'Trousers of the Long Goodbye',lv:29,armor:28,mods:{sass:16,dodge:10,gf:40}},
+ {slot:'ring',base:'Ring',name:'The Ring of Encore',lv:32,mods:{dbl:15,dmgP:25,crit:8}},
+ {slot:'neck',base:'Locket',name:'Locket Containing Your Own Photo',lv:33,mods:{all:10,hp:80,ls:6}},
+ {slot:'ear',base:'Earring',name:'Earring of the Last Word',lv:34,mods:{crit:14,sass:14,spellP:30}},
+ {slot:'trinket',base:'Hourglass',name:'The Hourglass of Borrowed Time',lv:35,mods:{all:14,hpr:8,mpr:5}});
+
+// ---------- class starting weapons ----------
+const STARTW={spoon:'Rusty Ladle',acct:'Sharpened Quill',bard:'Out-of-Tune Lute',chef:'Blunt Cleaver',goose:'Goose-Feather Wand',dance:'Ribboned Baton'};
+
+// ---------- chapters: a level-11 interlude, and an epilogue after The Question ----------
+CH.splice(5,0,{t:'The Baron\'s Minotaur',g:'baron',lv:11,o:{t:'zboss',z:'maze'},go:'maze',sum:'The Baron\'s great-grandfather planted a hedge maze, walked in, and became the maze. Now there is a Topiary Minotaur at its centre and the Baron wants his garden back.',
+ intro:[['baron','I say, adventurer. You\'ve dealt with goblins and Grumblesnatch. Surely you can deal with a shrub.'],{c:[['What kind of shrub?','A shrub shaped like a bull. With horns. That eats people. It\'s a family heirloom.'],['Why not trim it yourself?','I DID. It trimmed me back.']]},['baron','The Hedge Maze is in the Murkwood. Fight your way to the centre. Defeat the Minotaur. Do not, under any circumstances, admire the topiary.']],
+ done:[['baron','You defeated it? Wonderful. Was it... very hedge-like?'],['you','It had a hedge where its heart should be.'],['baron','That was great-grandfather. He always was a bit shrubby. Here, take this. A family treasure. We have far too many.']],r:{xp:2500,btn:1500,item:{r:'rare',il:14}}});
+CH.push({t:'The Answer',g:'philo',lv:30,o:{t:'zboss',z:'tower'},go:'tower',sum:'At the top of the Tower of Unanswered Questions lives The Question itself. The Queue Philosopher has waited three hundred years for someone to answer it.',
+ intro:[['philo','I have stood in this queue for three centuries waiting for one thing. An answer.'],['philo','At the top of the Tower of Unanswered Questions lives The Question. It asks "why?". Nobody has ever answered.'],{c:[['Why?','...That is exactly what it says. You will get on well.'],['Can I just hit it?','Historically, that is how most questions in the Shire get resolved.']]},['philo','Go. Climb. Answer. I will hold your place in line.']],
+ done:[['philo','You answered The Question? What did you say?'],['you','I hit it until it stopped asking.'],['philo','...Profound. Deeply Shire. The queue moved one step. For the first time since 1704.'],['philo','THE END. Genuinely. The queue is still very long, though.']],r:{xp:30000,btn:20000,sp:10,item:{r:'unique',il:35}}});
+
+// ---------- class side quests (one per class, level 4) ----------
+SQ.push(
+ {id:'cls_spoon',cls:'spoon',g:'sister',t:'A Ladle\'s Work',lv:4,o:{t:'kill',z:'meadow',n:25},go:'meadow',
+  offer:[['sister','Every Ladle Reaper must reap. Twenty-five dandelions, sheep, slimes. Whatever is in the meadow.'],['sister','It is not about the killing. It is about the ladling. Mostly the killing.']],
+  done:[['sister','Twenty-five! The ladle remembers. Take this. It has reaped before. It will reap again.']],r:{xp:250,skp:1,item:{r:'rare',il:6,slot:'weapon'}}},
+ {id:'cls_acct',cls:'acct',g:'clerk',t:'Audit Season',lv:4,o:{t:'kill',z:'tax',n:20},go:'tax',
+  offer:[['clerk','A Tax Warlock, here? Splendid. The goblins in the Tax Office haven\'t filed their returns.'],['clerk','Audit twenty of them. Aggressively. Bring a quill. Bring several.']],
+  done:[['clerk','Twenty audits! The paperwork alone will take me a lifetime. Here, a ring from the lost property drawer. Nobody claimed it. Nobody claims anything here.']],r:{xp:250,skp:1,item:{r:'rare',il:6,slot:'ring'}}},
+ {id:'cls_bard',cls:'bard',g:'nana',t:'A Song for the Dead',lv:4,o:{t:'kill',z:'laundry',n:20},go:'laundry',
+  offer:[['nana','A Dirgemonger! Lovely. My late husband haunts the laundromat. Him and his friends.'],['nana','Sing them twenty funeral songs. With your fists, if needed. They were never musical.']],
+  done:[['nana','They\'ve gone quiet. Thank you, dear. Here\'s his necklace. He won\'t need it. He hasn\'t needed it for years.']],r:{xp:250,skp:1,item:{r:'rare',il:6,slot:'neck'}}},
+ {id:'cls_chef',cls:'chef',g:'gerald',t:'Fresh Ingredients',lv:4,o:{t:'kill',z:'meadow',n:25},go:'meadow',
+  offer:[['gerald','Grave Gourmet, eh? I sell "meat". Very popular. Don\'t ask what kind.'],['gerald','Bring me twenty-five fresh... ingredients from the meadow. I\'ll know if they\'re not fresh. I can always tell.']],
+  done:[['gerald','Perfect. Lovely marbling. Take this off-hand. I use it as a cutting board. And as a shield, on bad days.']],r:{xp:250,skp:1,item:{r:'rare',il:6,slot:'offhand'}}},
+ {id:'cls_goose',cls:'goose',g:'bea',t:'Bird Business',lv:4,o:{t:'killm',m:'Goose with Opinions',n:12},go:'meadow',
+  offer:[['bea','A Honkromancer. Of course. The meadow geese have unionised against the bees.'],['bea','Twelve of them need to be... reasoned with. In your language. Honking, mostly.']],
+  done:[['bea','The bees are free! The geese are furious. Here, an earring. It\'s a feather. It\'s THEIR feather. They\'ll know.']],r:{xp:250,skp:1,item:{r:'rare',il:6,slot:'ear'}}},
+ {id:'cls_dance',cls:'dance',g:'lint',t:'The Last Waltz',lv:4,o:{t:'kill',z:'laundry',n:20},go:'laundry',
+  offer:[['lint','A Death Waltzer, darling! The ghosts at the laundromat haven\'t danced since 1911.'],['lint','Lead twenty of them in a final waltz. A very final waltz. Mind their feet. They don\'t have any.']],
+  done:[['lint','Magnificent, darling! Twenty curtain calls. Take these trousers. They were for dancing. Now they\'re for you.']],r:{xp:250,skp:1,item:{r:'rare',il:6,slot:'legs'}}});
+
+// ---------- homes: two more tiers to spend buttons on ----------
+HOMES.push({n:'Lighthouse Annex',c:60000,adv:12,xp:30,mf:35,d:'A spare room in a lighthouse. The light keeps you up. So does the keeper.'},
+ {n:'Gravy Manor (Restored)',c:150000,sig:40,adv:15,xp:40,mf:50,d:'Lord Gravy\'s old house, scrubbed clean. Mostly. The walls still smell faintly of gravy. So does the Lord.'});
+HOMEART.push(HOMEART[HOMEART.length-1],HOMEART[HOMEART.length-1]);
+
+// ---------- Abyss milestones ----------
+const ABYMS={5:{sig:15,btn:3000},10:{sig:30,btn:8000},15:{sig:50,btn:20000,u:1},20:{sig:80,btn:40000,u:1},25:{sig:120,btn:80000,u:1},30:{sig:200,btn:150000,u:1}};
+function abyssMilestone(t){const m=ABYMS[t];S.abyMs=S.abyMs||{};if(!m||S.abyMs[t])return'';S.abyMs[t]=1;S.sig=(S.sig||0)+m.sig;S.btn+=m.btn;let h=`<p class="r-unique"><b>Abyss milestone: tier ${t}!</b> +${m.sig} sigils, +${m.btn.toLocaleString()} buttons${m.u?', and a Legendary':''}.</p>`;
+ if(m.u){const it=genItem(Math.min(35,S.lv+t/5|0),300,'unique');addItem(it);h+=`<p>The Abyss coughs up ${nm(it)}.</p>`}return h}
+
+// ---------- tips for new players ----------
+const TIPS={fight:'<p><b>Tip:</b> Tap <b>Attack</b> or a skill. <b>Auto</b> fights for you. Drink soup from <b>Items</b> when you\'re low.</p>',
+ sp:'<p><b>Tip:</b> You have points to spend. Open <b>Hero</b> for stat points and <b>Skills</b> for skill points.</p>',
+ eq:'<p><b>Tip:</b> You found an upgrade! Look for the green <b>▲</b> and tap <b>Equip</b>, or use <b>Hero › Gear › Auto-equip</b>.</p>',
+ dead:'<p><b>Tip:</b> You were Beaten Up. Eat soup from the <b>Bag</b>, or <b>Sleep</b> in the ⋯ menu to heal fully.</p>',
+ map:'<p><b>Tip:</b> The Kingdom has 8 regions. Tap one to see its places. Your story quest shows where to go next.</p>'};
+function tipsCheck(){if(!S||creating||!S.tips)return;const t=S.tips;let k=null;
+ if(S.view==='fight'&&S.fight&&!S.fight.over&&!t.fight)k='fight';else if(S.hp<=0&&!t.dead)k='dead';else if((S.sp||S.skp)&&S.lv>=2&&!t.sp)k='sp';else if(S.view==='map'&&!S.loc&&!S.reg&&!t.map&&S.lv<=2)k='map';else if(!t.eq&&S.lv<=8&&S.bag.some(it=>canEq(it)&&gearDelta(it)>0))k='eq';
+ if(k){t[k]=1;setTimeout(()=>toast(TIPS[k]),400)}}
+
+// ---------- daily streak ----------
+function streakCheck(){if(!S||creating)return;const t=today();if(S.streakDay===t)return;const y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
+ S.streak=S.streakDay===yd?(S.streak||0)+1:1;S.streakDay=t;const n=Math.min(7,S.streak),b=40*n*Math.max(1,Math.ceil(S.lv/5));S.btn+=b;if(n===7)S.sig=(S.sig||0)+3;
+ if(S.streak>1)setTimeout(()=>toast(`<p><b>Day ${S.streak} streak!</b> Welcome back. +${b} buttons${n===7?' and 3 Abyss Sigils':''}. Come back tomorrow for more.</p>`),900)}
+
+// ---------- recent places ----------
+function recentH(){const r=(S.recent||[]).filter(x=>{const[z]=x.split(':');return ZN.find(q=>q.id===z)});if(!r.length)return'';
+ return`<div class="recent"><span class="soft">Jump back in:</span>${r.map(x=>{const[z,sb]=x.split(':'),zz=ZN.find(q=>q.id===z),s=subOf(z,sb);return`<button class="btn sm" data-a="go" data-v="${x}" ${S.hp<=0?'disabled':''}>${esc(SHORT(zz.n))}${s?' · '+esc(s.n.replace(/^The /,'')):''}</button>`}).join('')}</div>`}
+function noteRecent(id,sub){if(id==='lair'||id==='queue')return;const k=id+':'+(sub||'');S.recent=[k,...(S.recent||[]).filter(x=>x!==k)].slice(0,3)}
+
+// ---------- display case reward ----------
+function curatorH(){const all=[...ULTRA,...CURIO],got=all.filter(u=>(S.found||{})[u.name]).length;if(S.curator)return'<p class="good" style="margin:8px 0 0"><b>Curator of the Shire:</b> +15% magic find and +15% buttons found, forever.</p>';
+ return got>=all.length?'<div class="actbar"><button class="btn pri" data-a="curator">Claim the Curator\'s reward</button></div>':`<p class="soft" style="margin:8px 0 0">Fill the whole case (${got}/${all.length}) to become Curator of the Shire: +15% magic find and +15% buttons found, forever.</p>`}
 // ---------- endgame and roster views ----------
 function abyssCard(){const lock=S.lv<ABYLV&&!isMod,best=S.abyssBest||0,top=isMod?best+25:best+1;
  return`<div class="card pad abyss"><div class="ph" style="margin:0 0 6px"><div><h2>The Abyss</h2><span class="soft">Endless. Every tier hits harder, and every few tiers adds another curse.</span></div><span class="pill">${ic('gem')}Best: tier ${best}</span></div>
@@ -1919,9 +2056,9 @@ function charsH(){const cs=Object.values(ROS.chars);
  return`<div class="ph"><h1>Characters</h1><button class="btn pri" data-a="newchar">New character</button></div><div class="people">${cs.map(c=>{const y=c.story||{mq:{ch:0}},me=c.cid===S.cid;
   return`<div class="card pad person ${me?'cur':''}"><div class="qg">${spr(c.cls,64)}<div><b class="hand" style="font-size:19px">${esc(c.name)}</b><div class="soft">Level ${c.lv} ${(CLS[c.cls]||{}).n||''}</div></div></div>
   <div class="soft" style="margin-top:8px">Day ${c.day} · story chapter ${Math.min(y.mq.ch+1,CH.length)}${y.mq.ch>=CH.length?' (finished)':''} · Abyss best ${c.abyssBest||0}</div>
-  <div class="actbar">${me?'<span class="tag hot">Playing now</span>':`<button class="btn pri sm" data-a="play" data-v="${c.cid}">Play</button><button class="btn sm danger" data-a="delchar" data-v="${c.cid}">${pendingDel===c.cid?'Tap again to delete':'Delete'}</button>`}</div></div>`}).join('')}</div>
+  <div class="actbar">${me?'<span class="tag hot">Playing now</span>':`<button class="btn pri sm" data-a="play" data-v="${c.cid}">Play</button><button class="btn sm danger" data-a="delchar" data-v="${c.cid}">${pendingDel===c.cid?'Tap again to delete':'Delete'}</button>`}${me&&cs.length>1?`<button class="btn sm danger" data-a="reset">${S.confirmReset?'Tap again: delete '+esc(S.name)+' forever':'Delete this character'}</button>`:''}</div></div>`}).join('')}</div>
  <p class="soft" style="margin-top:14px">Each character has their own level, gear, story and bag. The shared stash (in the Bag) is shared by all of them.</p>`}
-function bountyH(){const B=bounties();return`<p class="soft" style="margin:-4px 0 12px">Three new bounties every day. Sleep to get fresh ones. Rewards include Abyss Sigils for crafting.</p><div class="list">${B.list.map((b,i)=>{const[a,n]=prog(b,b.start),rd=a>=n;
+function bountyH(){const B=bounties();return`<p class="soft" style="margin:-4px 0 12px">Three new bounties every real-world day. Finished bounties you forget to claim are paid out automatically the next day. Rewards include Abyss Sigils for crafting.</p><div class="list">${B.list.map((b,i)=>{const[a,n]=prog(b,b.start),rd=a>=n;
  return`<div class="card pad qcard"><div class="row" style="display:flex;justify-content:space-between;gap:8px"><b>${oText(b)}</b><span class="tag">${b.claimed?'Claimed':rd?'Ready':`${Math.max(0,a)}/${n}`}</span></div>${meter(Math.max(0,a),n,'xp')}<div class="soft" style="margin-top:6px">Reward: ${b.r.sig} Abyss Sigils, ${b.r.btn} buttons${b.r.rare?', a Rare item':''}</div>${!b.claimed&&rd?`<div class="actbar"><button class="btn pri" data-a="bclaim" data-v="${i}">Claim</button></div>`:''}</div>`}).join('')||'<div class="card empty">No bounties today.</div>'}</div>`}
 
 // ---------- auto battle ----------
@@ -1930,9 +2067,10 @@ function autoPick(){const f=S.fight,d=D();
  if(S.hp<d.hp*.35&&!cur('nopot')&&!f.pvp&&!hc('nopot'))for(const k of['stew','soup'])if(S.cons[k])return k;
  const acts=SK[S.cls].filter(s=>s.t==='a'&&rk(s.id)&&S.mp>=mpc(s)),E=s=>s.e(er(rk(s.id)));
  const buf=acts.find(s=>(E(s).shield&&!f.shield)||(E(s).absorb&&!f.absorb));if(buf&&S.hp<d.hp*.75)return buf.id;
- const dot=acts.find(s=>E(s).dot&&!f.dot);if(dot&&f.hp>f.max*.35)return dot.id;
- const st=acts.find(s=>(E(s).stun||E(s).stunCh)&&!f.stun&&!f.boss);if(st&&f.hp>f.max*.5&&Math.random()<.5)return st.id;
- const hits=acts.filter(s=>E(s).hit>=1).sort((a,b)=>E(b).hit-E(a).hit);return hits.length?hits[0].id:'atk'}
+ const base=CLS[S.cls].kind==='spell'?(3+Math.max(d.st.weird,d.st.sass)*.6+S.lv)*d.sp:(d.dmin+d.dmax)/2,val=s=>{const e=E(s);return(e.hit||0)*(e.crit?1+(d.crit<100?1:0):1)};
+ const dot=acts.find(s=>E(s).dot&&!f.dot);if(dot&&f.hp>base*2.5)return dot.id;
+ const st=acts.find(s=>(E(s).stun||E(s).stunCh)&&!f.stun);if(st&&(f.boss||f.zboss||f.dboss||f.hp>base*2.2)&&f.hp>f.max*.4&&!(E(st).stunCh&&bossy(f)))return st.id;
+ const hits=acts.filter(s=>E(s).hit>=1).sort((a,b)=>val(b)-val(a));if(hits.length&&base*val(hits[0])>=f.hp&&f.hp<=base)return'atk';return hits.length?hits[0].id:'atk'}
 function autoSched(){clearTimeout(autoT);if((autoOn||RUN)&&S&&S.view==='fight'&&S.fight&&!S.fight.over&&S.hp>0)autoT=setTimeout(()=>{if((autoOn||RUN)&&S.view==='fight'&&S.fight&&!S.fight.over){act(autoPick());render()}},RUN?330:650)}
 // ---------- help ----------
 function helpH(){const ch=`<svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true">${IC.chev}</svg>`,sec=(t,b,o)=>`<details class="acc" ${o?'open':''}><summary>${t} ${ch}</summary><div class="help">${b}</div></details>`;
@@ -1940,13 +2078,13 @@ function helpH(){const ch=`<svg class="ic chev" viewBox="0 0 24 24" aria-hidden=
  ${sec('Getting started',`<p>You are an adventurer in the Shire. Pick a zone on the <b>Map</b> to go on an adventure: most are fights, some are little story events with a choice. Adventures are unlimited ${ic('bolt')}, so explore as much as you like.</p><p>When you're hurt, open the <b>⋯</b> menu and <b>Sleep</b>. Sleeping starts a new day: full HP and MP, new shop stock, new bounties and daily bosses reset.</p><p>Follow the <b>Story</b> tab for the main quest. It walks you through every zone, the first boss and all three dungeons.</p>`,1)}
  ${sec('Classes',`<table class="dt">${Object.values(CLS).map(c=>`<tr><td><b>${c.n}</b><div class="soft">${c.d}</div></td><td>${STATS[c.st]}</td></tr>`).join('')}</table><p class="soft">The right column is each class's main stat. Skills of melee classes use your weapon; spell classes never miss; verbal classes scale with Sass.</p>`)}
  ${sec('Stats and levels',`<p>Each level gives <b>5 stat points</b> and <b>1 skill point</b>. Skills go up to rank ${MAXRK}; ranks past 5 still help, just a bit less each time. There is no level cap, but every level takes more XP than the last. Spend them on the Hero and Skills tabs. A red badge means you have points waiting.</p><table class="dt">${Object.keys(STATS).map(k=>`<tr><td><b>${STATS[k]}</b></td><td style="text-align:left;font-weight:600">${STD[k]}</td></tr>`).join('')}</table><p>Made a mess of your build? Gerald sells <b>Forgetting Broth</b>, which refunds every point.</p>`)}
- ${sec('Combat',`<ul><li><b>Attack</b> hits with your weapon. <b>Skills</b> cost MP and are usually stronger.</li><li><b>Hit chance</b> depends on Sass and on the monster's level compared to yours. Spells never miss.</li><li><b>Crits</b> deal double damage. Sass and some gear raise crit chance.</li><li><b>Dodge</b> makes a monster's attack miss completely.</li><li><b>Armor</b> blocks a share of every hit. The Hero tab shows the exact percentage.</li><li><b>Statuses:</b> stunned monsters skip turns; cursed ones take damage every round and hit softer; shields halve or absorb damage.</li><li><b>Auto ×5, ×10, Until tired</b> (after a zone fight or event) keeps adventuring in that zone by itself: it fights, picks event choices at random, and drinks potions between fights. It stops when you run out of adventures, get low on HP with no potions, or tap Stop.</li><li><b>Auto</b> fights for you: it picks your best skill, uses buffs, and drinks a potion below 35% HP. Tap it again to stop.</li><li><b>Champions</b> (blue names) are tougher monsters that drop better loot. Bosses have gold names.</li><li>If you lose, you wake up Beaten Up and lose 10% of your buttons. Drink something or sleep.</li></ul>
+ ${sec('Combat',`<ul><li><b>Attack</b> hits with your weapon. <b>Skills</b> cost MP and are usually stronger.</li><li><b>Hit chance</b> depends on Sass and on the monster's level compared to yours. Spells never miss.</li><li><b>Crits</b> deal double damage. Sass and some gear raise crit chance.</li><li><b>Dodge</b> makes a monster's attack miss completely.</li><li><b>Armor</b> blocks a share of every hit. The Hero tab shows the exact percentage.</li><li><b>Statuses:</b> stunned monsters skip turns; cursed ones take damage every round and hit softer; shields halve or absorb damage.</li><li><b>Auto ×5, ×10, Until stopped</b> (after a zone fight or event) keeps adventuring in that zone by itself: it fights, picks event choices at random, and drinks potions between fights. It stops when you run out of adventures, get low on HP with no potions, or tap Stop.</li><li><b>Auto</b> fights for you: it picks your best skill, uses buffs, and drinks a potion below 35% HP. Tap it again to stop.</li><li><b>Champions</b> (blue names) are tougher monsters that drop better loot. Bosses have gold names.</li><li>If you lose, you wake up Beaten Up and lose 10% of your buttons. Drink something or sleep.</li></ul>
  <p><b>Monster powers</b></p><table class="dt">${Object.keys(AFN).map(k=>`<tr><td>${AFN[k]}</td><td style="text-align:left;font-weight:600">It ${AFD[k]}.</td></tr>`).join('')}</table>`)}
- ${sec('Gear and rarities',`<p>Four slots: weapon, hat, body and trinket. Weapons set your damage range; hats and body armor give armor. Better bases drop from higher-level monsters.</p><table class="dt">${[['normal','No properties. Fine for selling.'],['magic','1 to 2 random properties.'],['rare','3 to 5 random properties and a random name.'],['set','Fixed properties. Wear several pieces of the same set for bonuses.'],['unique','Fixed, powerful properties. Rare drops, especially from bosses.']].map(([r,d])=>`<tr><td><b class="r-${r}">${RL[r]}</b></td><td style="text-align:left;font-weight:600">${d}</td></tr>`).join('')}</table>
- <p><b>Magic find</b> raises the chance of rarer drops. <b>Ancient</b> items (made with sigils) have 30% better numbers. Tap any item in your bag to see its stats and how it compares to what you wear.</p>`)}
+ ${sec('Gear and rarities',`<p>Ten slots: weapon, off-hand, hat, body, pants, necklace, earrings, two rings and a trinket. Weapons set your damage range; hats and body armor give armor. Better bases drop from higher-level monsters.</p><table class="dt">${[['normal','No properties. Fine for selling.'],['magic','1 to 2 random properties.'],['rare','3 to 5 random properties and a random name.'],['set','Fixed properties. Wear several pieces of the same set for bonuses.'],['unique','Fixed, powerful properties. Rare drops, especially from bosses.'],['ultra','About 1 in 600 fights: the Suspiciously Well-Dressed Stranger. Spend Mr. Knickknacks at the Emporium.']].map(([r,d])=>`<tr><td><b class="r-${r}">${RL[r]}</b></td><td style="text-align:left;font-weight:600">${d}</td></tr>`).join('')}</table>
+ <p><b>Magic find</b> raises the chance of rarer drops. <b>Ancient</b> items (made with sigils) have 30% better numbers. Tap any item to see its stats. A green ▲ means it would raise your Gear Power; Hero › Gear has exact comparisons and Auto-equip.</p>`)}
  ${sec('Item properties',`<table class="dt">${Object.keys(ML).map(k=>`<tr><td>+X${ML[k]}</td></tr>`).join('')}</table>`)}
  ${sec('Sets',Object.values(SETS).map(s=>`<p><b class="r-set">${s.n}</b><br><span class="soft">${s.items.map(i=>i.name).join(' · ')}</span><br>${Object.entries(s.bon).map(([n,b])=>`${n} pieces: ${Object.entries(b).map(([k,v])=>fm(k,v)).join(', ')}`).join('<br>')}</p>`).join(''))}
- ${sec('Dungeons',`<p>Each dungeon is five rooms of elite monsters with random powers, then a boss that enrages at half health. HP does not refill between rooms, so bring stew. Each room costs 1 adventure.</p><table class="dt">${DUN.map(g=>`<tr><td><b>${g.n}</b><div class="soft">Boss: ${g.b[0]}</div></td><td>Level ${g.lv}+</td></tr>`).join('')}</table><p>Clear a difficulty to open the next one: ${DIFF.map(d=>`<b>${d.n}</b> (+${d.lv} monster levels)`).join(', ')}. Higher difficulties give more XP, buttons and rarer drops. Each boss has two Legendaries you can only get there.</p>`)}
+ ${sec('Dungeons',`<p>Each dungeon is five rooms of elite monsters with random powers, then a boss that enrages at half health. HP does not refill between rooms, so bring stew. </p><table class="dt">${DUN.map(g=>`<tr><td><b>${g.n}</b><div class="soft">Boss: ${g.b[0]}</div></td><td>Level ${g.lv}+</td></tr>`).join('')}</table><p>Clear a difficulty to open the next one: ${DIFF.map(d=>`<b>${d.n}</b> (+${d.lv} monster levels)`).join(', ')}. Higher difficulties give more XP, buttons and rarer drops. Each boss has two Legendaries you can only get there.</p>`)}
  ${sec('The Abyss (endless)',`<p>Opens at level ${ABYLV}. The Abyss is an endless ladder of tiers. Clear a tier to unlock the next one. Monsters get 2 levels tougher every tier and each run rolls random curses; one more curse joins every 4 tiers.</p><table class="dt">${Object.values(CURSE).map(c=>`<tr><td><b>${c[0]}</b></td><td style="text-align:left;font-weight:600">${c[1]}</td></tr>`).join('')}</table><p>Abyss bosses drop more items the deeper you go, and always drop <b>Abyss Sigils</b>.</p>`)}
  ${sec('Sigils and crafting',`<p>Earn Abyss Sigils ${ic('gem')} from Abyss bosses and bounties. Spend them in your bag (open an item) or at Gerold in the Abyssal shop.</p><table class="dt">${Object.values(CRAFT).map(c=>`<tr><td><b>${c[1]}</b></td><td>${c[0]} sigils</td></tr>`).join('')}<tr><td><b>Legendary Cache</b></td><td>40 sigils</td></tr><tr><td><b>Set Cache</b></td><td>25 sigils</td></tr></table><p class="soft">Reroll works on Magic and Rare items. Upgrade turns Common into Magic, or Magic into Rare. Any item can become Ancient once.</p>`)}
  ${sec('Story, quests and bounties',`<p>The <b>Main quest</b> has ${CH.length} chapters. Talk to the character named on the card, do what they ask, then talk to them again to turn it in.</p><p><b>Side quests</b> come from the characters on the People tab. More unlock as you level up. Some ask you to collect items that drop from specific monsters.</p><p><b>Bounties</b> are three daily goals that pay Abyss Sigils. Sleep for new ones.</p>`)}
@@ -1979,7 +2117,7 @@ function loadRos(){try{const r=localStorage.getItem(rosKey())||(window.SUPA?loca
  ROS.chars=ROS.chars||{};ROS.stash=ROS.stash||[];ROS.pid=ROS.pid||uid();ROS.chat=Array.isArray(ROS.chat)?ROS.chat.filter(e=>e&&e.k&&e.x).slice(-60):[];ROS.imp=ROS.imp||{};S=ROS.active&&ROS.chars[ROS.active]||null;if(S){migrate(S);clamp()}}
 let lastJ='',bootT=0;
 function saveRos(){if(S&&!creating){S.cid=S.cid||uid();ROS.chars[S.cid]=S;ROS.active=S.cid}let j='';try{const{savedAt,...rest}=ROS;j=JSON.stringify(rest)}catch(e){}if(j&&j!==lastJ){if(lastJ)ROS.savedAt=Date.now();lastJ=j;cloudPush()}try{localStorage.setItem(rosKey(),JSON.stringify(ROS))}catch(e){}}
-function toast(h){const t=document.getElementById('toast');t.innerHTML=h;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3800)}
+function toast(h){const t=document.getElementById('toast');t.innerHTML=h;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),Math.min(8000,2800+h.replace(/<[^>]+>/g,'').length*25));if(!t.dataset.b){t.dataset.b=1;t.addEventListener('click',()=>{t.classList.remove('show');clearTimeout(toastT)})}}
 const zoneName=z=>(ZN.find(x=>x.id===z)||{}).n||'';
 const sceneOf=z=>scene(z==='queue'?'tax':z==='dun'?'dungeon':z);
 function sumLine(it){const p=[];if(it.slot==='weapon')p.push(`${it.min}–${it.max} dmg`);if(it.armor)p.push(`${it.armor} armor`);const n=Object.keys(it.mods).length;if(n)p.push(`${n} propert${n>1?'ies':'y'}`);if(it.sock)p.push(`${(it.gems||[]).length}/${it.sock} sockets`);return`${RL[it.r]} ${SLOTN[it.slot].toLowerCase()} · ${p.join(' · ')}`}
@@ -1998,7 +2136,7 @@ function topH(z){if(!S||z)return`<div class="topin"><span class="brand">Shire of
  <div class="res"><span class="pill" title="Buttons">${ic('coin')}${S.btn.toLocaleString()}</span><span class="pill" title="Adventures: unlimited">${ic('bolt')}∞</span>${S.sig?`<span class="pill" title="Abyss Sigils">${ic('gem')}${S.sig}</span>`:''}</div>
  <button class="btn ghost chatbtn" data-a="view" data-v="chat" aria-label="Chat${unread?`, ${unread} new`:''}">${ic('chat')}${unread?`<span class="badge">${unread>9?'9+':unread}</span>`:''}</button>
  <div class="mwrap"><button class="btn ghost chatbtn" data-a="menu" aria-expanded="${menuOpen}" aria-label="More options${newsUnread()?', new updates':''}">${ic('more')}${newsUnread()?'<span class="badge">!</span>':''}</button>
- ${menuOpen?`<div class="menu" id="menu"><button data-a="sleep">${ic('sleep')}<span>Sleep<small>Day ${S.day} → ${S.day+1}. Restores HP, MP and ${MAXADV} adventures.</small></span></button>
+ ${menuOpen?`<div class="menu" id="menu"><button data-a="sleep">${ic('sleep')}<span>Sleep<small>Day ${S.day} → ${S.day+1}. Restores HP and MP, restocks the shop.</small></span></button>
  <button data-a="view" data-v="asc">${ic('skills')}<span>Ascension<small>${S.lv>=LVCAP?'Ready to ascend!':`Unlocks at level ${LVCAP}`}${S.asc&&S.asc.acc?` · ${S.asc.acc} Accolades`:''}</small></span></button>
  <button data-a="view" data-v="backup">${ic('reset')}<span>Save backup<small>Cloud save ${cloudOn?'on':'off'} · backup codes</small></span></button>
  <button data-a="view" data-v="lb">${ic('skills')}<span>Leaderboards<small>Arena, level, ascensions, Abyss and more</small></span></button>
@@ -2007,8 +2145,8 @@ function topH(z){if(!S||z)return`<div class="topin"><span class="brand">Shire of
  <button data-a="view" data-v="chars">${ic('users')}<span>Characters<small>${Object.keys(ROS.chars).length} hero${Object.keys(ROS.chars).length>1?'es':''} · switch or make a new one</small></span></button>
  ${isMod?`<button data-a="view" data-v="mod">${ic('mod')}<span>Moderator panel<small>Only you can see this</small></span></button>`:''}<hr>
  ${window.SUPA?`<button data-a="signout">${ic('users')}<span>Sign out<small>${esc(window.SUPA.email||'')}</small></span></button>`:''}
- <button data-a="reset" class="danger">${ic('reset')}<span>${S.confirmReset?'Tap again to delete '+esc(S.name):'Delete this character'}<small>Can't be undone</small></span></button></div>`:''}</div></div>`}
-function navH(){if(!S)return'';const it=[['map','Map'],['story','Story',storyCount()],['hero','Hero',S.sp],['skills','Skills',S.skp],['bag','Bag'],['shop','Shop']];
+ </div>`:''}</div></div>`}
+function navH(){if(!S)return'';const it=[['map','Map'],['story','Story',storyCount()],['hero','Hero',S.sp],['skills','Skills',S.skp],['bag','Bag',(S.mail||[]).length?'+'+S.mail.length:0],['shop','Shop']];
  return it.map(([v,t,n])=>`<button data-a="view" data-v="${v}" aria-current="${S.view===v||(v==='map'&&['fight','nc'].includes(S.view))||(v==='story'&&S.view==='talk')}">${ic(v)}<span>${t}</span>${n?`<span class="badge">${n}</span>`:''}</button>`).join('')
  +`<div class="sep desk"></div><button class="desk" data-a="sleep">${ic('sleep')}<span>Sleep</span></button>${isMod?`<button class="desk" data-a="view" data-v="mod" aria-current="${S.view==='mod'}">${ic('mod')}<span>Moderator</span></button>`:''}`}
 
@@ -2018,18 +2156,18 @@ function pointsBanner(){return S.sp||S.skp?`<div class="notice"><span>You have $
 function mapH(){const L=S.loc&&LOCS.find(x=>x.id===S.loc);return`${runBar()}${ascBanner()}${storyBanner()}${dunBanner()}${pointsBanner()}${L?locH(L):S.reg?regionH(S.reg):kingdomH()}`}
 
 function fightH(){const f=S.fight,d=D(),acts=SK[S.cls].filter(s=>s.t==='a'&&rk(s.id)),cons=Object.keys(CONS).filter(k=>S.cons[k]);
- const chips=[f.stun&&'Stunned',f.dot&&'Depreciating',f.weak&&'Weakened',f.shield&&`Soup Shield · ${f.shield}`,f.absorb&&`Shield · ${f.absorb}`,f.pois&&`Poisoned ×${f.pois}`,f.expose&&'Exposed',f.pep&&'Pep talk',f.mob&&`${f.mob.alive} of ${f.mob.n} standing`,f.ultra&&`Leaves in ${Math.max(0,6-f.round)} rounds`,...(f.dun&&S.dun&&S.dun.id==='abyss'?S.dun.cur.map(k=>`Curse: ${CURSE[k][0]}`):[])].filter(Boolean);
+ const chips=[f.stun&&'Stunned',f.dot&&'Depreciating',f.weak&&'Weakened',f.shield&&`Soup Shield · ${f.shield}`,f.absorb&&`Shield · ${f.absorb}`,f.pois&&`Poisoned ×${f.pois}`,f.expose&&'Exposed',f.pep&&'Pep talk',f.mob&&`${f.mob.alive} of ${f.mob.n} standing`,f.ultra&&`Leaves in ${Math.max(0,5-f.round)} rounds`,...(f.dun&&S.dun&&S.dun.id==='abyss'?S.dun.cur.map(k=>`Curse: ${CURSE[k][0]}`):[])].filter(Boolean);
  const head=f.pvp?`<div><h2>The Arena</h2><span class="soft">Round ${f.round+1} · ghost duel</span></div>`:f.dun&&S.dun?`<div><h2>${S.dun.id==='abyss'?'The Abyss':DUN.find(x=>x.id===S.dun.id).n}</h2><span class="soft">${S.dun.id==='abyss'?'Tier '+S.dun.tier:DIFF[S.dun.di].n} · room ${S.dun.room} of ${DROOMS}</span></div><div class="pips">${rep(DROOMS,i=>`<i class="${i<S.dun.room?'on':''} ${i===DROOMS-1?'boss':''}"></i>`)}</div>`:`<div><h2>${zoneName(f.z)}</h2><span class="soft">${f.sub&&subOf(f.z,f.sub)?subOf(f.z,f.sub).n+' · ':''}Round ${f.round+1}</span></div>`;
  let bar;
  if(f.over){if(f.dun){const r=S.dun;bar=!r||r.dead?'<button class="btn pri" data-a="view" data-v="map">Back to the map</button>':r.done?(r.id==='abyss'?`<button class="btn pri" data-a="abyss" data-v="${r.tier+1}" ${S.adv<1&&!M('inf')?'disabled':''}>Descend to tier ${r.tier+1}</button><button class="btn" data-a="leave">Back to the map</button>`:`<button class="btn pri" data-a="dun" data-v="${r.id}" ${S.adv<1&&!M('inf')?'disabled':''}>Run it again</button><button class="btn" data-a="leave">Back to the map</button>`):`<button class="btn pri" data-a="deeper" ${S.adv<1&&!M('inf')?'disabled':''}>Go deeper · room ${r.room+1}</button><button class="btn" data-a="view" data-v="bag">Check bag</button><button class="btn" data-a="leave">Leave dungeon</button>`}
-  else if(f.pvp)bar=`<button class="btn pri" data-a="tab" data-v="mapTab:arena">Back to the arena</button>`;else bar=`<button class="btn pri" data-a="go" data-v="${f.z}:${f.sub||''}" ${S.adv<=0||S.hp<=0||f.boss?'disabled':''}>Adventure again</button>${f.boss||RUN?'':runBtns(f.z+':'+(f.sub||''))}<button class="btn" data-a="loc" data-v="${f.z}">Back</button>${S.sp||S.skp?'<button class="btn" data-a="view" data-v="hero">Spend points</button>':''}`}
+  else if(f.pvp)bar=`<button class="btn pri" data-a="tab" data-v="mapTab:arena">Back to the arena</button>`;else bar=`<button class="btn pri" data-a="go" data-v="${f.z}:${f.sub||''}" ${S.hp<=0||f.boss||f.zboss||f.marge?'disabled':''}>Adventure again</button>${f.boss||f.zboss||f.marge||RUN?'':runBtns(f.z+':'+(f.sub||''))}<button class="btn" data-a="loc" data-v="${f.z}">Back</button>${S.sp||S.skp?'<button class="btn" data-a="view" data-v="hero">Spend points</button>':''}`}
  else bar=`<button class="btn auto ${autoOn?'on':''}" data-a="auto" aria-pressed="${autoOn}">${autoOn?'Auto: on':'Auto'}</button><button class="btn pri" data-a="act" data-v="atk">Attack</button>${acts.map(s=>`<button class="btn" data-a="act" data-v="${s.id}" ${S.mp<mpc(s)?'disabled':''}>${s.n} <span class="mp">${mpc(s)} MP</span></button>`).join('')}
   ${cur('nopot')||f.pvp?'':`<details class="dd"><summary class="btn" ${cons.length?'':'aria-disabled="true"'}>${ic('flask')}Items ${ic('chev')}</summary><div class="ddm">${cons.length?cons.map(k=>`<button data-a="act" data-v="${k}"><span>${CONS[k].n}</span><span class="soft">×${S.cons[k]}</span></button>`).join(''):'<span class="soft" style="padding:8px">No potions left.</span>'}</div></details>`}
-  <button class="btn ghost" data-a="act" data-v="run" ${f.boss||f.dun?'disabled':''}>Run away</button>`;
+  <button class="btn ghost" data-a="act" data-v="run" ${bossy(f)?'disabled':''}>${S.dun?'Flee dungeon':'Run away'}</button>`;
  return`${runBar()}${f.over&&!RUN&&!f.pvp&&(()=>{const y=story(),mc=CH[y.mq.ch];return mc&&y.mq.stage==='active'&&ready(mc.o,y.mq.start)})()?storyBanner():''}<div class="fhead">${head}</div><div class="stage">${sceneOf(f.z)}<div class="arena">
  <div class="fighter">${curPet()?`<div class="petmini" title="${esc(curPet().name)}">${spr(PETS[curPet().k].sp,64)}</div>`:''}${heroSpr(S.cls,160,S.eq)}<div class="plate"><b>${esc(S.name)}</b><div class="row"><span>HP</span><span>${S.hp}/${d.hp}</span></div>${meter(S.hp,d.hp)}</div></div>
- <div class="fighter ${f.round&&!f.over?'hit':''}" style="${f.hp<=0?'opacity:.4':''}">${spr(f.sp)}<div class="plate"><b class="${f.boss?'r-unique':f.elite?'r-magic':''}">${f.n}</b><div class="row"><span>Level ${f.lv}</span><span>${Math.max(0,f.hp)}/${f.max}</span></div>${meter(f.hp,f.max)}</div></div></div></div>
- ${chips.length?`<div class="chips">${chips.map(c=>`<span>${c}</span>`).join('')}</div>`:''}<div class="log" id="log">${S.log.join('')}</div><div class="actbar">${bar}</div>`}
+ <div class="fighter ${f.round&&!f.over?'hit':''}" style="${f.hp<=0?'opacity:.4':''}">${spr(f.sp)}<div class="plate"><b class="${f.ultra?'r-ultra':bossy(f)?'r-unique':f.elite?'r-magic':''}">${f.n}</b><div class="row"><span>Level ${f.lv}</span><span>${Math.max(0,f.hp)}/${f.max}</span></div>${meter(f.hp,f.max)}</div></div></div></div>
+ ${chips.length?`<div class="chips">${chips.map(c=>`<span>${c}</span>`).join('')}</div>`:''}<div class="log" id="log" aria-live="polite">${S.log.join('')}</div><div class="actbar fbar">${bar}</div>`}
 
 function ncH(){const n=NC[S.nc.z][S.nc.i];return`${runBar()}<div class="fhead"><div><h2>${n.t}</h2><span class="soft">${zoneName(S.nc.z)}</span></div></div><div class="card" style="overflow:hidden">${sceneOf(S.nc.z).replace('<svg','<svg style="display:block;width:100%;height:auto"')}<div class="pad"><p style="margin-top:0;font-size:17px">${n.d}</p>${S.log.length?`<div class="log">${S.log.join('')}</div>`:''}
  <div class="actbar">${S.nc.done?`<button class="btn pri" data-a="go" data-v="${S.nc.z}:${S.lastSub||''}" ${S.adv<=0?'disabled':''}>Adventure again</button>${RUN?'':runBtns(S.nc.z+':'+(S.lastSub||''))}<button class="btn" data-a="loc" data-v="${S.nc.z}">Back</button>`:n.o.map((o,i)=>`<button class="btn ${i?'':'pri'}" data-a="nc" data-v="${i}">${o[0]}</button>`).join('')}</div></div></div>`}
@@ -2055,18 +2193,18 @@ function bagH(){const f=S.bagF||'all',so=S.bagS||'rarity',cs=Object.keys(CONS).f
  const fl=[['all','All'],['weapon','Weapons'],['offhand','Off-hands'],['head','Hats'],['body','Body'],['legs','Pants'],['neck','Necklaces'],['ear','Earrings'],['ring','Rings'],['trinket','Trinkets'],['pot','Potions'],['stash','Shared stash']];
  if(f==='stash')return stashH(fl);
  const crafts=it=>S.lv>=ABYLV||S.sig||isMod?Object.keys(CRAFT).filter(k=>canCraft(it,k)).map(k=>`<button class="btn sm" data-a="craft" data-v="${it.id}:${k}" ${(S.sig||0)<CRAFT[k][0]&&!isMod?'disabled':''}>${ic('gem')}${CRAFT[k][1]} · ${CRAFT[k][0]}</button>`).join(''):'';
- return`${dunBanner()}<div class="ph"><h1>Bag</h1><span class="soft">${S.bag.length} / ${bagMax()} items${S.sig?` · ${S.sig} Abyss Sigils`:''}</span></div>${gemCount()?`<button class="card pad townb" style="width:100%;margin-bottom:12px" data-a="view" data-v="gems">${gdot(Object.keys(S.gems).find(k=>S.gems[k]>0),24)}<span><b>Gem pouch: ${gemCount()} gems</b><span class="soft">Socket them at Grizelda's Gem Grinder</span></span></button>`:''}
+ return`${dunBanner()}<div class="ph"><h1>Bag</h1><span class="soft">${S.bag.length} / ${bagMax()} items${S.sig?` · ${S.sig} Abyss Sigils`:''}</span></div>${mailH()}${gemCount()?`<button class="card pad townb" style="width:100%;margin-bottom:12px" data-a="view" data-v="gems">${gdot(Object.keys(S.gems).find(k=>S.gems[k]>0),24)}<span><b>Gem pouch: ${gemCount()} gem${gemCount()===1?'':'s'}</b><span class="soft">Socket them at Grizelda's Gem Grinder</span></span></button>`:''}
  <div class="tools"><div class="chipsrow">${fl.map(([k,n])=>`<button data-a="tab" data-v="bagF:${k}" aria-pressed="${f===k}">${n}</button>`).join('')}</div>
  ${f!=='pot'?`<select data-c="bagS" aria-label="Sort items"><option value="rarity" ${so==='rarity'?'selected':''}>Sort: rarity</option><option value="level" ${so==='level'?'selected':''}>Sort: item level</option><option value="value" ${so==='value'?'selected':''}>Sort: value</option></select>`:''}</div>${f!=='pot'?bulkH('sell'):''}
  ${f==='all'||f==='pot'?(cs.length?`<div class="list" style="margin-bottom:12px">${cs.map(k=>`<div class="it"><div class="ith"><div class="itb">${ico(k)}<span><b>${CONS[k].n} ×${S.cons[k]}</b><span class="soft">${CONS[k].d}</span></span></div><button class="btn sm" data-a="use" data-v="${k}">Use</button></div></div>`).join('')}</div>`:f==='pot'?'<div class="card empty">No potions. Gerald sells them.</div>':''):''}
- ${f!=='pot'?(g.length?`<div class="list">${g.map(it=>itemRow(it,{quick:`<button class="btn sm pri" data-a="eq" data-v="${it.id}" ${canEq(it)?'':'disabled'}>Equip</button>`,more:`<button class="btn sm" data-a="sell" data-v="${it.id}">Sell for ${it.v}</button><button class="btn sm" data-a="salv" data-v="${it.id}">Salvage · +${salv(it)} scrap</button><button class="btn sm" data-a="fopen" data-v="${it.id}">Enhance</button><button class="btn sm" data-a="stash" data-v="${it.id}">Move to stash</button>${crafts(it)}`},`<div>${cmp(it)}</div>`)).join('')}</div>`:'<div class="card empty">Nothing here yet. Monsters drop gear; Champions and bosses drop more, and better.</div>'):''}`}
+ ${f!=='pot'?(g.length?`<div class="list">${g.map(it=>itemRow(it,{quick:`${dTag(it)}<button class="btn sm pri" data-a="eq" data-v="${it.id}" ${canEq(it)?'':'disabled'}>Equip</button>`,more:`<button class="btn sm" data-a="sell" data-v="${it.id}">Sell for ${it.v}</button><button class="btn sm" data-a="salv" data-v="${it.id}">Salvage · +${salv(it)} scrap</button><button class="btn sm" data-a="fopen" data-v="${it.id}">Enhance</button><button class="btn sm" data-a="stash" data-v="${it.id}">Move to stash</button>${crafts(it)}`},`<div>${cmp(it)}</div>`)).join('')}</div>`:'<div class="card empty">Nothing here yet. Monsters drop gear; Champions and bosses drop more, and better.</div>'):''}`}
 
 function shopH(){const tab=S.shopTab||'sup',rc=50+S.lv*25;
- return`<div class="ph"><h1>Gerald's Discount Everything</h1><div class="seg"><button data-a="tab" data-v="shopTab:sup" aria-pressed="${tab==='sup'}">Supplies</button><button data-a="tab" data-v="shopTab:gear" aria-pressed="${tab==='gear'}">Gear · ${S.stock.length}</button><button data-a="tab" data-v="shopTab:aby" aria-pressed="${tab==='aby'}">Abyssal</button></div></div>
+ return`<div class="ph"><h1>Gerald's Discount Everything</h1><div class="seg"><button data-a="tab" data-v="shopTab:sup" aria-pressed="${tab==='sup'}">Supplies</button><button data-a="tab" data-v="shopTab:gear" aria-pressed="${tab==='gear'}">Gear · ${S.stock.length}</button>${S.sig||S.lv>=ABYLV?`<button data-a="tab" data-v="shopTab:aby" aria-pressed="${tab==='aby'}">Abyssal</button>`:''}</div></div>
  <p class="soft" style="margin:-6px 0 14px">${pick(GER)} New gear every day.</p>
  ${tab==='aby'?abyShopH():tab==='sup'?`<div class="list">${Object.keys(CONS).filter(k=>!CONS[k].tok).map(k=>`<div class="it"><div class="ith"><div class="itb">${ico(k)}<span><b>${CONS[k].n}</b><span class="soft">${CONS[k].d} You own ${S.cons[k]||0}.</span></span></div><button class="btn sm pri" data-a="buyc" data-v="${k}" ${S.btn<CONS[k].p?'disabled':''}>${ic('coin')}${CONS[k].p}</button></div></div>`).join('')}
  <div class="it"><div class="ith"><div class="itb">${ico('broth')}<span><b>Forgetting Broth</b><span class="soft">Refunds every stat and skill point so you can rebuild.</span></span></div><button class="btn sm" data-a="respec" ${S.btn<rc?'disabled':''}>${ic('coin')}${rc}</button></div></div></div>`
- :S.stock.length?`<div class="list">${S.stock.map(it=>itemRow(it,{quick:`<button class="btn sm pri" data-a="buyg" data-v="${it.id}" ${S.btn<it.v*3?'disabled':''}>${ic('coin')}${it.v*3}</button>`},`<div>${cmp(it)}</div>`)).join('')}</div>`:'<div class="card empty">Sold out. Gerald restocks when you sleep.</div>'}`}
+ :S.stock.length?`<div class="list">${S.stock.map(it=>itemRow(it,{quick:`${dTag(it)}<button class="btn sm pri" data-a="buyg" data-v="${it.id}" ${S.btn<it.v*3?'disabled':''}>${ic('coin')}${it.v*3}</button>`},`<div>${cmp(it)}</div>`)).join('')}</div>`:'<div class="card empty">Sold out. Gerald restocks when you sleep.</div>'}`}
 
 function modH(){const t=(k,n,d)=>`<div class="sw"><div><b>${n}</b><div class="soft">${d}</div></div><button class="tog" data-a="mtog" data-v="${k}" aria-pressed="${!!S.mod[k]}" aria-label="${n}"></button></div>`,ch=`<svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true">${IC.chev}</svg>`;
  return`<div class="ph"><h1>Moderator</h1><span class="soft">Only you can see this. It checks with Claude that you own the game.</span></div>
@@ -2088,9 +2226,10 @@ function mainH(){if(!S||creating)return createH();
  return mapH()}
 function render(){
  if(S&&!['fight','nc'].includes(S.view)&&S.log.length){toast(S.log.join(''));S.log=[]}
+ const ae=document.activeElement,fk=ae&&ae.dataset&&ae.dataset.a&&ae!==document.body?[ae.dataset.a,ae.dataset.v]:null;
  const ci=document.getElementById('chatin'),cv=ci?ci.value:'',cf=ci&&document.activeElement===ci,fd=document.getElementById('feed'),atB=!fd||fd.scrollHeight-fd.scrollTop-fd.clientHeight<40;
  const has=S&&!creating;document.getElementById('top').innerHTML=topH(!has);document.getElementById('nav').innerHTML=has?navH():'';document.getElementById('nav').style.display=has?'':'none';
- document.querySelector('.app').style.gridTemplateColumns=has?'':'1fr';document.getElementById('main').innerHTML=mainH();
+ document.querySelector('.app').style.gridTemplateColumns=has?'':'1fr';document.getElementById('main').innerHTML=mainH();try{tipsCheck();streakCheck()}catch(e){}if(fk){const el=[...document.querySelectorAll('[data-a]')].find(e=>e.dataset.a===fk[0]&&e.dataset.v===fk[1]);if(el)try{el.focus({preventScroll:true})}catch(e){}}
  autoSched();setPresence();{const c2=document.getElementById('chatin');if(c2){c2.value=cv;if(cf)c2.focus()}const f2=document.getElementById('feed');if(f2&&atB)f2.scrollTop=f2.scrollHeight}const lg=document.getElementById('log');if(lg)lg.scrollTop=lg.scrollHeight;
  saveRos()}
 
@@ -2118,7 +2257,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');
  if(a==='view'&&v==='map'&&S.view==='map'){if(S.loc)S.loc=null;else S.reg=null}
  if(a==='view'&&v==='flea')setTimeout(fleaLoad,0);
  if(a==='view'){S.view=v;S.fight=null;openItem=null;S.log=[]}
- if(a==='tab'){const[k,val]=v.split(':');S[k]=val;openItem=null}
+ if(a==='tab'){const[k,val]=v.split(':');S[k]=val;openItem=null;if(k==='heroTab')S.view='hero'}
  if(a==='bagf'){S.view='bag';S.bagF=v}
  if(a==='exp'){openItem=openItem===v?null:v}
  if(a==='go'){S.log=[];const[z,sb]=v.split(':');adventure(z,sb||undefined)}
@@ -2128,10 +2267,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');
  if(a==='locback'){S.loc=null}
  if(a==='townpets'){S.view='hero';S.heroTab='pets'}
  if(a==='act'){const dd=b.closest('details');if(dd)dd.open=false;act(v)}
- if(a==='nc'&&!S.nc.done){S.log=[`<p>${NC[S.nc.z][S.nc.i].o[+v][1]()}</p>`];S.nc.done=true}
+ if(a==='nc'&&!S.nc.done){S.log=[`<p>${ncRun(NC[S.nc.z][S.nc.i].o[+v][1])}</p>`];S.nc.done=true}
  if(a==='dun'){const sel=b.closest('.drow'),di=sel?+sel.querySelector('select').value:(S.dun?S.dun.di:0);enterDun(v,di)}
  if(a==='deeper'){nextRoom()}
  if(a==='leave'){S.dun=null;S.view='map';S.fight=null;S.log=['<p>You climb back out into the daylight.</p>']}
+ if(a==='sleep'&&((S.fight&&!S.fight.over)||S.dun)){toast(S.dun?'<p>You can\'t sleep in the middle of a dungeon. The monsters would draw on your face. Finish it or flee first.</p>':'<p>You can\'t sleep in the middle of a fight. Your opponent finds this rude.</p>');return}
  if(a==='sleep'){setTimeout(publishMe,500);cntInc('slept',1);S.dun=null;S.day++;S.rest={day:S.day,h:S.home||0};S.adv=maxAdv()+home().adv;restock();const d=D();S.hp=d.hp;S.mp=d.mp;if(['fight','nc'].includes(S.view))S.view='map';S.fight=null;S.log=[`<p>${pick(DREAM)}</p><p>Day ${S.day}: you sleep in your ${home().n.toLowerCase()} and wake with full HP and MP${home().xp?`, and the Well Rested bonus (+${home().xp}% XP${home().mf?`, +${home().mf}% magic find`:''})`:''}. Gerald has new stock.</p>`];if(S.view==='map'&&S.loc==='camp')toast(`<p>Day ${S.day}. ${S.adv} adventures. Well slept.</p>`)}
  if(a==='buildhome'){const nx=HOMES[(S.home||0)+1];if(nx&&(S.btn>=nx.c||isMod)&&((S.sig||0)>=(nx.sig||0)||isMod)){if(!isMod){S.btn-=nx.c;if(nx.sig)S.sig-=nx.sig}S.home=(S.home||0)+1;toast(`<p class="good">You built a ${nx.n}! It will count from your next night's sleep.</p>`)}}
  if(a==='cook'&&(S.cons.soup||0)>=3){S.cons.soup-=3;S.cons.stew=(S.cons.stew||0)+1;toast('<p>Three soups become one Hearty Stew. Something in it is now larger.</p>')}
@@ -2139,10 +2279,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');
  if(['fsel','fbuys','salv','salvj','fenh'].includes(a)){forgeAct(a,v);if(a==='salv'&&S.view==='bag')S.log=[]}
  if(a==='gopen'){S.view='gems';S.gemTab='gear';S.gsel=v;S.fight=null;S.log=[]}
  if(['gearf','autoeq'].includes(a))gearAct(a,v);
- if(['emsplit','emglue','emb'].includes(a))empAct(a,v);
+ if(['emsplit','emglue','emb','curator'].includes(a))empAct(a,v);
  if(['renm','renmgo','renmok'].includes(a))renameAct(a);
  if(a==='mobbuy')mobBuy(v);
  if(['bulkask','bulkno','bulkgo'].includes(a))bulkAct(a,v);
+ if(['mtake','msell','mtakeall','msellall'].includes(a))mailAct(a,v);
+ if(a==='tskip'&&S.talk){const T=S.talk;let j=T.i+1;while(j<T.s.length-1&&Array.isArray(T.s[j]))j++;T.i=j;T.reply=null}
  if(['gsel','gbuy','gfuse','gins','gpop','gpops','gdrill'].includes(a)){S.gems=S.gems||{};gemAct(a,v)}
  if(a==='townv'){const[vw,tb]=v.split(':');S.view=vw;S.storyTab=tb;S.fight=null;S.log=[]}
  if(a==='fbuy'){fleaBuy(+v);return}
@@ -2153,11 +2295,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');
  if(a==='stat'&&S.sp>0){S.st[v]++;S.sp--}
  if(a==='stat5'&&S.sp>=5){S.st[v]+=5;S.sp-=5}
  if(a==='learn'&&hc('oneskill')){const s=SK[S.cls].find(x=>x.id===v);if(s&&s.t==='a'&&SK[S.cls].some(x=>x.t==='a'&&x.id!==v&&rk(x.id))){S.log=['<p>One Trick Pony: you already have your one active skill this run.</p>'];render();return}}
- if(a==='learn'&&S.skp>0){S.sk[v]=rk(v)+1;S.skp--;clamp()}
+ if(a==='learn'&&S.skp>0){const s=SK[S.cls].find(x=>x.id===v),rq=s&&s.req&&SK[S.cls].find(x=>x.id===s.req);if(s&&rk(v)<MAXRK&&(S.lv>=s.lv||isMod)&&(!rq||rk(rq.id))){S.sk[v]=rk(v)+1;S.skp--;clamp()}}
  if(a==='use'&&hc('nopot')){S.log=['<p>Soupless: no potions this run.</p>'];render();return}
- if(a==='use'&&S.cons[v]){S.cons[v]--;heal(CONS[v].hp||0,CONS[v].mp||0);S.log=[`<p>You consume the ${CONS[v].n}. ${CONS[v].d}</p>`]}
+ if(a==='use'&&S.cons[v]&&CONS[v].dmg){toast('<p>Molotov Muffins are for throwing at enemies, in a fight. Eating one would be a short and memorable lunch.</p>')}
+ else if(a==='use'&&S.cons[v]){S.cons[v]--;consHeal(v);S.log=[`<p>You consume the ${CONS[v].n}. ${CONS[v].d}</p>`]}
  if(a==='eq'){const i=fi(v);if(i>=0&&canEq(S.bag[i])){const it=S.bag[i];const sb0=gearFx(S.eq).setN;setTimeout(()=>powerUp(it,sb0),60);const sk=slotFor(it);S.bag.splice(i,1);if(S.eq[sk])S.bag.push(S.eq[sk]);S.eq[sk]=it;clamp();openItem=null;S.log=[`<p>Equipped ${nm(it)}.</p>`]}}
- if(a==='uneq'&&S.eq[v]){if(S.bag.length<bagMax()){S.bag.push(S.eq[v]);S.eq[v]=null;clamp()}else S.log=['<p>Your bag is full.</p>']}
+ if(a==='uneq'&&S.eq[v]){if(S.bag.length<bagMax()-((S.eq[v].mods&&S.eq[v].mods.bag)||0)){S.bag.push(S.eq[v]);S.eq[v]=null;clamp()}else S.log=['<p>Your bag is too full to take that off'+((S.eq[v].mods&&S.eq[v].mods.bag)?' (it\'s holding '+S.eq[v].mods.bag+' slots of your stuff)':'')+'.</p>']}
  if(a==='sell'){const i=fi(v);if(i>=0){cntInc('sold',1);gemsBack(S.bag[i]);S.btn+=S.bag[i].v;S.log=[`<p>Gerald buys ${nm(S.bag[i])} for ${S.bag[i].v} buttons.</p>`];S.bag.splice(i,1);openItem=null}}
  if(a==='sellj'){let t=0,n=0;S.bag=S.bag.filter(x=>{if(x.r==='normal'||x.r==='magic'){gemsBack(x);t+=x.v;n++;return false}return true});cntInc('sold',n);S.btn+=t;S.log=[`<p>Sold ${n} items for ${t} buttons.</p>`]}
  if(['buyc','buyg','cache','respec'].includes(a)&&hc('hardcore')){S.log=['<p>Hardcore: Gerald pretends not to see you.</p>'];render();return}
@@ -2219,7 +2362,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');
   if(a==='mclr'){S.bag=[];S.log=['<p>Bag emptied.</p>']}
   if(a==='mspawn'){const sl=document.getElementById('ms').value,r=document.getElementById('mr').value,il=Math.max(1,Math.min(60,parseInt(document.getElementById('mi').value)||1)),n=Math.max(1,Math.min(50,parseInt(document.getElementById('mn').value)||1));const got=[];for(let i=0;i<n;i++){const it=genItem(il,0,r,sl==='any'?null:sl,true);if(addItem(it))got.push(nm(it))}S.log=[`<p>Spawned ${got.join(', ')||'nothing: your bag is full'}.</p>`]}
  }
- render();if(['go','nc','start','dun','deeper','view','tab'].includes(a))window.scrollTo({top:0})
+ const y0=window.scrollY;render();if(['go','nc','start','dun','deeper','view','tab','reg','regback','loc','locback','goto'].includes(a))window.scrollTo({top:0});else if(['eq','uneq','sell','salv','stash','gearf','autoeq','bulkgo','mtake','msell','lock'].includes(a))window.scrollTo({top:y0})
 });
 render();
 (async()=>{try{const u=window.claude&&await window.claude.use('user');isMod=!!(u&&await u.isOwner())}catch(e){isMod=false}if(isMod)render()})();
