@@ -281,6 +281,17 @@ button.dslot{cursor:pointer;border-style:dashed;align-content:center}
 .r-b-magic{border-color:light-dark(#9fb0f5,#3e4f9a)}.r-b-rare{border-color:light-dark(#e6c45c,#8a7320)}.r-b-set{border-color:light-dark(#7fd398,#2f7a45);box-shadow:0 0 12px light-dark(#7fd39855,#62e08333)}.r-b-unique{border-color:light-dark(#f0a24f,#b8701f);box-shadow:0 0 14px light-dark(#f0a24f66,#f0a24f40)}
 @media(max-width:520px){.pwl{display:none}}
 @media(max-width:720px){.dgrid{grid-template-columns:1fr 1fr}.dmid{grid-column:1/-1;order:-1}.dcol{display:contents}.dslot{min-height:0}}
+.r-ultra{color:light-dark(#c2185b,#ff7ad9);text-shadow:0 0 10px light-dark(#ff7ad955,#ff7ad966)}
+.r-b-ultra{border-color:light-dark(#ff7ad9,#c2185b);box-shadow:0 0 16px light-dark(#ff7ad966,#ff7ad94d)}
+@media(prefers-reduced-motion:no-preference){.r-ultra{background:linear-gradient(90deg,#ff7ad9,#ffd84a,#62e083,#8fa8ff,#ff7ad9);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ultra 6s linear infinite;text-shadow:none}@keyframes ultra{to{background-position:300% 0}}}
+.dslot{min-height:0;padding:8px 10px;gap:2px;cursor:pointer}.dslot b{font-size:14px;line-height:1.2}.dslot .soft{font-size:12.5px}
+button.dslot{border-style:solid}button.dslot.empty{border-style:dashed}
+.dcol{gap:8px;align-content:start}
+.selp{display:grid;gap:6px}
+.mobst{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:14px}
+.dcase{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.dc{border:1px dashed var(--line);border-radius:12px;padding:10px;display:grid;justify-items:center;text-align:center;gap:4px;background:var(--sunk);font-size:13.5px}.dc.on{border-style:solid;border-color:light-dark(#ff7ad9,#c2185b)}.dc .ico{width:30px;height:30px}
+.rename{margin:0 0 12px}.rename input{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -291,7 +302,7 @@ button.dslot{cursor:pointer;border-style:dashed;align-content:center}
 <script>
 // Online mode: Supabase accounts, saves, arena, chat and crier, shaped like the capabilities the game already uses.
 (function(){
-const SB_URL='https://crtzczfsftlvwnwmzxba.supabase.co',SB_KEY='sb_publishable_9VDfrCvpjxOJYwSt2Z-74g_5jD3KeiQ',VERSION='1796358632';
+const SB_URL='https://crtzczfsftlvwnwmzxba.supabase.co',SB_KEY='sb_publishable_9VDfrCvpjxOJYwSt2Z-74g_5jD3KeiQ',VERSION='1796362831';
 let sb=null,UID=null,EMAIL='',REV=0;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

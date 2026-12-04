@@ -127,16 +127,22 @@ Object.assign(SK,{
 const MAXRK=20;
 const er=r=>r<=5?r:5+(r-5)/3;
 const rnd=s=>String(s).replace(/\d+\.\d+/g,x=>String(Math.round(+x)));
-const ML={brawn:' Brawn',weird:' Weird',sass:' Sass',gum:' Gumption',all:' to all stats',armor:' armor',dmg:' damage',dmgP:'% damage',spellP:'% spell and verbal damage',hp:' max HP',hpP:'% max HP',mp:' max MP',crit:'% crit chance',dodge:'% dodge',mf:'% magic find',gf:'% buttons found',ls:'% life steal',hpr:' HP per round',mpr:' MP per round',refl:'% damage reflected',dbl:'% chance to act twice'};
+const ML={bag:' bag slots',brawn:' Brawn',weird:' Weird',sass:' Sass',gum:' Gumption',all:' to all stats',armor:' armor',dmg:' damage',dmgP:'% damage',spellP:'% spell and verbal damage',hp:' max HP',hpP:'% max HP',mp:' max MP',crit:'% crit chance',dodge:'% dodge',mf:'% magic find',gf:'% buttons found',ls:'% life steal',hpr:' HP per round',mpr:' MP per round',refl:'% damage reflected',dbl:'% chance to act twice'};
 const fm=(k,v)=>`${v>0?'+':''}${v}${ML[k]}`;
-const SLOTN={weapon:'Weapon',head:'Hat',body:'Body',trinket:'Trinket'};
-const RL={normal:'Common',magic:'Magic',rare:'Rare',set:'Set',unique:'Legendary'};
-const RORD={unique:0,set:1,rare:2,magic:3,normal:4};
+const SLOTN={weapon:'Weapon',offhand:'Off-hand',head:'Hat',body:'Body',legs:'Pants',neck:'Necklace',ear:'Earrings',ring:'Ring',ring1:'Ring',ring2:'Ring',trinket:'Trinket'};
+const JEWEL=['trinket','neck','ear','ring'];
+const RL={normal:'Common',magic:'Magic',rare:'Rare',set:'Set',unique:'Legendary',ultra:'Ultra Rare'};
+const RORD={ultra:-1,unique:0,set:1,rare:2,magic:3,normal:4};
 const BASES={
  weapon:[['Rusty Ladle',1,[2,5]],['Umbrella',3,[3,8]],['Rolling Pin',6,[5,11]],['Office Stapler',9,[7,14]],['War Baguette',12,[10,19]],['Enchanted Spatula',18,[16,28]],['Cleaver of Reckoning',25,[24,40]]],
  head:[['Colander',1,2],['Tinfoil Hat',3,4],['Traffic Cone',6,7],['Saucepan Helm',10,11],['Wok Helm',16,16],['Dutch Oven Helm',24,22]],
  body:[['Bathrobe',1,3],['Cardigan',4,6],['Chainmail Onesie',7,10],['Plate Apron',11,15],['Quilted Fortress',16,21],['Oven-Mitt Mail',24,30]],
- trinket:[['Lucky Pebble',1,0],['Rubber Duck',4,0],['Novelty Mug',8,0],['Golden Whisk Charm',15,0]]
+ trinket:[['Lucky Pebble',1,0],['Rubber Duck',4,0],['Novelty Mug',8,0],['Golden Whisk Charm',15,0]],
+ offhand:[['Pot Lid',1,2],['Grimoire of Grocery Lists',4,0,{spellP:8,mp:6}],['Barn Door Shield',7,7],['Lantern of Mild Dread',11,0,{spellP:14,mpr:1}],['Tower Shield (a Door)',16,14],['Tome of Forbidden Recipes',22,0,{spellP:25,mp:20}]],
+ legs:[['Sweatpants',1,2],['Corduroys of Silence',4,4],['Chainmail Culottes',8,8],['Leather Lederhosen',12,11],['Plate Pantaloons',17,16],['Trousers of Tremendous Girth',24,22]],
+ neck:[['Shoelace Necklace',1,0,{hp:5}],['Bottlecap Pendant',5,0,{hp:10}],['Locket of Somebody Else',10,0,{hp:18}],['Amulet of Mild Warding',18,0,{hp:28,armor:4}]],
+ ear:[['Clip-on Earring',1,0,{crit:1}],['Fishhook Earring',6,0,{crit:2}],['Bone Stud',12,0,{crit:3,dodge:1}],['Hoop of Holding',20,0,{crit:4,dodge:2}]],
+ ring:[['Curtain Ring',1,0,{dmg:1}],['Onion Ring (Stale)',5,0,{hp:8}],['Mood Ring',10,0,{mp:8}],['Signet of Minor Nobility',18,0,{dmg:4}]]
 };
 const c2=l=>Math.ceil(l/2),c3=l=>Math.ceil(l/3);
 const AFX=[
@@ -146,7 +152,7 @@ const AFX=[
  ['s','of Dodging','dodge',l=>[2,3+c3(l)]],['s','of Crits','crit',l=>[2,3+c3(l)]],['s','of the Nap','hp',l=>[5,8+l*3]],['s','of Regrowth','hpr',l=>[1,1+Math.ceil(l/4)]]
 ];
 const RN1=['Grim','Soggy','Doom','Spite','Gravy','Brine','Moth','Crumb','Woe','Dread','Tepid','Grudge'];
-const RN2={weapon:['Ladle','Whack','Bonk','Spoon'],head:['Lid','Crown','Dome','Hood'],body:['Wrap','Shell','Coat','Robe'],trinket:['Charm','Doodad','Bauble','Trinket']};
+const RN2={weapon:['Ladle','Whack','Bonk','Spoon'],head:['Lid','Crown','Dome','Hood'],body:['Wrap','Shell','Coat','Robe'],trinket:['Charm','Doodad','Bauble','Trinket'],offhand:['Lid','Tome','Shield','Lantern'],legs:['Britches','Trousers','Slacks','Pantaloons'],neck:['Choker','Locket','Noose','Pendant'],ear:['Stud','Hoop','Dangle','Earwig'],ring:['Loop','Band','Signet','Knuckle']};
 const SETS={
  gerald:{n:"Gerald's Retail Regalia",items:[{slot:'head',base:'Visor',name:"Gerald's Visor",lv:2,armor:4,mods:{sass:3,gf:15}},{slot:'body',base:'Vest',name:"Gerald's Vest",lv:2,armor:6,mods:{gum:4}},{slot:'trinket',base:'Name Tag',name:"Gerald's Name Tag",lv:2,mods:{mf:15}}],bon:{2:{gf:30,mf:20},3:{all:4,dodge:8}}},
  laundry:{n:'Laundry Day',items:[{slot:'trinket',base:'Sock',name:'Mismatched Sock',lv:3,mods:{hpr:1,gum:3}},{slot:'body',base:'Bathrobe',name:'Damp Bathrobe',lv:3,armor:5,mods:{hp:20}}],bon:{2:{hp:40,hpr:3,refl:10}}},
@@ -197,14 +203,15 @@ const NC={
 };
 const MAXADV=30,VER=2;
 let S=null,L=[],isMod=false;
-const bagMax=()=>isMod?500:40+perk('bag')*10;
+const bagMax=()=>isMod?500:40+perk('bag')*10+eqBag();
+const eqBag=()=>{let n=0;if(S&&S.eq)for(const k in S.eq){const it=S.eq[k];if(it&&it.mods&&it.mods.bag)n+=it.mods.bag}return n};
 const M=k=>isMod&&S.mod&&S.mod[k];
-const canEq=it=>!(hc('naked')&&(it.slot==='head'||it.slot==='body'))&&(isMod||S.lv>=it.req);
+const canEq=it=>!(hc('naked')&&(it.slot==='head'||it.slot==='body'||it.slot==='legs'))&&(isMod||S.lv>=it.req);
 const has=(f,x)=>f.spc===x||(f.aff||[]).includes(x);
 const xpNeed=()=>Math.round(22*S.lv**2.1+20);
 const rk=id=>S.sk[id]||0;
 const nm=it=>`<b class="r-${it.r}">${enm(it)}</b>`;
-function fresh(name,cls){S={ver:VER,name,cls,lv:1,xp:0,st:{...CLS[cls].base},sp:0,skp:1,sk:{},hp:1,mp:1,btn:25,adv:MAXADV,day:1,cons:{soup:3},bag:[],eq:{weapon:null,head:null,body:null,trinket:null},key:false,taxFights:0,clears:{},mod:{},dun:null,won:false,view:'map',fight:null,nc:null,log:[],stock:[]};
+function fresh(name,cls){S={ver:VER,name,cls,lv:1,xp:0,st:{...CLS[cls].base},sp:0,skp:1,sk:{},hp:1,mp:1,btn:25,adv:MAXADV,day:1,cons:{soup:3},bag:[],eq:{weapon:null,offhand:null,head:null,body:null,legs:null,neck:null,ear:null,ring1:null,ring2:null,trinket:null},key:false,taxFights:0,clears:{},mod:{},dun:null,won:false,view:'map',fight:null,nc:null,log:[],stock:[]};
  S.eq.weapon=mk({slot:'weapon',base:'Rusty Ladle',name:'Rusty Ladle',r:'normal',ilvl:1,req:1,min:2,max:5,mods:{}});restock();const d=D();S.hp=d.hp;S.mp=d.mp}
 function mods(){const m={},add=o=>{for(const k in o)m[k]=(m[k]||0)+o[k]},cnt={};
  for(const s in S.eq){const it=S.eq[s];if(!it)continue;add(it.mods||{});if(it.gems&&it.gems.length)add(gemMods(it));if(it.armor)add({armor:it.armor});if(it.set)cnt[it.set]=(cnt[it.set]||0)+1}
@@ -224,19 +231,20 @@ function clamp(){const d=D();S.hp=Math.min(S.hp,d.hp);S.mp=Math.min(S.mp,d.mp)}
 function gainXP(n){if(S.lv>=LVCAP){S.xp=0;return''}n=Math.round(n*(1+perk('xp')*.03+(rested()?home().xp/100:0)));S.xp+=n;let out='';while(S.lv<LVCAP&&S.xp>=xpNeed()){S.xp-=xpNeed();S.lv++;S.sp+=5;S.skp++;const d=D();S.hp=d.hp;S.mp=d.mp;out+=`<p class="good">Level up! You are now level ${S.lv}. ${pick(LVL)} You gain 5 stat points and 1 skill point.</p>`}if(S.lv>=LVCAP){S.xp=0;out+=`<p class="r-unique"><b>Level ${LVCAP}! That's the cap.</b> The Reincarnation Clerk would like a word (⋯ → Ascension).</p>`}return out}
 
 // ---------- loot ----------
-function mk(it){if(!it.id)it.id=Math.random().toString(36).slice(2,10);if(it.sock==null&&it.slot)it.sock=sockRoll(it.r);if(!it.gems)it.gems=[];it.v=Math.round((4+it.ilvl*2)*{normal:1,magic:2.5,rare:5,set:8,unique:12}[it.r]);return it}
+function mk(it){if(!it.id)it.id=Math.random().toString(36).slice(2,10);if(it.sock==null&&it.slot)it.sock=sockRoll(it.r);if(!it.gems)it.gems=[];it.v=Math.round((4+it.ilvl*2)*{normal:1,magic:2.5,rare:5,set:8,unique:12,ultra:40}[it.r]);return it}
 function rollR(mf){const u=1.5*(1+mf/250),s=3*(1+mf/250),r=9*(1+mf/150),m=30*(1+mf/100);let x=Math.random()*(u+s+r+m+55);
  if((x-=u)<0)return'unique';if((x-=s)<0)return'set';if((x-=r)<0)return'rare';if((x-=m)<0)return'magic';return'normal'}
 function genItem(il,mf=0,rar,slot,all){rar=rar||rollR(mf);
  if(rar==='unique'){const p=UNQ.filter(u=>(all||(!u.dun&&u.lv<=il+3))&&(!slot||u.slot===slot));if(p.length){const u=pick(p);return mk({...u,r:'unique',ilvl:il,req:u.lv,mods:{...u.mods}})}rar='rare'}
  if(rar==='set'){const p=Object.entries(SETS).filter(([k,s])=>all||!s.dun).flatMap(([k,s])=>s.items.map(i=>({...i,set:k}))).filter(i=>(all||i.lv<=il+3)&&(!slot||i.slot===slot));if(p.length){const i=pick(p);return mk({...i,r:'set',ilvl:il,req:i.lv,mods:{...i.mods}})}rar='rare'}
- slot=slot||pick(['weapon','weapon','head','body','trinket']);if(slot==='trinket'&&rar==='normal')rar='magic';
+ slot=slot||pick(['weapon','weapon','weapon','head','head','body','body','trinket','offhand','offhand','legs','legs','neck','ear','ring','ring']);if(JEWEL.includes(slot)&&rar==='normal')rar='magic';
  const bs=BASES[slot].filter(b=>b[1]<=il),b=bs[Math.max(0,bs.length-1-R(0,1))];
  const it={slot,base:b[0],r:rar,ilvl:il,req:b[1],mods:{}};
  if(slot==='weapon'){it.min=b[2][0];it.max=b[2][1]}else if(b[2])it.armor=b[2];
+ if(b[3])for(const k in b[3])it.mods[k]=Math.round(b[3][k]*(1+(il-b[1])*.04));
  let n=rar==='magic'?R(1,2):rar==='rare'?R(3,5):0,pre=null,suf=null;const pool=AFX.slice();
  while(n>0&&pool.length){const a=pool.splice(R(0,pool.length-1),1)[0];if(rar==='magic'&&((a[0]==='p'&&pre)||(a[0]==='s'&&suf)))continue;
-  const[lo,hi]=a[3](il);it.mods[a[2]]=R(lo,hi);if(a[0]==='p')pre=pre||a[1];else suf=suf||a[1];n--}
+  const[lo,hi]=a[3](il);it.mods[a[2]]=(it.mods[a[2]]||0)+R(lo,hi);if(a[0]==='p')pre=pre||a[1];else suf=suf||a[1];n--}
  it.name=rar==='normal'?b[0]:rar==='magic'?[pre,b[0],suf].filter(Boolean).join(' '):pick(RN1)+' '+pick(RN2[slot]);
  if(rar==='rare')it.req=Math.max(b[1],il-2);
  return mk(it)}
@@ -249,6 +257,8 @@ function adventure(id,sub){const z=ZN.find(x=>x.id===id);if(!z)return;let sz=sub
  if(S.hp<=0){S.view='map';S.log=['<p>You are Beaten Up. Eat some soup or sleep it off.</p>'];return}
  if(!M('inf'))S.adv--;
  if(NC[id]&&Math.random()<.18){S.nc={z:id,i:R(0,NC[id].length-1),done:false};S.view='nc';return}
+ if(!z.boss&&!(sz&&sz.id==='hall')&&ultraRoll())return ultraFight(id,sz);
+ if(z.mob)return mobFight(z,sz);
  let f;
  if(z.boss){if(S.bossDay===S.day&&!isMod){S.adv++;S.view='map';return}S.bossDay=S.day}
  if(z.boss)f={n:'Grumblesnatch the Moderately Large',sp:'dragon',lv:10,hp:340+(S.won?S.lv*15:0),atk:20+(S.won?Math.round(S.lv*.8):0),xp:S.won?150:400,b:S.won?[40,80]:[200,300],spc:'boss',boss:1};
@@ -314,7 +324,7 @@ function hit(kind,mult,verb,o={}){const f=S.fight,d=D();
  return x}
 function act(a){const f=S.fight;if(!f||f.over)return;const d=D(),c=CLS[S.cls];L=[];f.round++;
  if(a==='atk'){hit('melee',1,pick(c.v));if(f.hp>0&&Math.random()*100<d.dbl){L.push('<p class="good">Encore! You go again.</p>');hit('melee',1,pick(c.v))}}
- else if(CONS[a]){if(!S.cons[a]||cur('nopot')||f.pvp||hc('nopot'))return;S.cons[a]--;heal(CONS[a].hp||0,CONS[a].mp||0);L.push(`<p>You consume ${CONS[a].n}. <span class="good">${CONS[a].d}</span></p>`)}
+ else if(CONS[a]){if(!S.cons[a]||cur('nopot')||f.pvp||hc('nopot'))return;S.cons[a]--;if(CONS[a].dmg){const x=Math.round((CONS[a].dmg+S.lv*6)*(R(85,115)/100));f.hp-=x;L.push(`<p>You throw a ${CONS[a].n}. It explodes for <span class="dmg">${x}</span> damage. Crumbs everywhere.</p>`)}else{heal(CONS[a].hp||0,CONS[a].mp||0);L.push(`<p>You consume ${CONS[a].n}. <span class="good">${CONS[a].d}</span></p>`)}}
  else if(a==='run'){if(!f.boss&&Math.random()<.4+d.st.sass*.01){f.over=true;L.push('<p>You run away, screaming in a dignified fashion.</p>');S.log=S.log.concat(L);return}L.push('<p>You try to run. Your legs refuse on principle. They have seen what you do with them.</p>')}
  else{const s=SK[S.cls].find(x=>x.id===a),r=rk(a);if(!s||!r||S.mp<mpc(s))return;S.mp-=mpc(s);const e=s.e(er(r));L.push(`<p>You use <b>${s.n}</b>!</p>`);
   if(e.hit){const x=hit(c.kind,e.hit,c.kind==='spell'?'blast':c.kind==='verbal'?'insult':'smash',e);
@@ -333,7 +343,8 @@ function enemy(d){const f=S.fight;if(cur('regen')&&f.hp>0&&f.hp<f.max){const h=M
  if(f.stun>0){f.stun--;L.push(`<p>${f.n} is stunned and stares into the middle distance.</p>`);return}
  if((f.spc==='heal'&&f.hp<f.max*.5&&Math.random()<.3)||(f.spc==='boss'&&f.hp<f.max*.3&&!f.healed)){const h=Math.round(f.max*.2);f.hp+=h;f.healed=1;L.push(`<p>${f.n} eats a snack and heals <span class="good">${h}</span>.</p>`);return}
  if(f.dboss&&!f.rage&&f.hp<f.max*.5){f.rage=1;f.atk=Math.round(f.atk*1.4);L.push(`<p class="dmg"><b>${f.n} becomes enraged!</b></p>`)}
- const n=((f.spc==='double'&&Math.random()<.25)||(f.spc==='boss'&&Math.random()<.3)||(has(f,'fast')&&Math.random()<.35))?2:1;if(n>1)L.push(`<p>${f.n} attacks twice!</p>`);
+ const mbn=f.mob?mobRound(f):0;if(f.ultra&&f.round>=6){f.over=true;L.push(`<p class="soft">${f.n} checks a pocket watch, sighs, and leaves. Whatever it was carrying, it took with it.</p>`);return}
+ const n=mbn||(((f.spc==='double'&&Math.random()<.25)||(f.spc==='boss'&&Math.random()<.3)||(has(f,'fast')&&Math.random()<.35))?2:1);if(n>1&&!f.mob)L.push(`<p>${f.n} attacks twice!</p>`);
  for(let i=0;i<n;i++){if(Math.random()*100<d.dodge){L.push(`<p>${fill(pick(DODGE),{n:f.n})}</p>`);continue}
   let x=f.atk*R(80,120)/100*(f.weak?.75:1)*(has(f,'fire')?1.3:1)*(1-d.red);if(f.shield)x*=.5;x=Math.max(1,Math.round(x));if(M('god'))x=0;
   if(f.absorb){const ab=Math.min(f.absorb,x);f.absorb-=ab;x-=ab;if(ab)L.push(`<p class="soft">Your shelter absorbs ${ab}.</p>`)}
@@ -345,9 +356,9 @@ function enemy(d){const f=S.fight;if(cur('regen')&&f.hp>0&&f.hp<f.max){const h=M
 function win(){if(S.fight.pvp)return pvpEnd(true);const f=S.fight,d=D();f.over=true;f.hp=0;const b=Math.round(R(...f.b)*(1+d.gf/100));S.btn+=b;
  if(S.lv>f.lv+3)f.xp=Math.max(1,Math.round(f.xp*Math.max(.1,1-(S.lv-f.lv-3)*.15)));
  L.push(`<p>${fill(pick(KILL),{n:f.n})}</p><p class="good">You gain ${f.xp} XP and ${b} buttons.</p>`);
- storyKill(f);bountyKill(f);
+ storyKill(f);bountyKill(f);if(f.mob||f.marge)mobWin(f,d);if(f.ultra)ultraWin(f);
  if(f.dun){dunLoot(f,d)}else{
- const drops=f.boss?3:f.elite?(Math.random()<.8?1:0)+(Math.random()<.3?1:0):(Math.random()<.35?1:0);
+ const drops=f.mob||f.ultra||f.marge?0:f.boss?3:f.elite?(Math.random()<.8?1:0)+(Math.random()<.3?1:0):(Math.random()<.35?1:0);
  for(let i=0;i<drops;i++){const it=f.boss&&i===0&&!S.won?mk({...UNQ[5],r:'unique',ilvl:10,req:9,mods:{...UNQ[5].mods}}):genItem(f.lv,d.mf+(f.elite?100:0)+(f.boss?200:0)+(f.mfb||0));
   L.push(addItem(it)?`<p>It drops ${nm(it)}! <span class="soft">${RL[it.r]} ${SLOTN[it.slot].toLowerCase()}</span></p>`:`<p class="soft">It drops ${nm(it)} but your bag is full.</p>`)}
  if(Math.random()<.2){const k=f.lv>=6?'stew':pick(['soup','grog']);S.cons[k]=(S.cons[k]||0)+1;L.push(`<p>It drops ${CONS[k].n}.</p>`)}
@@ -355,7 +366,7 @@ function win(){if(S.fight.pvp)return pvpEnd(true);const f=S.fight,d=D();f.over=t
  gemDrop(f);
  if(f.key&&Math.random()<f.key){S.key=true;L.push('<p class="r-unique"><b>It drops a Key Made of Spite! The Lair is open.</b></p>')}
  if(RUN){RUN.wins++;RUN.xp+=f.xp}petDrops(f);L.push(petXP(f.xp));L.push(gainXP(f.xp));
- if(f.boss&&!f.dun&&!S.won){S.won=true;L.push('<p class="good"><b>The Shire is saved! Mostly. The Endless Queue has opened for the truly dedicated.</b></p>')}
+ if(f.boss&&!f.dun&&!f.marge&&!S.won){S.won=true;L.push('<p class="good"><b>The Shire is saved! Mostly. The Endless Queue has opened for the truly dedicated.</b></p>')}
  S.log=S.log.concat(L)}
 function lose(){if(S.fight.pvp)return pvpEnd(false);const f=S.fight;S.hp=0;f.over=true;if(S.dun){S.dun.dead=1;L.push('<p class="dmg">You are dragged out of the dungeon by a passing janitor. The run is over.</p>')}const lost=Math.floor(S.btn*.1);S.btn-=lost;L.push(`<p class="dmg">${pick(DEATH)} You wake up Beaten Up, ${lost} buttons lighter.</p>`);S.log=S.log.concat(L)}
 
@@ -419,7 +430,7 @@ const CH=[
   done:[['gerald','Level 20. You\'re ready. Or as ready as anyone who fights geese for a living.'],['gerald','Take this. It\'s 40% off.'],['gerald','...I\'m joking. It\'s free. Tell no one. I have a reputation.']],r:{xp:2000,btn:1000,item:{r:'unique',il:20},cons:{stew:5}}},
  {t:'The Bottomless Pantry',g:'mayor',o:{t:'clear',d:'pantry'},go:'duns',sum:'Descend into the Bottomless Pantry and defeat the Soup Titan before he eats the Shire.',
   intro:[['mayor','I\'ve been briefed! By Gerald! I\'m furious! And hungry! Mostly hungry!'],['mayor','Go down to the Bottomless Pantry, defeat this Soup Titan, and save the Shire. And bring back lunch.'],{c:[['Any words of wisdom?','Yes. Never trust a man in a visor. Except Gerald. And me, on Thursdays.'],['Will there be a reward?','A parade! In your honor! It will be very small, and mostly geese.']]}],
-  done:[['mayor','You did it! The Titan is defeated! The soup is safe! And Gerald is giving everyone a five percent discount!'],['gerald','Three percent.'],['mayor','Three percent! HOORAY!'],['mayor','The Shire owes you everything. We can\'t pay you that, but here\'s a little something. And the parade is at noon. The geese are already rehearsing.'],['mayor','THE END. (The geese are still out there. They\'re always out there.)']],r:{xp:5000,btn:5000,item:{r:'unique',il:25},sp:10}}
+  done:[['mayor','You did it! The Titan is defeated! The soup is safe! And Gerald is giving everyone a five percent discount!'],['gerald','Three percent.'],['mayor','Three percent! HOORAY!'],['mayor','The Shire owes you everything. We can\'t pay you that, but here\'s a little something. And the parade is at noon. The geese are already rehearsing.'],['mayor','THE END. Probably. (Beneath the Shire, someone is painting a protest sign.)']],r:{xp:5000,btn:5000,item:{r:'unique',il:25},sp:10}}
 ];
 const SQ=[
  {id:'teeth',g:'puddle',t:'Geese Took My Teeth',lv:1,o:{t:'killm',m:'Goose with Opinions',n:6},go:'meadow',
@@ -450,7 +461,7 @@ const SQ=[
   offer:[['philo','I have stood in this queue for three hundred years. I have learned that the queue is life, and life is a queue.'],['philo','Defeat ten of my fellow queuers, so I may move up ten spaces. Closer to the counter. Closer to... myself.']],
   done:[['philo','Ten spaces closer. Closer to what? The counter. Or perhaps the counter was within me all along.'],['philo','Take this. I do not need it. I have enlightenment, and a very sore back.']],r:{xp:800,item:{r:'set',il:14}}}
 ];
-function story(){if(!S.story)S.story={mq:{ch:0,stage:'intro'},sq:{},cnt:{},qi:{},note:{}};return S.story}
+function story(){if(!S.story)S.story={mq:{ch:0,stage:'intro'},sq:{},cnt:{},qi:{},note:{}};const y=S.story;if(y.mq.stage==='end'&&y.mq.ch<CH.length)y.mq.stage='intro';return y}
 const baseName=f=>f.n.replace(/^(Champion |Queue-Hardened )+/,'');
 function prog(o,st){const y=story(),c=y.cnt,s0=st||0;switch(o.t){
  case'kill':return[Math.min(o.n,(c['z:'+o.z]||0)-s0),o.n];
@@ -463,15 +474,24 @@ function prog(o,st){const y=story(),c=y.cnt,s0=st||0;switch(o.t){
  case'anyclear':return[Object.values(S.clears).some(x=>x>0)?1:0,1];
  case'lvl':return[Math.min(S.lv,o.n),o.n];
  case'clearc':return[Math.min(o.n,(c['c:'+o.d]||0)-s0),o.n];
- case'abyssc':return[Math.min(o.n,(c.abyss||0)-s0),o.n]}return[0,1]}
-const okey=o=>o.t==='kill'?'z:'+o.z:o.t==='killm'?'m:'+o.m:o.t==='champ'?'champ':o.t==='clearc'?'c:'+o.d:o.t==='abyssc'?'abyss':null;
+ case'abyssc':return[Math.min(o.n,(c.abyss||0)-s0),o.n];
+ case'mobk':return[Math.min(o.n,(c.mobk||0)-s0),o.n];
+ case'mobf':return[Math.min(o.n,(c.mobf||0)-s0),o.n];
+ case'marge':return[Math.min(o.n,(c.marge||0)-s0),o.n];
+ case'cnt':return[Math.min(o.n,(c[o.k]||0)-s0),o.n];
+ case'mobstage':return[Math.min(o.n,typeof mobStage==='function'?mobStage():0),o.n];
+ case'equip':return[S.eq[o.s]?1:0,1];
+ case'rings':return[(S.eq.ring1?1:0)+(S.eq.ring2?1:0),2]}return[0,1]}
+const okey=o=>o.t==='kill'?'z:'+o.z:o.t==='killm'?'m:'+o.m:o.t==='champ'?'champ':o.t==='clearc'?'c:'+o.d:o.t==='abyssc'?'abyss':o.t==='mobk'?'mobk':o.t==='mobf'?'mobf':o.t==='marge'?'marge':o.t==='cnt'?o.k:null;
 const ready=(o,st)=>{const[a,b]=prog(o,st);return a>=b};
-function oText(o){switch(o.t){case'kill':return`Defeat ${o.n} monsters in ${zoneName(o.z)}`;case'killm':return`Defeat ${o.n} ${o.m}s`;case'champ':return`Defeat ${o.n} Champion monsters (anywhere outside dungeons)`;case'collect':return`Collect ${o.n>1?o.n+' ':''}${o.it} from ${o.m}s`;case'key':return'Get the Key Made of Spite from a Goblin Auditor';case'won':return'Defeat Grumblesnatch the Moderately Large';case'clear':return`Clear ${DUN.find(x=>x.id===o.d).n} on any difficulty`;case'anyclear':return'Clear any dungeon';case'lvl':return`Reach level ${o.n}`;case'clearc':return`Clear ${DUN.find(x=>x.id===o.d).n} (any difficulty)`;case'abyssc':return`Clear ${o.n} Abyss tier${o.n>1?'s':''}`}}
+const plu=m=>({'Goose with Opinions':'Geese with Opinions','Very Loud Man':'Very Loud Men','Grievance Goose':'Grievance Geese','Lint Golem':'Lint Golems'})[m]||m+'s';
+function oText(o){switch(o.t){case'kill':return`Defeat ${o.n} monsters in ${zoneName(o.z)}`;case'killm':return`Defeat ${o.n} ${plu(o.m)}`;case'champ':return`Defeat ${o.n} Champion monsters (anywhere outside dungeons)`;case'collect':return`Collect ${o.n>1?o.n+' ':''}${o.it} from ${plu(o.m)}`;case'key':return'Get the Key Made of Spite from a Goblin Auditor';case'won':return'Defeat Grumblesnatch the Moderately Large';case'clear':return`Clear ${DUN.find(x=>x.id===o.d).n} on any difficulty`;case'anyclear':return'Clear any dungeon';case'lvl':return`Reach level ${o.n}`;case'clearc':return`Clear ${DUN.find(x=>x.id===o.d).n} (any difficulty)`;case'abyssc':return`Clear ${o.n} Abyss tier${o.n>1?'s':''}`;case'mobk':return`Defeat ${o.n} mob members in Gutterborough`;case'mobf':return`Defeat ${o.n} whole mobs in Gutterborough`;case'marge':return'Defeat Big Marge in the Grievance Hall';case'mobstage':return`Raise Gutterborough's Unrest to stage ${o.n}`;case'cnt':return o.txt;case'equip':return`Wear something in your ${SLOTN[o.s]} slot`;case'rings':return'Wear a ring on each hand'}}
 function storyKill(f){const y=story(),c=y.cnt,bn=baseName(f),inc=k=>c[k]=(c[k]||0)+1;
- if(f.dun)return;inc('z:'+f.z);inc('m:'+bn);if(f.elite)inc('champ');
- for(const q of SQ){const s=y.sq[q.id];if(!s||s.state!=='active'||q.o.t!=='collect'||q.o.m!==bn)continue;const h=y.qi[q.o.it]||0;
-  if(h<q.o.n&&(Math.random()<q.o.ch||M('mf'))){y.qi[q.o.it]=h+1;L.push(`<p class="r-set">Quest item: ${q.o.it} (${h+1}/${q.o.n})</p>`)}}
+ if(f.dun)return;inc('z:'+f.z);if(!f.mob&&!f.ultra)inc('m:'+bn);if(f.elite&&!f.ultra)inc('champ');
+ if(!f.mob)collectFor(bn);
  storyCheck()}
+function collectFor(bn){const y=story();for(const q of SQ){const s=y.sq[q.id];if(!s||s.state!=='active'||q.o.t!=='collect'||q.o.m!==bn)continue;const h=y.qi[q.o.it]||0;
+  if(h<q.o.n&&(Math.random()<q.o.ch||M('mf'))){y.qi[q.o.it]=h+1;L.push(`<p class="r-set">Quest item: ${q.o.it} (${h+1}/${q.o.n})</p>`)}}}
 function storyCheck(){const y=story();
  const mc=CH[y.mq.ch];if(mc&&y.mq.stage==='active'&&ready(mc.o,y.mq.start)&&!y.note['m'+y.mq.ch]){y.note['m'+y.mq.ch]=1;L.push(`<p class="r-unique"><b>Main quest ready:</b> ${mc.t}. Talk to ${PPL[mc.g].n}.</p>`)}
  for(const q of SQ){const s=y.sq[q.id];if(s&&s.state==='active'&&ready(q.o,s.start)&&!y.note[q.id]){y.note[q.id]=1;L.push(`<p class="good"><b>Side quest ready:</b> ${q.t}. Talk to ${PPL[q.g].n}.</p>`)}}}
@@ -492,6 +512,7 @@ function startTalk(id){const y=story(),p=personState(id),mc=CH[y.mq.ch];let s,th
 function giveR(r){const o=[];if(r.xp)o.push(`<span class="good">+${r.xp} XP</span>`);if(r.btn){S.btn+=r.btn;o.push(`+${r.btn} buttons`)}
  if(r.sp){S.sp+=r.sp;o.push(`+${r.sp} stat points`)}if(r.skp){S.skp+=r.skp;o.push(`+${r.skp} skill point${r.skp>1?'s':''}`)}
  for(const k in r.cons||{}){S.cons[k]=(S.cons[k]||0)+r.cons[k];o.push(`${r.cons[k]} × ${CONS[k].n}`)}
+ if(r.tok){S.mob=S.mob||{k:0,tok:0,cyc:0};S.mob.tok+=r.tok;o.push(`+${r.tok} Grievance Tokens`)}if(r.thim){S.thim=(S.thim||0)+r.thim;o.push(`+${r.thim} Cousin Thimble${r.thim>1?'s':''}`)}
  let it=null;if(r.item)it=genItem(r.item.il,0,r.item.r,r.item.slot);if(r.set){const i=SETS[r.set[0]].items.find(x=>x.name===r.set[1]);it=mk({...i,set:r.set[0],r:'set',ilvl:i.lv,req:i.lv,mods:{...i.mods}})}
  if(it)o.push(addItem(it)?nm(it):`${nm(it)} (bag full, so it was lost)`);
  const lv=r.xp?gainXP(r.xp):'';return`<ul class="rw">${o.map(x=>`<li>${x}</li>`).join('')}</ul>${lv}`}
@@ -710,9 +731,9 @@ Object.assign(SP,{
 const WPOS={spoon:[72,10],acct:[82,14],bard:[24,46],chef:[82,36],goose:[78,10],dance:[76,24]};
 
 // ---------- gear auras ----------
-function gearFx(eq){const g=Object.values(eq||{}).filter(Boolean),leg=g.filter(x=>x.r==='unique').length,sets={};
+function gearFx(eq){const g=Object.values(eq||{}).filter(Boolean),leg=g.filter(x=>x.r==='unique'||x.r==='ultra').length,sets={};
  g.forEach(x=>{if(x.r==='set'&&x.set)sets[x.set]=(sets[x.set]||0)+1});const setN=Object.values(sets).reduce((a,b)=>Math.max(a,b),0),enh=g.reduce((a,x)=>Math.max(a,x.enh||0),0),w=eq&&eq.weapon;
- return{leg,setN,enh,wleg:w&&w.r==='unique',wenh:w?(w.enh||0):0}}
+ return{leg,setN,enh,wleg:w&&(w.r==='unique'||w.r==='ultra'),wenh:w?(w.enh||0):0}}
 function fxLayers(k,fx,small){let back='',front='';const[wx,wy]=WPOS[k]||[70,20];
  if(fx.leg){back+=`<g class="fx-leg"><circle cx="50" cy="50" r="47" class="fx-ring"/><circle cx="50" cy="50" r="40" class="fx-ring fx-ring2"/></g>`;
   if(!small)front+=`<g class="fx-embers">${[18,30,44,58,70,84].map((x,i)=>`<circle cx="${x}" cy="${88-i%3*4}" r="${1.2+(i%2)*.6}" style="animation-delay:${(i*.37).toFixed(2)}s"/>`).join('')}</g>`}
@@ -729,9 +750,9 @@ const PU_LINES={unique:['The item hums with ancient grudges. You feel overqualif
  set:['It recognises its siblings. Family reunion energy, but with stabbing.','The set is coming together. So is your enemies\' funeral.','It clicks into place like a coffin lid.'],
  enh:['Dennis would be proud. Dennis is always proud. It\'s concerning.','It glows like a bad decision you will never regret.','The edge is sharp enough to cut through small talk.']};
 let puT=0;
-function powerUp(it,setBefore){if(!it)return;const t=it.r==='unique'?'unique':it.r==='set'?'set':(it.enh||0)>=4?'enh':null;if(!t)return;
+function powerUp(it,setBefore){if(!it)return;const t=it.r==='unique'||it.r==='ultra'?'unique':it.r==='set'?'set':(it.enh||0)>=4?'enh':null;if(!t)return;
  const setNow=gearFx(S.eq).setN,woke=t==='set'&&setNow>=2&&setBefore<2;
- const title=t==='unique'?'Legendary equipped':t==='set'?(woke?'Set bonus awakened':'Set piece equipped'):`+${it.enh} gear equipped`;
+ const title=t==='unique'?(it.r==='ultra'?'Ultra Rare equipped':'Legendary equipped'):t==='set'?(woke?'Set bonus awakened':'Set piece equipped'):`+${it.enh} gear equipped`;
  const old=document.getElementById('pu');if(old)old.remove();
  const d=document.createElement('div');d.id='pu';d.className='pu pu-'+t;d.setAttribute('role','status');
  d.innerHTML=`<div class="pu-card"><div class="pu-burst">${heroSpr(S.cls,190,S.eq)}<span class="pu-ring"></span><span class="pu-ring r2"></span></div><div class="pu-t">${title}</div><div class="pu-n r-${it.r}">${esc(enm(it))}</div><div class="pu-l">${pick(PU_LINES[t])}</div><div class="soft" style="font-size:13px;margin-top:8px">Tap to close</div></div>`;
@@ -914,6 +935,7 @@ function ascH(){ascInit(S);const A=S.asc,tab=S.ascTab||'ascend',rw=ascReward(),c
  return`<div class="ph"><h1>Ascension</h1>${seg}</div>${body}`}
 // ---------- what's new ----------
 const NEWS=[
+ {v:22,d:'Dec 4',t:'The mob, the Stranger and your trousers',i:['Six new gear slots: Off-hand, Pants, Necklace, Earrings and two Rings. Old characters keep all their gear and simply gain the empty slots.','New zone: Gutterborough. Fight whole mobs at once, raise the Unrest, unlock new streets and face Big Marge in the Grievance Hall. Spend Grievance Tokens at the Black-Market Barrel.','Ultra Rares: about 1 in 600 fights, a Suspiciously Well-Dressed Stranger appears instead of a monster. He leaves after 5 rounds. Beat him first.','Mr. Knickknack\'s Emporium (in the village) trades only in Mr. Knickknacks, for exclusive curios. There is a Curio of the Month. There is a display case.','Three new main story chapters and 14 new side quests, plus a new local, Agnes Picket.','You can change your name: tap Rename on your hero card, or visit the Deed Poll Office in Town Hall.']},
  {v:21,d:'Dec 3',t:'Dress for the funeral you want',i:['Hero → Gear is now a proper gear screen: your hero in the middle, your four slots around them, your inventory below.','Every bag item shows how much it would raise or lower your Gear Power.','New button: Auto-equip strongest. It puts on the best item for each slot. It has no taste, only math.']},
  {v:20,d:'Dec 3',t:'Grimmer, prettier, deadlier',i:['The classes have new names: Ladle Reaper, Tax Warlock, Dirgemonger, Grave Gourmet, Honkromancer and Death Waltzer. Your heroes keep everything.','Every hero has been redrawn with more detail: hoods, glowing eyes, haunted ledgers, a lute, a cleaver, a goose skull staff and one very dramatic ribbon.','Your gear now shows on your hero: Legendaries give a golden aura with rising embers, a full set adds orbiting runes, and +4 and higher weapons glow (+7 burns, +10 crackles).','Equipping a Legendary, a set piece or enhanced gear gets a little celebration.','Lots of new jokes. Most of them are about death. Some are about geese. A few are about both.']},
  {v:19,d:'Dec 3',t:'Gear enhancement',i:['Dennis\'s Grim Forge is open in the village Market Square.','Enhance any weapon or armor from +1 up to +10. Each level adds 10% base damage or armor and 4% to its properties.','Up to +3 always works. After that the odds drop, and when trying for +7 or higher a failure knocks it down a level, unless you pay an Abyss Sigil for an Anvil Blessing.','Enhancing costs Grim Scrap and buttons. Get scrap by salvaging gear you don\'t need (in the bag or at the forge), or buy it from Dennis.','+7 and higher items glow.']},
@@ -1001,8 +1023,8 @@ const RITES=[
 const gk=(t,i)=>t+':'+i,gp=k=>{const[t,i]=String(k).split(':');return GEMS[t]&&GV[+i]!=null?{t,i:+i}:null};
 const gname=k=>{const g=gp(k);return g?`${GT[g.i]?GT[g.i]+' ':''}${GEMS[g.t].n}`:'?'};
 const gdot=(k,s=14)=>{const g=gp(k);return`<svg width="${s}" height="${s}" viewBox="0 0 16 16" aria-hidden="true" style="flex:none;vertical-align:-2px"><path d="M4 2h8l3 4-7 9-7-9z" fill="${g?GEMS[g.t].c:'none'}" stroke="${g?'#0008':'currentColor'}" stroke-width="1.2" ${g?'':'stroke-dasharray="2 2"'}/>${g&&g.i>=3?'<path d="M4 2l4 4 4-4" fill="none" stroke="#fff8" stroke-width="1"/>':''}</svg>`};
-const gslotK=sl=>sl==='weapon'?'w':sl==='trinket'?'t':'a';
-const sockRoll=r=>({normal:Math.random()<.25?1:0,magic:R(0,1),rare:R(1,2),set:R(1,2),unique:R(2,3)}[r]||0);
+const gslotK=sl=>sl==='weapon'?'w':JEWEL.includes(sl)?'t':'a';
+const sockRoll=r=>({normal:Math.random()<.25?1:0,magic:R(0,1),rare:R(1,2),set:R(1,2),unique:R(2,3),ultra:3}[r]||0);
 function gemMods(it){const m={};if(!it||!it.gems)return m;const add=o=>{for(const k in o)m[k]=(m[k]||0)+o[k]};
  for(const k of it.gems){const g=gp(k);if(g)add(GEMS[g.t][gslotK(it.slot)](GV[g.i]))}
  const r=riteOf(it);if(r){const f=Math.max(.2,(Math.min(...it.gems.map(k=>gp(k).i))+1)/5);for(const k in r.m)m[k]=(m[k]||0)+Math.max(1,Math.round(r.m[k]*f))}
@@ -1054,7 +1076,7 @@ function gemsBack(it){for(const k of (it&&it.gems)||[])S.gems[k]=(S.gems[k]||0)+
 // ---------- Dennis's Grim Forge: enhancement + salvage ----------
 const EMAX=10,ECH=[100,100,95,85,75,65,55,45,35,25];
 const eScrap=n=>2+n*2,eBtn=it=>((it.enh||0)+1)*(30+it.ilvl*10);
-const salv=it=>({normal:1,magic:2,rare:5,set:8,unique:12}[it.r]||1)+Math.floor(it.ilvl/10);
+const salv=it=>({normal:1,magic:2,rare:5,set:8,unique:12,ultra:40}[it.r]||1)+Math.floor(it.ilvl/10);
 const enm=it=>(it.enh?`+${it.enh} `:'')+it.name;
 function enhApply(it){if(!it.b0)it.b0={min:it.min,max:it.max,armor:it.armor,mods:{...it.mods}};const e=it.enh||0,b=it.b0;
  if(b.min!=null){it.min=Math.round(b.min*(1+.1*e));it.max=Math.round(b.max*(1+.1*e))}
@@ -1178,14 +1200,15 @@ const LOCS=[
  {id:'queue',n:'The Endless Queue',s:'Queue',k:'zone',x:186,y:56},
  {id:'pantry',n:'The Bottomless Pantry',s:'Pantry',k:'dun',x:42,y:214},
  {id:'arena',n:'The Arena',s:'Arena',k:'arena',x:114,y:186},
- {id:'abyss',n:'The Abyss',s:'Abyss',k:'abyss',x:206,y:388}
+ {id:'abyss',n:'The Abyss',s:'Abyss',k:'abyss',x:206,y:388},
+ {id:'mob',n:'Gutterborough',s:'Gutterborough',k:'zone',x:44,y:358}
 ];
 const subOf=(z,s)=>(SUBZ[z]||[]).find(x=>x.id===s)||null;
 const wpick=(a,w)=>{if(!w)return pick(a);let t=w.reduce((x,y)=>x+y,0),r=Math.random()*t;for(let i=0;i<a.length;i++){r-=w[i]||0;if(r<0)return a[i]}return a[a.length-1]};
 function locLock(L){if(isMod)return'';const z=ZN.find(x=>x.id===L.id),g=DUN.find(x=>x.id===L.id);
  if(z)return S.lv<z.lv?`Level ${z.lv}`:z.boss&&!S.key?'Needs the key':z.post&&!S.won?'Beat Grumblesnatch':'';
  if(g)return S.lv<g.lv?`Level ${g.lv}`:'';if(L.k==='abyss')return S.lv<ABYLV?`Level ${ABYLV}`:'';return''}
-const MAPART=(()=>{const tr=[[30,150],[48,168],[140,96],[158,110],[250,92],[262,108],[240,250],[228,266],[150,262],[140,282],[330,220],[346,236],[20,280],[34,296],[380,150],[372,170],[120,380],[300,400],[260,360],[60,380],[180,300],[320,270],[100,250]];
+const MAPART=(()=>{const tr=[[30,150],[48,168],[140,96],[158,110],[250,92],[262,108],[240,250],[228,266],[150,262],[140,282],[330,220],[346,236],[20,280],[34,296],[380,150],[372,170],[120,380],[300,400],[260,360],[96,414],[180,300],[320,270],[100,250]];
  const roads=LOCS.filter(l=>l.id!=='town').map(l=>`<path d="M200 216Q${(200+l.x)/2+((l.y>216)?18:-18)} ${(216+l.y)/2} ${l.x} ${l.y}" class="mroad"/>`).join('');
  return`<svg viewBox="0 0 400 430" class="wsvg" aria-hidden="true"><defs><radialGradient id="mglow" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#1b2418"/><stop offset="1" stop-color="#0a0d0a"/></radialGradient><radialGradient id="abg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff3b3b" stop-opacity=".9"/><stop offset="1" stop-color="#ff3b3b" stop-opacity="0"/></radialGradient></defs>
  <rect width="400" height="430" fill="url(#mglow)"/>
@@ -1193,6 +1216,7 @@ const MAPART=(()=>{const tr=[[30,150],[48,168],[140,96],[158,110],[250,92],[262,
  <path d="M20 70l26-40 26 40zM40 82l30-50 30 50zM84 74l22-34 22 34z" class="mmtn"/><path d="M150 40l20-30 20 30zM196 36l16-24 16 24z" class="mmtn"/>
  ${roads}
  <g transform="translate(132 262)"><path d="M-16 6l10-16 10 16z" class="mcottage"/><path d="M4 6l7-10 4 6 4-4 3 8z" class="k-fire"/><path d="M-20 6h44" class="mline"/></g>
+ <g transform="translate(44 358)"><path d="M-22 6v-10l7-6 7 6v10zM-4 6v-14l8-7 8 7v14zM14 6v-8l6-5 6 5v8z" class="mcottage"/><path d="M-26 6h56" class="mline"/><path d="M-12 -14v-6M22 -6v-6" class="mline"/><path d="M-12 -20q-3-4 0-8q3 4 0 8zM22 -12q-3-4 0-8q3 4 0 8z" class="k-fire"/></g>
  ${tr.map(([x,y])=>`<path d="M${x} ${y}l6-14 6 14z" class="mtree"/>`).join('')}
  <g transform="translate(200 216)"><rect x="-22" y="-8" width="16" height="14" class="mhouse"/><path d="M-24 -8l10-10 10 10z" class="mroof"/><rect x="2" y="-12" width="18" height="18" class="mhouse"/><path d="M0 -12l11-11 11 11z" class="mroof"/><rect x="-16" y="-3" width="4" height="4" class="mwin"/><rect x="8" y="-6" width="5" height="5" class="mwin"/><path d="M-4 6v-24M-4 -18l8 3-8 3" class="mline"/></g>
  <g transform="translate(96 318)"><path d="M-22 6q22-14 44 0" class="mhill"/><circle cx="-8" cy="-2" r="3" class="mflower"/><circle cx="6" cy="-4" r="3" class="mflower"/><path d="M12 -8q-2-10 6-14m0 0l5 1-5 3" class="mline"/><path d="M8 -6q2-6 10-4" class="mline"/></g>
@@ -1220,6 +1244,7 @@ function locH(L){const back=`<button class="btn sm ghost" data-a="locback">← W
  if(L.k==='abyss')return head(scene('dungeon'),'A crack in the world. It goes down forever.')+abyssCard();
  if(g)return head(scene('dungeon'),`Dungeon · level ${g.lv}+`)+dunCardH(g);
  if(!z)return head('','')+'<p>Nothing here.</p>';
+ if(z.mob&&!lk)return head(mobScene(mobStage()),`Mob zone · monsters match your level (${z.lv}+)`)+mobH(z);
  const subTxt=z.ml?`Monster level ${z.ml[0]}–${z.ml[1]}`:z.boss?'Boss · level 10':'Monsters match your level';
  if(lk)return head(sceneOf(z.id),subTxt)+`<div class="card pad"><span class="lock">${ic('lock')}${lk==='Needs the key'?'Locked. Goblin Auditors in the Tax Office\'s Audit Wing carry the Key Made of Spite.':lk==='Beat Grumblesnatch'?'Opens after you defeat Grumblesnatch.':`Requires ${lk.toLowerCase()}.`}</span><p style="margin-bottom:0">${z.d}</p></div>`;
  if(z.boss)return head(sceneOf(z.id),subTxt)+`<div class="card pad"><p style="margin-top:0">${z.d}</p>${S.bossDay===S.day&&!isMod?'<p class="soft">Grumblesnatch is sulking. Come back tomorrow.</p>':''}<button class="btn pri" data-a="go" data-v="lair" ${S.bossDay===S.day&&!isMod||S.adv<1?'disabled':''}>Face Grumblesnatch</button></div>`;
@@ -1234,11 +1259,14 @@ const townArt=()=>`<svg viewBox="0 0 400 170" aria-hidden="true"><rect width="40
 <g transform="translate(130 140)">${spr('doug2',30).replace('<svg','<svg x="-8" y="-46" width="30" height="46"')}</g></svg>`;
 function townH(){const sec=(t,rows)=>`<h3 class="sh" style="margin:16px 0 8px">${t}</h3><div class="people">${rows.map(([i,n,d,a,v])=>`<button class="card pad townb" data-a="${a}" data-v="${v||''}">${ic(i)}<span><b>${n}</b><span class="soft">${d}</span></span></button>`).join('')}</div>`;
  const y=story(),bn=(S.bounty&&S.bounty.list||[]).length;
- return sec('Market Square',[['shop','Gerald\'s Discount Everything','Potions and fresh gear, restocked every morning. Gerald does not blink.','view','shop'],['coin','The Flea Market','Buy and sell items with every other player in the Shire.','view','flea'],['gem','Grizelda\'s Gem Grinder','Socket gems into gear, combine them, drill new sockets.','view','gems'],['skills','Dennis\'s Grim Forge','Enhance gear up to +10. Salvage junk into scrap.','view','forge']])
- +sec('Town Hall',[['story','The Mayor\'s Office',CH[y.mq.ch]?`Main quest: ${CH[y.mq.ch].t}`:'The story is finished. The Mayor still talks.','townv','story:main'],['bolt','The Bounty Board','Daily bounties and side jobs for buttons and sigils.','townv','story:bounty'],['hero','The Hall of Fame','Leaderboards: who is strongest, richest, and most dead.','view','lb'],['story','Odd Jobs','Side quests from the locals.','townv','story:side']])
+ return sec('Market Square',[['shop','Gerald\'s Discount Everything','Potions and fresh gear, restocked every morning. Gerald does not blink.','view','shop'],['coin','The Flea Market','Buy and sell items with every other player in the Shire.','view','flea'],['gem','Mr. Knickknack\'s Emporium','Ultra Rare curios. Accepts only Mr. Knickknacks.','view','emporium'],['gem','Grizelda\'s Gem Grinder','Socket gems into gear, combine them, drill new sockets.','view','gems'],['skills','Dennis\'s Grim Forge','Enhance gear up to +10. Salvage junk into scrap.','view','forge']])
+ +sec('Town Hall',[['story','The Mayor\'s Office',CH[y.mq.ch]?`Main quest: ${CH[y.mq.ch].t}`:'The story is finished. The Mayor still talks.','townv','story:main'],['bolt','The Bounty Board','Daily bounties and side jobs for buttons and sigils.','townv','story:bounty'],['hero','The Hall of Fame','Leaderboards: who is strongest, richest, and most dead.','view','lb'],['story','Odd Jobs','Side quests from the locals.','townv','story:side'],['hero','The Deed Poll Office','Change your name. Free. The clerk is bored.','renmgo']])
  +sec('Around town',[['bag','Morticia\'s Adoption Crypt','Pets. Mostly alive.','townpets'],['skills','The Reincarnation Office','Ascend once you reach level 35.','view','asc'],['chat','The Town Crier','News and the world chat.','view','chat'],['coin','The Campground','Rest and build a home. Just south of the village.','loc','camp']])}
 // Gear screen: paper doll + inventory + auto-equip
-const GSLOT={head:'Hat',trinket:'Trinket',weapon:'Weapon',body:'Body'};
+const GSLOT={weapon:'Weapon',offhand:'Off-hand',head:'Hat',body:'Body',legs:'Pants',neck:'Necklace',ear:'Earrings',ring1:'Ring',ring2:'Ring',trinket:'Trinket'};
+const GLEFT=['head','ear','neck','body','legs'],GRIGHT=['weapon','offhand','ring1','ring2','trinket'];
+const k2s=k=>k==='ring1'||k==='ring2'?'ring':k;
+function slotFor(it){if(it.slot!=='ring')return it.slot;if(!S.eq.ring1)return'ring1';if(!S.eq.ring2)return'ring2';return powWith('ring1',it)>=powWith('ring2',it)?'ring1':'ring2'}
 // One number for "how strong is this loadout", from the derived stats.
 function gearPow(d){d=d||D();
  const melee=(d.dmin+d.dmax)/2,cast=(3+Math.max(d.st.weird,d.st.sass)*.6+S.lv)*d.sp;
@@ -1247,11 +1275,11 @@ function gearPow(d){d=d||D();
  return Math.round(Math.sqrt(off*def)*10+d.mf*.05+d.gf*.05)}
 // Score the loadout as if `it` were in `slot` (it may be null).
 function powWith(slot,it){const o=S.eq[slot];S.eq[slot]=it;let p;try{p=gearPow()}finally{S.eq[slot]=o}return p}
-function gearDelta(it){return powWith(it.slot,it)-gearPow()}
+function gearDelta(it){return powWith(slotFor(it),it)-gearPow()}
 function autoEquip(){const before=gearPow(),changed=[];let room=bagMax()-S.bag.length;
  for(let pass=0;pass<3;pass++){let any=false;
   for(const s in GSLOT){let best=S.eq[s],bp=powWith(s,best);
-   for(const it of S.bag){if(it.slot!==s||!canEq(it))continue;const p=powWith(s,it);if(p>bp){bp=p;best=it}}
+   for(const it of S.bag){if(it.slot!==k2s(s)||!canEq(it))continue;const p=powWith(s,it);if(p>bp){bp=p;best=it}}
    if(best!==S.eq[s]){const i=S.bag.indexOf(best);S.bag.splice(i,1);if(S.eq[s])S.bag.push(S.eq[s]);S.eq[s]=best;changed.push(best);any=true}}
   if(!any)break}
  const fin=changed.filter(it=>Object.values(S.eq).includes(it));clamp();
@@ -1259,30 +1287,33 @@ function autoEquip(){const before=gearPow(),changed=[];let room=bagMax()-S.bag.l
 const AUTOQ=['Your hero is now dressed by an algorithm. It has no taste, only math.','Optimal. Joyless, but optimal.','Your old gear goes into the bag, quietly sobbing.','Fashion is dead. Damage numbers are forever.','The math has spoken. The math is wearing a cursed hat.'];
 
 function dollSlot(s){const it=S.eq[s],sel=S.gearF===s;
- if(!it)return`<button class="dslot empty ${sel?'on':''}" data-a="gearf" data-v="${s}"><span class="dsl">${ico(s)}${GSLOT[s]}</span><span class="soft">Empty · tap to browse</span></button>`;
- const main=it.slot==='weapon'?`${it.min}–${it.max} dmg`:it.armor?`${it.armor} armor`:`${Object.keys(it.mods).length} properties`;
- return`<div class="dslot r-b-${it.r} ${sel?'on':''}"><button class="dsh" data-a="gearf" data-v="${s}"><span class="dsl">${ico(s)}${GSLOT[s]}</span><b class="r-${it.r} ${it.enh>=7?'eglow':''}">${enm(it)}</b><span class="soft">${RL[it.r]} · ${main}${it.sock?` · ${(it.gems||[]).length}/${it.sock} gems`:''}</span></button>
- <div class="dprops">${Object.entries(it.mods).slice(0,4).map(([k,v])=>`<span class="r-magic">${fm(k,v)}</span>`).join('')}</div>
+ if(!it)return`<button class="dslot empty ${sel?'on':''}" data-a="gearf" data-v="${s}" aria-pressed="${sel}"><span class="dsl">${ico(s)}${GSLOT[s]}</span><span class="soft">Empty</span></button>`;
+ const main=it.slot==='weapon'?`${it.min}–${it.max} dmg`:it.armor?`${it.armor} armor`:`${Object.keys(it.mods).length} propert${Object.keys(it.mods).length===1?"y":"ies"}`;
+ return`<button class="dslot r-b-${it.r} ${sel?'on':''}" data-a="gearf" data-v="${s}" aria-pressed="${sel}"><span class="dsl">${ico(s)}${GSLOT[s]}</span><b class="r-${it.r} ${it.enh>=7?'eglow':''}">${enm(it)}</b><span class="soft">${main}${it.sock?` · ${(it.gems||[]).length}/${it.sock} gems`:''}</span></button>`}
+function selPanel(){const s=S.gearF;if(!s||s==='all'||!GSLOT[s])return'';const it=S.eq[s];
+ if(!it)return`<div class="card pad selp"><b>${GSLOT[s]}</b> <span class="soft">· nothing equipped. Your ${SLOTN[k2s(s)].toLowerCase()} items are listed below.</span></div>`;
+ return`<div class="card pad selp r-b-${it.r}"><div class="skh"><b class="r-${it.r} ${it.enh>=7?'eglow':''}">${enm(it)}</b><span class="soft">${RL[it.r]} ${GSLOT[s].toLowerCase()}</span></div>
+ <div class="props">${it.slot==='weapon'?`<span>Damage ${it.min}–${it.max}</span>`:''}${it.armor?`<span>Armor ${it.armor}</span>`:''}${Object.entries(it.mods).map(([k,v])=>`<span class="r-magic">${fm(k,v)}</span>`).join('')}</div>${sockLine(it)}
+ ${FL[it.name]||MFL[it.name]?`<div class="soft" style="font-style:italic">${FL[it.name]||MFL[it.name]}</div>`:''}${it.set?`<div class="r-set" style="font-weight:700;font-size:14px">${SETS[it.set].n}</div>`:''}
  <div class="wrapb"><button class="btn sm" data-a="uneq" data-v="${s}">Unequip</button><button class="btn sm" data-a="gopen" data-v="${it.id}">${ic('gem')}Gems</button><button class="btn sm" data-a="fopen" data-v="${it.id}">Enhance</button></div></div>`}
-
 function gearH(){const d=D(),f=S.gearF||'all',pw=gearPow(d);
  const sets=Object.entries(d.cnt).map(([k,n])=>{const s=SETS[k];return`<div style="padding:10px 0;border-top:1px solid var(--line)"><b class="r-set">${s.n}</b> <span class="soft">${n} of ${s.items.length} worn</span>${Object.entries(s.bon).map(([q,b])=>`<div class="${n>=+q?'good':'soft'}" style="font-size:14px">${q} pieces: ${Object.entries(b).map(([k,v])=>fm(k,v)).join(', ')}</div>`).join('')}</div>`}).join('');
- const gear=S.bag.filter(x=>f==='all'||x.slot===f).map(it=>[it,canEq(it)?gearDelta(it):-1e9]);
+ const gear=S.bag.filter(x=>f==='all'||x.slot===k2s(f)).map(it=>[it,canEq(it)?gearDelta(it):-1e9]);
  gear.sort((a,b)=>b[1]-a[1]||RORD[a[0].r]-RORD[b[0].r]);
  const ups=S.bag.filter(it=>canEq(it)&&gearDelta(it)>0).length;
  const tag=(it,dl)=>!canEq(it)?`<span class="cmp down">Lv ${it.req}<span class="pwl"> needed</span></span>`:dl>0?`<span class="cmp up">▲ ${dl}<span class="pwl"> power</span></span>`:dl<0?`<span class="cmp down">▼ ${-dl}<span class="pwl"> power</span></span>`:'<span class="soft">Same<span class="pwl"> power</span></span>';
  const doll=`<div class="card pad doll">
   <div class="dhead"><div><h3 style="margin:0">${esc(S.name)}</h3><span class="soft">Level ${S.lv} ${CLS[S.cls].n}</span></div><div class="gpow"><span class="soft">Gear power</span><b>${pw.toLocaleString()}</b></div></div>
-  <div class="dgrid"><div class="dcol">${dollSlot('head')}${dollSlot('trinket')}</div>
+  <div class="dgrid"><div class="dcol">${GLEFT.map(dollSlot).join('')}</div>
    <div class="dmid">${heroSpr(S.cls,180,S.eq)}${auraLabel(S.eq)?`<div class="aura-l">${auraLabel(S.eq)}</div>`:''}
     <div class="dstat"><span>${d.dmin}–${d.dmax} dmg</span><span>${d.armor} armor</span><span>${d.hp} HP</span><span>${d.crit}% crit</span></div></div>
-   <div class="dcol">${dollSlot('weapon')}${dollSlot('body')}</div></div>
+   <div class="dcol">${GRIGHT.map(dollSlot).join('')}</div></div>${selPanel()}
   <div class="actbar" style="justify-content:center"><button class="btn pri" data-a="autoeq" ${ups?'':'disabled'}>${ic('bolt')}Auto-equip strongest${ups?` · ${ups} upgrade${ups>1?'s':''}`:''}</button></div>
   ${ups?'':'<p class="soft" style="text-align:center;margin:6px 0 0">You are already wearing your strongest gear.</p>'}</div>`;
- const fl=[['all','All'],...Object.entries(GSLOT).map(([k,n])=>[k,k==='body'?'Body':n+'s'])];
+ const fl=[['all','All'],['weapon','Weapons'],['offhand','Off-hands'],['head','Hats'],['body','Body'],['legs','Pants'],['neck','Necklaces'],['ear','Earrings'],['ring1','Rings'],['trinket','Trinkets']];
  const inv=`<div class="ph" style="margin-top:18px"><h2 style="margin:0">Inventory</h2><span class="soft">${S.bag.length} / ${bagMax()} items</span></div>
-  <div class="tools"><div class="chipsrow">${fl.map(([k,n])=>`<button data-a="gearf" data-v="${k}" aria-pressed="${f===k}">${n}</button>`).join('')}</div></div>
-  ${gear.length?`<div class="list">${gear.map(([it,dl])=>itemRow(it,{quick:`${tag(it,dl)}<button class="btn sm ${dl>0?'pri':''}" data-a="eq" data-v="${it.id}" ${canEq(it)?'':'disabled'}>Equip</button>`,more:`<button class="btn sm" data-a="sell" data-v="${it.id}">Sell for ${it.v}</button><button class="btn sm" data-a="salv" data-v="${it.id}">Salvage · +${salv(it)} scrap</button><button class="btn sm" data-a="fopen" data-v="${it.id}">Enhance</button><button class="btn sm" data-a="stash" data-v="${it.id}">Move to stash</button>`},`<div>${cmp(it)}</div>`)).join('')}</div>`:`<div class="card empty">${f==='all'?'No gear in your bag. Monsters drop it, usually while dying.':`No ${GSLOT[f].toLowerCase()}s in your bag.`}</div>`}`;
+  <div class="tools"><div class="chipsrow">${fl.map(([k,n])=>`<button data-a="gearf" data-v="${k}" aria-pressed="${f===k||(k==='ring1'&&f==='ring2')}">${n}</button>`).join('')}</div></div>
+  ${gear.length?`<div class="list">${gear.map(([it,dl])=>itemRow(it,{quick:`${tag(it,dl)}<button class="btn sm ${dl>0?'pri':''}" data-a="eq" data-v="${it.id}" ${canEq(it)?'':'disabled'}>Equip</button>`,more:`<button class="btn sm" data-a="sell" data-v="${it.id}">Sell for ${it.v}</button><button class="btn sm" data-a="salv" data-v="${it.id}">Salvage · +${salv(it)} scrap</button><button class="btn sm" data-a="fopen" data-v="${it.id}">Enhance</button><button class="btn sm" data-a="stash" data-v="${it.id}">Move to stash</button>`},`<div>${cmp(it)}</div>`)).join('')}</div>`:`<div class="card empty">${f==='all'?'No gear in your bag. Monsters drop it, usually while dying.':`No ${SLOTN[k2s(f)].toLowerCase()} items in your bag.`}</div>`}`;
  return doll+inv+`<div class="card pad" style="margin-top:14px"><h3 style="margin-bottom:6px">Set bonuses</h3>${sets||'<p class="soft" style="margin:0">Wear two or more pieces of a green Set item to unlock its bonuses.</p>'}</div>`}
 
 function gearAct(a,v){
@@ -1292,6 +1323,232 @@ function gearAct(a,v){
   const top=r.items.slice().sort((a,b)=>RORD[a.r]-RORD[b.r])[0];
   if(top&&(top.r==='unique'||top.r==='set'||top.enh>=4))setTimeout(()=>powerUp(top,sb0),60);
   toast(`<p><b>Equipped ${r.items.length} item${r.items.length>1?'s':''}.</b> Gear power ${r.before.toLocaleString()} → ${r.after.toLocaleString()}.</p><p class="soft">${pick(AUTOQ)}</p>`)}}
+// ---------- expansion: Gutterborough (the mob), Ultra Rares, the Emporium, new quests, renaming ----------
+Object.assign(SP,{
+ peasant:body+'<path d="M66 56L78 6"/><path d="M71 10l7-4 7 4M78 6V-2M72 10v-8M84 10v-8"/><path d="M42 34q8-5 16 0"/>',
+ mob:'<g transform="translate(-14 14) scale(.62)">'+body+'<path d="M66 56L78 6"/><path d="M71 10l7-4 7 4M78 6V-2"/></g><g transform="translate(46 12) scale(.62)">'+body+'<path d="M66 56l6-30"/><path class="k-fire" d="M72 26q-6-8 0-16q6 8 0 16z"/></g><g transform="translate(16 2) scale(.7)">'+body+'<path d="M34 56L24 18h-14v-12h28v12h-14"/><path d="M14 12h20" stroke-width="1.5"/><path d="M42 34q8-6 16 0"/></g>',
+ marge:'<path d="M30 92q-6-40 20-58q26 18 20 58z"/><circle cx="50" cy="20" r="13"/><path d="M38 14q12-14 24 0"/><path d="M44 18l4 2M56 18l-4 2"/><path d="M42 28q8-6 16 0"/><path d="M70 50l16-12"/><rect x="82" y="30" width="14" height="10" rx="2"/><path d="M30 50l-14 6"/><path d="M38 60h24" stroke-dasharray="3 3"/>',
+ stranger:body+'<path d="M40 14h20M43 14V-4h14v18"/><path d="M40 -4h20" stroke-width="1.5"/><circle cx="54" cy="25" r="4"/><path d="M58 27l3 14"/><path d="M42 42l8 10 8-10"/><path d="M66 56l12 30"/><circle cx="79" cy="88" r="2" fill="currentColor"/>',
+ agnes:body+'<path d="M36 22q14-16 28 0"/><path d="M34 54L22 8"/><rect x="6" y="-2" width="30" height="16" rx="1"/><path d="M11 6h20" stroke-width="1.5"/><path d="M42 33q8 4 16 0"/>'
+});
+Object.assign(ICO,{
+ offhand:'<path class="k-metal" d="M20 5l13 5v9q0 10-13 16Q7 29 7 19v-9z"/><path d="M20 5v30M7 17h26" fill="none"/>',
+ legs:'<path class="k-cloth" d="M10 6h20l2 28h-8l-4-18-4 18H8z"/><path d="M10 11h20" fill="none"/>',
+ neck:'<path d="M8 6q12 22 24 0" fill="none"/><path class="k-grog" d="M20 26l5 5-5 6-5-6z"/>',
+ ear:'<path d="M14 8q12-4 14 8q1 8-6 10q-4 1-4 6" fill="none"/><circle class="k-sun" cx="18" cy="34" r="3"/>',
+ ring:'<circle cx="20" cy="24" r="10" fill="none" stroke-width="3"/><path class="k-grog" d="M20 6l5 5-5 4-5-4z"/>',
+ ring1:'', ring2:''
+});
+ICO.ring1=ICO.ring;ICO.ring2=ICO.ring;
+SCN.mob=`<rect width="400" height="160" fill="#120d0c" stroke="none"/><rect y="122" width="400" height="40" fill="#1c1513"/><path d="M0 122H400"/>
+ ${[20,96,250,330].map((x,i)=>`<path d="M${x} 122V${70+i%2*10}l${22} -16 ${22} 16V122z" fill="#2a201c"/><rect x="${x+14}" y="${92+i%2*6}" width="9" height="9" fill="#ffcf6b" opacity=".7" stroke="none"/>`).join('')}
+ <path d="M160 122V60h60v62" fill="#241b18"/><path d="M150 60h80l-40-22z" fill="#2e2320"/><rect x="176" y="70" width="28" height="10" fill="#ece4dc" opacity=".85" stroke="none"/><path d="M180 75h20" stroke="#5a1820" stroke-width="2"/>
+ ${[60,140,230,300,370].map(x=>`<path d="M${x} 122V96"/><path class="k-fire" d="M${x} 96q-6-9 0-18q6 9 0 18z"/>`).join('')}
+ ${[40,70,110,200,260,290,340].map((x,i)=>`<circle cx="${x}" cy="${112-i%2*3}" r="4" fill="#0a0707"/><path d="M${x} ${116-i%2*3}v8" stroke="#0a0707" stroke-width="5"/>`).join('')}`;
+
+// ---------- Gutterborough: the mob ----------
+const MOBPL={'Pitchfork Peasant':'Pitchfork Peasants','Torch Enthusiast':'Torch Enthusiasts','Very Loud Man':'Very Loud Men','Grievance Goose':'Grievance Geese'};
+ZN.push({id:'mob',n:'Gutterborough',lv:8,mob:1,d:'The slum beneath the Shire, where everyone evicted for not paying the soup tax ended up. They have formed a mob. The mob has formed a committee. The committee has formed a smaller, angrier mob.',
+ m:[['Pitchfork Peasant','peasant',1,1],['Torch Enthusiast','peasant',.9,1.2],['Very Loud Man','peasant',1.15,.9,'drain'],['Grievance Goose','bird',.8,1.1,'steal']]});
+SUBZ.mob=[
+ {id:'picket',n:'The Picket Line',d:'Signs, chants and sticks. The signs are spelled wrong. The sticks are spelled correctly.',lv:0,sz:[3,5],w:[4,1,2,1]},
+ {id:'torch',st:1,n:'Torchlight Alley',d:'Where the mob keeps its torches. And its arsonists. And its arson-adjacent bake sale.',lv:1,sz:[4,6],w:[2,4,1,1],ch:.18,tag:'Bigger mobs'},
+ {id:'market',st:2,n:'The Pitchfork Market',d:'A black market run entirely on grievances. Pitchforks are half off. So are fingers.',lv:2,sz:[4,7],w:[1,1,2,4],btn:1.5,mf:60,tok:2,tag:'Double tokens · better loot'},
+ {id:'hall',st:3,n:'The Grievance Hall',d:'Big Marge holds court here. Every complaint ever filed in the Shire is pinned to the walls. Several are about you.',lv:3,tag:'Boss'}];
+const MOBT=[40,120,250];
+const mobStage=()=>{const k=(S.mob||{}).k||0;return MOBT.filter(t=>k>=t).length};
+const MOBQ=['They are chanting something. It rhymes with your name, and not in a nice way.','One of them is holding a sign that just says "NO".','They seem upset about soup. They seem upset about everything, really.','Somebody in the back is eating popcorn. The popcorn has a pitchfork in it.','The mob has a leader. The leader has a mob. It is very confusing and very pointy.'];
+const MOBF=['The rest get angrier.','The others step over the body and keep chanting.','Somebody picks up their sign. The sign now says "AND HIM".','The mob takes a moment of silence. It lasts half a second.','The survivors file a grievance about it.'];
+Object.assign(MQ,{'Pitchfork Peasant':['Its pitchfork has a name. The name is "Gerald\'s Last Customer".'],'Big Marge, Speaker of the Grievance Committee':['She bangs her gavel. Someone in the crowd falls over from the noise alone.','She has a list of grievances. Your name is on it four times, once in blood.']});
+Object.assign(CONS,{
+ fund:{n:'Strike Fund Soup',d:'Restores 120 HP and 20 MP. Paid for by the union. Tastes like solidarity and onions.',p:9999,hp:120,mp:20,tok:6},
+ muffin:{n:'Molotov Muffin',d:'Throw it in a fight: explodes for big damage. Do not eat. Do NOT eat.',p:9999,dmg:40,tok:10}});
+SETS.rabble={dun:'mob',n:"The Rabble-Rouser's Regalia",items:[
+ {slot:'weapon',base:'Picket Sign',name:'Picket Sign of Many Complaints',lv:8,min:7,max:15,mods:{sass:6,crit:5}},
+ {slot:'legs',base:'Dungarees',name:'Patched Dungarees of the People',lv:8,armor:9,mods:{gum:6,hp:25}},
+ {slot:'offhand',base:'Torch',name:'Union Torch',lv:8,mods:{dmgP:15,spellP:15}},
+ {slot:'neck',base:'Pin',name:'Grievance Pin',lv:8,mods:{all:4,gf:25}}],
+ bon:{2:{dmgP:12,dodge:5},3:{crit:8,hpP:15},4:{dbl:10,all:8,gf:60}}};
+UNQ.push({dun:'mob',slot:'neck',base:'Card',name:'Union Card of the Eternal Strike',lv:8,mods:{all:6,refl:15,hpr:3}},
+ {dun:'mob',slot:'weapon',base:'Gavel',name:"Big Marge's Gavel",lv:10,min:12,max:24,mods:{brawn:8,crit:8,dmgP:20}},
+ {slot:'offhand',base:'Shield',name:'The Lid of the First Pot',lv:6,armor:10,mods:{hpP:15,refl:10}},
+ {slot:'legs',base:'Trousers',name:'Trousers of the Last Laugh',lv:9,armor:12,mods:{sass:10,dodge:8,crit:6}},
+ {slot:'ring',base:'Ring',name:'The One Ring (of Five)',lv:7,mods:{dmgP:18,all:3}},
+ {slot:'ear',base:'Earring',name:'Earring of Overheard Secrets',lv:5,mods:{mf:40,crit:6,dodge:4}},
+ {slot:'neck',base:'Noose',name:'The Decorative Noose',lv:12,mods:{ls:6,dmgP:20,hp:-15}});
+
+function mobFight(z,sz){const m=S.mob=S.mob||{k:0,tok:0,cyc:0},st=mobStage();
+ if(!sz||(sz.st&&st<sz.st&&!isMod))sz=SUBZ.mob[0];S.lastSub=sz.id;
+ if(sz.id==='hall')return margeFight();
+ const mm=wpick(z.m,sz.w),N=R(...(sz.sz||[3,5])),ml=Math.max(z.lv,S.lv)+(sz.lv||0)+Math.min(5,m.cyc),el=Math.random()<(sz.ch||.1);
+ const per=Math.round((12+ml*8)*mm[2]*.42*(el?1.4:1)),pa=Math.max(1,Math.round((2+ml*1.4)*mm[3]*.34*(el?1.25:1)));
+ const f={n:`${el?'Riled-Up ':''}Mob of ${N} ${MOBPL[mm[0]]}`,sp:'mob',lv:ml,hp:per*N,atk:pa*N,xp:Math.round((6+ml*4)*N*.55*(el?1.8:1)),b:[ml*N,ml*N*2],spc:mm[4],elite:el,mob:{n:N,per,pa,m:mm[0],alive:N}};
+ if(sz.btn)f.b=f.b.map(x=>Math.round(x*sz.btn));if(sz.mf)f.mfb=sz.mf;f.sub=sz.id;
+ Object.assign(f,{max:f.hp,z:'mob',over:false,round:0,stun:0,dot:null,weak:0,shield:0,absorb:0});S.fight=f;S.view='fight';
+ S.log=[`<p>A level ${f.lv} <b class="${el?'r-magic':''}">${f.n}</b> surges toward you! ${pick(MOBQ)} <span class="soft">(Mobs attack as a group. Every one you drop hits you less, but the rest get angrier.)</span></p>`]}
+function margeFight(){const m=S.mob,ml=Math.max(12,S.lv)+3+Math.min(5,m.cyc);
+ const f={n:'Big Marge, Speaker of the Grievance Committee',sp:'marge',lv:ml,hp:Math.round((12+ml*8)*2.6*3.2),atk:Math.round((2+ml*1.4)*1.6*1.2),xp:Math.round((6+ml*4)*10),b:[ml*12,ml*25],spc:'boss',boss:1,dboss:1,marge:1,aff:[]};
+ Object.assign(f,{max:f.hp,z:'mob',sub:'hall',over:false,round:0,stun:0,dot:null,weak:0,shield:0,absorb:0});S.fight=f;S.view='fight';
+ S.log=[`<p><b class="r-unique">${f.n}</b> rises from behind a podium made of confiscated soup pots. ${pick(MQ[f.n])} <span class="soft">(Level ${ml}. Attacks twice, heals once, and loses her temper at half health.)</span></p>`]}
+function mobRound(f){const mb=f.mob,alive=Math.max(1,Math.ceil(f.hp/mb.per));
+ if(alive<mb.alive){const k=mb.alive-alive;L.push(`<p>${k>1?k+' '+MOBPL[mb.m]+' fall':'One '+mb.m+' falls'} over. ${pick(MOBF)} <span class="soft">${alive} left.</span></p>`);mb.alive=alive}
+ const fury=1+(mb.n-alive)*.08,hits=Math.min(alive,3);f.atk=Math.max(1,Math.round(mb.pa*alive*fury/hits));return hits}
+const giveL=it=>L.push(addItem(it)?`<p>It drops ${nm(it)}! <span class="soft">${RL[it.r]} ${SLOTN[it.slot].toLowerCase()}</span></p>`:`<p class="soft">It drops ${nm(it)} but your bag is full.</p>`);
+const setPiece=(k,nm0)=>{const s=SETS[k],i=nm0?s.items.find(x=>x.name===nm0):pick(s.items);return mk({...i,set:k,r:'set',ilvl:Math.max(i.lv,S.lv),req:i.lv,mods:{...i.mods}})};
+const unqPiece=n=>{const u=UNQ.find(x=>x.name===n);return mk({...u,r:'unique',ilvl:Math.max(u.lv,S.lv),req:u.lv,mods:{...u.mods}})};
+function mobWin(f,d){const m=S.mob,y=story(),c=y.cnt,s0=mobStage(),inc=(k,n)=>c[k]=(c[k]||0)+n;
+ if(f.marge){m.k=0;m.cyc++;inc('marge',1);const tk=40+m.cyc*5;m.tok+=tk;const th=R(1,2);S.thim=(S.thim||0)+th;
+  L.push(`<p class="r-unique"><b>Big Marge is defeated!</b> The Grievance Committee is adjourned. The mob disperses, muttering. Within the hour, a new mob forms. There is always another mob.</p><p class="r-set">+${tk} Grievance Tokens · +${th} Cousin Thimble${th>1?'s':''} (glue 10 into a Mr. Knickknack at the Emporium)</p>`);
+  giveL(setPiece('rabble'));if(Math.random()<.35||M('mf'))giveL(unqPiece('Union Card of the Eternal Strike'));if(Math.random()<.2||M('mf'))giveL(unqPiece("Big Marge's Gavel"));
+  for(let i=0;i<3;i++)giveL(genItem(f.lv,d.mf+300));storyCheck();return}
+ const mb=f.mob;m.k+=mb.n;inc('mobk',mb.n);inc('mobf',1);inc('m:'+mb.m,mb.n);for(let i=0;i<mb.n;i++)collectFor(mb.m);
+ const sz=subOf('mob',f.sub),tk=Math.round(R(mb.n,mb.n*2)*(sz&&sz.tok||1)*(f.elite?1.5:1));m.tok+=tk;
+ L.push(`<p class="r-set">+${tk} Grievance Tokens <span class="soft">· Unrest ${m.k}${s0<3?' / '+MOBT[s0]:''}</span></p>`);
+ const n=(Math.random()<.5?1:0)+(mb.n>=6&&Math.random()<.4?1:0)+(f.elite&&Math.random()<.6?1:0);
+ for(let i=0;i<n;i++)giveL(genItem(f.lv,d.mf+(f.elite?100:0)+(f.mfb||0)));
+ if(Math.random()<.035+(f.elite?.04:0)||M('mf'))giveL(setPiece('rabble'));
+ if(Math.random()<.15){S.cons.fund=(S.cons.fund||0)+1;L.push(`<p>Someone drops a ${CONS.fund.n}.</p>`)}
+ const s1=mobStage();if(s1>s0)L.push(`<p class="r-unique"><b>${['','Torchlight Alley is open. The mob has discovered fire.','The Pitchfork Market is open. The mob has discovered capitalism.','The Grievance Hall is open. Big Marge has noticed you. Big Marge has a gavel.'][s1]}</b></p>`);
+ storyCheck()}
+const MOBSHOP=[['fund','Strike Fund Soup','Heals 120 HP and 20 MP.',6],['muffin','Molotov Muffin','Throw in a fight for big damage.',10],['bindle','Mystery Bindle','A Rare item at your level. Smells of feet.',30],['rabble','A Rabble Set piece','One random piece of The Rabble-Rouser\'s Regalia.',70]];
+function mobScene(st){return`<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SCN.mob}${st>=1?[120,210,280].map(x=>`<path class="k-fire" d="M${x} 70q-8-14 0-26q8 12 0 26z"/>`).join(''):''}${st>=2?'<path d="M0 30L400 40" stroke="#ece4dc" stroke-width=".8"/>'+[30,90,150,250,310,370].map(x=>`<path d="M${x} 32l6 12h-12z" fill="#5a1820"/>`).join(''):''}${st>=3?'<circle cx="190" cy="36" r="20" fill="#ff3b3b" opacity=".18" stroke="none"/><path d="M182 30h16M190 30v14" stroke-width="2"/>':''}</svg>`}
+function mobH(z){const m=S.mob=S.mob||{k:0,tok:0,cyc:0},st=mobStage(),nx=MOBT[st];
+ const meter2=`<div class="card pad" style="margin-bottom:14px"><div class="row" style="display:flex;justify-content:space-between;gap:8px"><b>Unrest: stage ${st} of 3</b><span class="soft">${m.k} mob members defeated${nx?` · next stage at ${nx}`:' · Big Marge awaits'}</span></div>${meter(nx?m.k:1,nx||1,'xp')}<div class="mobst">${['The Picket Line','Torchlight Alley','The Pitchfork Market','The Grievance Hall'].map((n,i)=>`<span class="${st>=i?'good':'soft'}">${st>=i?'●':'○'} ${n}</span>`).join('')}</div>${m.cyc?`<p class="soft" style="margin:8px 0 0">Mob reformed ${m.cyc} time${m.cyc>1?'s':''}. Each new mob is a little tougher.</p>`:''}</div>`;
+ const subs=SUBZ.mob.map(s=>{const lk=s.st&&st<s.st&&!isMod,ml=Math.max(z.lv,S.lv)+(s.lv||0)+Math.min(5,m.cyc);
+  return`<div class="card pad sub"><div class="skh"><b class="hand" style="font-size:19px">${s.n}</b>${s.tag?`<span class="tag hot">${s.tag}</span>`:''}</div><div class="soft">${s.id==='hall'?'Boss':`Mobs of ${s.sz[0]}–${s.sz[1]}`} · level ${s.id==='hall'?Math.max(12,S.lv)+3+Math.min(5,m.cyc):ml}</div><p style="margin:6px 0 0">${s.d}</p>
+  <div class="actbar">${lk?`<span class="lock">${ic('lock')}Unrest stage ${s.st} needed (${MOBT[s.st-1]} mob members defeated)</span>`:`<button class="btn pri" data-a="go" data-v="mob:${s.id}" ${S.adv<1&&!M('inf')||S.hp<=0?'disabled':''}>${s.id==='hall'?'Face Big Marge':'Explore'}</button>${s.id==='hall'?'':runBtns('mob:'+s.id)}`}</div></div>`}).join('');
+ const shop=`<h3 class="sh" style="margin:18px 0 8px">The Black-Market Barrel</h3><p class="soft" style="margin:-4px 0 10px">A man inside a barrel sells things for Grievance Tokens. You have <b class="r-set">${m.tok}</b>. He does not take buttons. He has a grievance about buttons.</p><div class="list">${MOBSHOP.map(([k,n,d,c])=>`<div class="it"><div class="ith"><div class="itb">${ico(k==='bindle'||k==='rabble'?'trinket':'soup')}<span><b>${n}</b><span class="soft">${d}${CONS[k]?` You own ${S.cons[k]||0}.`:''}</span></span></div><button class="btn sm pri" data-a="mobbuy" data-v="${k}" ${m.tok<c&&!isMod?'disabled':''}>${c} tokens</button></div></div>`).join('')}</div>`;
+ return`<p style="margin:-4px 0 12px">${z.d}</p>${meter2}<div class="list">${subs}</div>${shop}`}
+function mobBuy(k){const m=S.mob=S.mob||{k:0,tok:0,cyc:0},o=MOBSHOP.find(x=>x[0]===k);if(!o)return;if(m.tok<o[3]&&!isMod){toast('<p>Not enough Grievance Tokens.</p>');return}
+ if((k==='bindle'||k==='rabble')&&S.bag.length>=bagMax()){toast('<p>Your bag is full.</p>');return}
+ if(!isMod)m.tok-=o[3];
+ if(CONS[k]){S.cons[k]=(S.cons[k]||0)+1;toast(`<p>The barrel hands you a ${CONS[k].n}. It is warm. Why is it warm.</p>`);return}
+ const it=k==='rabble'?setPiece('rabble'):genItem(Math.max(1,S.lv),0,'rare');addItem(it);toast(`<p>The barrel coughs up ${nm(it)}.</p>`)}
+
+// ---------- Ultra Rares ----------
+const ULTRA=[
+ {w:40,fixed:1,slot:'trinket',base:'Knickknack',name:'Mr. Knickknack',mods:{all:15}},
+ {w:10,slot:'ear',base:'Spectacles',name:"Mr. Gristlewick's Spectacles",mods:{gf:50,mf:30}},
+ {w:10,slot:'ring',base:'Thimble',name:"Ms. Thimbleton's Thimble of Ruin",mods:{dmgP:30,crit:8}},
+ {w:10,slot:'neck',base:'Talisman',name:'The Talisman of Moderate Peril',mods:{dbl:10,refl:20,all:4}},
+ {w:10,slot:'legs',base:'Trousers',name:"Uncle Gristle's Lucky Trousers",armor:10,mods:{dodge:10,mf:50}},
+ {w:10,slot:'weapon',base:'Pointer',name:"The Goose King's Pointing Stick",min:8,max:18,mods:{sass:10,crit:10,dbl:8}},
+ {w:10,slot:'offhand',base:'Door',name:"A Shield Made of Someone Else's Door",armor:14,mods:{hpP:20,refl:15}}];
+const CURIO=[
+ {slot:'offhand',base:'Knickknack',name:'Knickknack Jr.',mods:{mf:80,gf:40,all:6}},
+ {fixed:1,slot:'trinket',base:'Knickknack',name:'Golden Mr. Knickknack',mods:{all:30,hpP:10},cost:5},
+ {slot:'legs',base:'Trousers',name:'Trousers of Infinite Pockets',armor:12,mods:{bag:20,gum:6}},
+ {slot:'ear',base:'Monocle',name:'The Monocle of Retroactive Regret',mods:{mf:120,crit:6}},
+ {slot:'offhand',base:'Abyss',name:'A Pocket-Sized Abyss',mods:{spellP:60,mp:40,mpr:3}},
+ {slot:'ring',base:'Ring',name:'Ring of Unreasonable Confidence',mods:{sass:20,crit:15,dodge:8}}];
+const MFL=({'Mr. Knickknack':'A knickknack of great distinction. Mr. Knickknack\'s Emporium accepts it as currency. Sentimental value: priceless. Actual value: also priceless.',
+ "Mr. Gristlewick's Spectacles":'Mr. Gristlewick saw every person as a small pile of buttons. He was not a nice man. He was a very rich one.',
+ "Ms. Thimbleton's Thimble of Ruin":'Ms. Thimbleton sewed for sixty years and stabbed for forty. Guess which one she was famous for.',
+ 'The Talisman of Moderate Peril':'Protects the wearer from about half of everything. The other half is your problem.',
+ "Uncle Gristle's Lucky Trousers":'Uncle Gristle wore these for 31 years and never once washed them. The luck is load-bearing.',
+ "The Goose King's Pointing Stick":'The Goose King used it to point at things he wanted bitten. He pointed at everything.',
+ "A Shield Made of Someone Else's Door":'They want it back. They have been knocking on it, from the inside, for weeks.',
+ 'Knickknack Jr.':'The offspring of a Mr. Knickknack and a disappointing ceramic owl. It finds things. Mostly other people\'s things.',
+ 'Golden Mr. Knickknack':'Five Mr. Knickknacks, melted down and recast as one very smug Mr. Knickknack.',
+ 'Trousers of Infinite Pockets':'Twenty extra pockets. Nineteen are for loot. One is for a sandwich you forgot about in 2011.',
+ 'The Monocle of Retroactive Regret':'Look through it and you see every item you didn\'t pick up. It is a lot of items.',
+ 'A Pocket-Sized Abyss':'Do not put your hand in. Do not put anyone else\'s hand in. Okay, maybe Gerald\'s.',
+ 'Ring of Unreasonable Confidence':'Wearers report feeling like they could fight a dragon. Some of them did. Results varied.'});
+function mkUltra(u,il){const k=u.fixed?1:Math.max(.6,.5+il/20),sc=v=>Math.round(v*k),mods={};for(const x in u.mods)mods[x]=x==='bag'?u.mods[x]:sc(u.mods[x]);
+ const it={slot:u.slot,base:u.base,name:u.name,r:'ultra',ilvl:Math.max(1,il),req:1,mods};if(u.min){it.min=sc(u.min);it.max=sc(u.max)}if(u.armor)it.armor=sc(u.armor);
+ S.found=S.found||{};S.found[u.name]=1;return mk(it)}
+const ultraRoll=()=>(S.lv>=2||isMod)&&Math.random()<(M('mf')?.25:1/600);
+function ultraFight(id,sz){const z=ZN.find(x=>x.id===id)||{},ml=Math.max(S.lv,(z.ml?R(...z.ml):S.lv)+(sz?sz.lv||0:0)),y=story();y.cnt.ultra=(y.cnt.ultra||0)+1;
+ const f={n:'A Suspiciously Well-Dressed Stranger',sp:'stranger',lv:ml,hp:Math.round((12+ml*8)*1.6),atk:Math.round((2+ml*1.4)*.8),xp:Math.round((6+ml*4)*5),b:[ml*10,ml*20],ultra:1,elite:1};
+ Object.assign(f,{max:f.hp,z:id,over:false,round:0,stun:0,dot:null,weak:0,shield:0,absorb:0});S.fight=f;S.view='fight';
+ S.log=[`<p class="r-ultra"><b>ULTRA RARE ENCOUNTER!</b></p><p>A <b class="r-ultra">${f.n}</b> is standing where a monster should be. He tips his hat. Something very valuable is bulging in his waistcoat. <span class="soft">(He looks ready to leave. You have 5 rounds.)</span></p>`];storyCheck()}
+function ultraWin(f){let t=ULTRA.reduce((a,u)=>a+u.w,0),r=Math.random()*t,u=ULTRA[0];for(const x of ULTRA){r-=x.w;if(r<0){u=x;break}}
+ const it=mkUltra(u,Math.max(f.lv,S.lv));L.push(addItem(it)?`<p class="r-ultra"><b>The stranger drops ${it.name}!</b> An Ultra Rare ${SLOTN[it.slot].toLowerCase()}. People will talk about this. Mostly with envy.</p>`:`<p class="dmg">The stranger drops ${it.name}, but your bag is full. It rolls into a drain. You will think about this for years.</p>`)}
+
+// ---------- Mr. Knickknack's Emporium ----------
+const isMrK=it=>it&&it.r==='ultra'&&it.name==='Mr. Knickknack';
+const curioCost=(c,i)=>c.cost||(i===new Date().getMonth()%CURIO.length?1:2);
+function emporiumH(){const mk0=S.bag.filter(isMrK).length,th=S.thim||0,found=S.found||{},mi=new Date().getMonth()%CURIO.length;
+ const mon=new Date().toLocaleString('en',{month:'long'});
+ const row=(c,i)=>{const cost=curioCost(c,i);return`<div class="it"><div class="ith"><div class="itb">${ico(c.slot)}<span><b class="r-ultra">${c.name}</b><span class="soft">${SLOTN[c.slot]} · ${Object.entries(c.mods).map(([k,v])=>fm(k,v)).join(', ')}${c.armor?` · ${c.armor} armor`:''}${c.fixed?'':' · grows with your level'}${i===mi&&!c.cost?` · <b class="good">Curio of the Month (${mon})</b>`:''}</span></span></div><button class="btn sm pri" data-a="emb" data-v="${i}" ${mk0<cost&&!isMod?'disabled':''}>${cost} Mr. K</button></div></div>`};
+ const all=[...ULTRA,...CURIO],got=all.filter(u=>found[u.name]).length;
+ return`<div class="ph"><h1>Mr. Knickknack's Emporium</h1><span class="soft">Of Unnecessary Splendor</span></div>
+ <div class="card pad"><p style="margin-top:0">"Welcome. I am Mr. Shopkeep. This is the Emporium. We do not take buttons. We do not take tokens. We take <b class="r-ultra">Mr. Knickknacks</b>, and only Mr. Knickknacks."</p><p class="soft">Mr. Knickknacks are Ultra Rare. A Suspiciously Well-Dressed Stranger turns up in roughly 1 in 600 fights and may be carrying one. Big Marge drops Cousin Thimbles, and ten Thimbles glue into a Mr. Knickknack. You can also buy and sell them on the Flea Market.</p>
+ <div class="drow" style="flex-wrap:wrap;gap:8px"><span class="pill">${mk0} Mr. Knickknack${mk0===1?'':'s'} in your bag</span><span class="pill">${th} Cousin Thimble${th===1?'':'s'}</span><button class="btn sm" data-a="emsplit" ${mk0<1?'disabled':''}>Grind 1 Mr. K into 10 Thimbles</button><button class="btn sm" data-a="emglue" ${th<10||S.bag.length>=bagMax()?'disabled':''}>Glue 10 Thimbles into 1 Mr. K</button></div></div>
+ <h3 class="sh" style="margin:16px 0 8px">Curios</h3><p class="soft" style="margin:-4px 0 10px">Exclusive items you can't get anywhere else. The Curio of the Month costs 1 instead of 2.</p><div class="list">${CURIO.map(row).join('')}</div>
+ <h3 class="sh" style="margin:16px 0 8px">Your display case · ${got} of ${all.length}</h3><div class="dcase">${all.map(u=>found[u.name]?`<div class="dc on">${ico(u.slot)}<b class="r-ultra">${u.name}</b></div>`:`<div class="dc">${ico(u.slot)}<span class="soft">???</span></div>`).join('')}</div>`}
+function empAct(a,v){if(a==='emsplit'){const i=S.bag.findIndex(isMrK);if(i<0)return;S.bag.splice(i,1);S.thim=(S.thim||0)+10;toast('<p>You drop a Mr. Knickknack into the nearest grinder. Ten Cousin Thimbles fall out, looking ashamed.</p>');return}
+ if(a==='emglue'){if((S.thim||0)<10||S.bag.length>=bagMax())return;S.thim-=10;addItem(mkUltra(ULTRA[0],S.lv));toast('<p>You glue ten Cousin Thimbles together. A Mr. Knickknack blinks into existence. It seems annoyed.</p>');return}
+ if(a==='emb'){const c=CURIO[+v];if(!c)return;const cost=curioCost(c,+v);if(S.bag.length>=bagMax()){toast('<p>Your bag is full.</p>');return}
+  if(!isMod){if(S.bag.filter(isMrK).length<cost)return;for(let n=0;n<cost;n++)S.bag.splice(S.bag.findIndex(isMrK),1)}
+  const it=mkUltra(c,S.lv);addItem(it);setTimeout(()=>powerUp(it,0),60);toast(`<p>Mr. Shopkeep wraps ${it.name} in tissue paper made of smaller tissue paper. "A fine choice. Tell no one what you paid."</p>`)}}
+
+// ---------- renaming ----------
+function renameH(){return`<div class="card pad rename"><b>Change your name</b><p class="soft" style="margin:4px 0 8px">The Deed Poll Office stamps it for free. Your rival Doug will still call you "Dougle".</p><div class="drow"><input id="rnm" type="text" maxlength="24" value="${esc(S.name)}" autocomplete="off" aria-label="New name"><button class="btn pri" data-a="renmok">Save</button><button class="btn" data-a="renm">Cancel</button></div></div>`}
+function renameAct(a){if(a==='renm'){S.renaming=!S.renaming;return}
+ if(a==='renmgo'){S.view='hero';S.heroTab='stats';S.renaming=true;return}
+ if(a==='renmok'){const el=document.getElementById('rnm'),n=(el&&el.value||'').replace(/[<>]/g,'').trim().slice(0,24);if(!n){toast('<p>A name needs at least one letter. Even Doug has four.</p>');return}
+  const old=S.name;S.name=n;S.renaming=false;toast(`<p>${n===old?'You fill out the form and change nothing. The clerk respects it.':`The clerk stamps your form. You are now <b>${esc(n)}</b>. Everyone will pretend they always called you that.`}</p>`)}}
+
+// ---------- slot migration for old saves ----------
+function migrate2(s){s.eq=s.eq||{};for(const k of ['weapon','offhand','head','body','legs','neck','ear','ring1','ring2','trinket'])if(s.eq[k]===undefined)s.eq[k]=null;s.mob=s.mob||{k:0,tok:0,cyc:0};s.thim=s.thim||0;s.found=s.found||{}}
+function cntInc(k,n){if(!n)return;const y=story();y.cnt[k]=(y.cnt[k]||0)+n}
+
+// ---------- new people, chapters and side quests ----------
+PPL.agnes={n:'Agnes Picket',t:'Reformed Rabble-Rouser',w:'Gutterborough',b:'Led eleven riots, two strikes and one very aggressive bake sale. Retired from mobbing. Mostly. Keeps a torch lit just in case.',idle:['A mob is just a committee that skipped the minutes.','I have a pitchfork for every occasion. Weddings. Funerals. Tuesdays.','Big Marge and I go way back. We used to riot together. Then she got ambitious.']};
+CH.push(
+ {t:'The Mob Has Opinions',g:'agnes',o:{t:'mobk',n:40},go:'mob',sum:'Beneath the Shire, everyone evicted for not paying the soup tax has formed a mob in Gutterborough. Agnes Picket wants you to thin it out before it reaches the surface.',
+  intro:[['agnes','You. Adventurer. You saved the soup, right? Congratulations. You also bankrupted half the Shire with the soup tax.'],{c:[['There was a soup tax?','The Mayor put a tax on soup to pay for your parade. Nobody could afford lunch. They moved downstairs.'],['I didn\'t make the tax!','No. You just accepted the parade. Which had a budget. Which needed a tax.']]},['agnes','Now there\'s a mob in Gutterborough. A big one. They have torches, signs and an alarming number of geese.'],['agnes','Knock down forty of them. Gently, if you can. Mostly, you won\'t be able to.']],
+  done:[['agnes','Forty! They\'re rattled. One of them dropped this agenda.'],['you','"Item one: storm the Shire. Item two: snacks. Item three: Big Marge for Mayor."'],['agnes','Big Marge. I knew it. She chairs the Grievance Committee. She has a gavel. She is not afraid to use it on faces.']],r:{xp:6000,btn:3000,tok:40,item:{r:'rare',il:24,slot:'offhand'}}},
+ {t:'Points of Order',g:'agnes',o:{t:'mobstage',n:3},go:'mob',sum:'Raise the Unrest in Gutterborough high enough that Big Marge comes out of the Grievance Hall to deal with you personally.',
+  intro:[['agnes','Marge never fights her own battles. She sends the mob. Then she sends a strongly worded letter.'],['agnes','Keep beating the mob until there\'s so much unrest she has to show her face. Stage three. Then she\'ll come.'],{c:[['Isn\'t this making things worse?','For the mob? Yes. For the Shire? Also yes. But faster, which is better.'],['How do I know when she\'s ready?','She opens the Grievance Hall. There\'s a fanfare. It\'s a man with a kazoo.']]}],
+  done:[['agnes','I heard the kazoo from here. The Hall is open.'],['agnes','Take this. It\'s from my rioting days. Still smells of smoke and victory.']],r:{xp:8000,btn:4000,tok:60,set:['rabble','Union Torch']}},
+ {t:'Down With Marge',g:'mayor',o:{t:'marge',n:1},go:'mob',sum:'Defeat Big Marge, Speaker of the Grievance Committee, and end the uprising. Or at least postpone it.',
+  intro:[['mayor','I hear there\'s a woman with a gavel who wants my job. My JOB! I\'ve worked very hard to do so little!'],{c:[['Maybe repeal the soup tax?','Repeal it? And give up the parade fund? ...Fine. AFTER you deal with her.'],['She has a point, you know.','She has a GAVEL. That is a much more dangerous thing than a point.']]},['mayor','Go to the Grievance Hall. Defeat Big Marge. I will be in my office, under the desk, governing.']],
+  done:[['mayor','She\'s beaten? Wonderful! And I have repealed the soup tax. Temporarily. Until the next parade.'],['agnes','The mob will be back, you know. There\'s always another mob.'],['mayor','Then I\'ll need another hero. Fortunately, I know one.'],['mayor','THE END. For real this time. Probably. The geese are still out there.']],r:{xp:12000,btn:8000,thim:5,item:{r:'unique',il:30},sp:10}});
+SQ.push(
+ {id:'feathers',g:'morticia',t:'Taxidermy Supplies',lv:2,o:{t:'collect',it:'Pristine Goose Feather',m:'Goose with Opinions',ch:.35,n:6},go:'meadow',
+  offer:[['morticia','I\'m restoring a goose. It\'s been dead since spring, but it still has opinions.'],['morticia','I need six pristine feathers. Geese don\'t give them up willingly. Geese don\'t give anything up willingly.']],
+  done:[['morticia','Perfect. He\'ll look almost alive. He\'ll ACT completely alive, which is the problem.'],['morticia','Take this necklace. The last owner won\'t miss it. The last owner is the goose.']],r:{xp:80,cons:{stew:2},item:{r:'magic',il:4,slot:'neck'}}},
+ {id:'campaign',g:'mayor',t:'The Campaign Trail',lv:3,o:{t:'cnt',k:'slept',n:3,txt:'Sleep 3 times (the Mayor needs time to write his speech)'},go:'map',
+  offer:[['mayor','Election season! I\'m running unopposed again, but I like to make a speech anyway.'],['mayor','Give me three nights to write it. Sleep on it. Literally. Then come back and I\'ll practice on you.']],
+  done:[['mayor','"Fellow Shirefolk. Soup. Geese. Soup again. Thank you." What do you think?'],['you','It was... short.'],['mayor','Short is good! Nobody fainted! Here, take this ring. It\'s from my campaign. "Vote Bartholomew" is engraved on the inside. And the outside.']],r:{xp:120,btn:150,item:{r:'magic',il:4,slot:'ring'}}},
+ {id:'shrink',g:'gerald',t:'Inventory Shrinkage',lv:4,o:{t:'cnt',k:'sold',n:15,txt:'Sell 15 items to Gerald'},go:'map',
+  offer:[['gerald','My shelves are emptier than my soul. Which is a high bar.'],['gerald','Sell me fifteen items. Any items. I don\'t ask where they came from. I can smell where they came from.']],
+  done:[['gerald','Fifteen items. Several of them still warm. Excellent.'],['gerald','Have an earring. It fell off a customer. The customer also fell off something.']],r:{xp:200,btn:250,item:{r:'rare',il:6,slot:'ear'}}},
+ {id:'trousers',g:'baron',t:'A Matter of Trousers',lv:5,o:{t:'equip',s:'legs'},go:'map',
+  offer:[['baron','I say. You\'ve been visiting my estate WITHOUT TROUSERS.'],{c:[['They\'re a new thing. Pants slots.','Nonsense. Gentlemen have always worn trousers. Since at least Tuesday.'],['It\'s my legs, Baron.','It is MY shed you\'re standing in front of. Cover yourself.']]},['baron','Come back wearing proper legwear. Any legwear. I\'m not a monster, I\'m a minor noble.']],
+  done:[['baron','Trousers! Finally, a civilized adventurer.'],['baron','Take this shield, peasant hero. It was my grandfather\'s. He used it as a door.']],r:{xp:250,btn:300,item:{r:'rare',il:7,slot:'offhand'}}},
+ {id:'rings',g:'nana',t:'Something Borrowed',lv:6,o:{t:'rings'},go:'map',
+  offer:[['nana','Back in my day, a proper adventurer wore a ring on each hand. One for punching, one for showing off.'],['nana','Go on. Put a ring on both hands and show Nana. I want to see some sparkle before I die. Which is not soon. I\'ve been told.']],
+  done:[['nana','Oh, look at you. Two rings. You look like a fancy undertaker.'],['nana','Here, eat this stew. Eat ALL of it. Rings are heavy.']],r:{xp:300,sp:3,cons:{stew:5}}},
+ {id:'unlikely',g:'philo',t:'The Improbable',lv:5,o:{t:'cnt',k:'ultra',n:1,txt:'Meet a Suspiciously Well-Dressed Stranger (about 1 in 600 fights)'},go:'map',
+  offer:[['philo','They say one in every six hundred encounters is not a monster at all, but a gentleman. A well-dressed one.'],['philo','I have waited three hundred years to meet him. Perhaps you will be luckier. Or more patient. No. Luckier.']],
+  done:[['philo','You met him? The Stranger? Did he speak? Did he mention the queue?'],['you','He tipped his hat and left.'],['philo','Profound. Take these thimbles. Glue enough of them together and something remarkable happens. I\'m told.']],r:{xp:1000,btn:2000,thim:3}},
+ {id:'forms',g:'clerk',t:'Form 27-B Strikes Back',lv:7,o:{t:'killm',m:'Form 27-B Elemental',n:12},go:'tax',
+  offer:[['clerk','Form 27-B has filed a form to make more of itself. It was approved. By itself.'],['clerk','Twelve of them need to be... shredded. Permanently. Use a pen if you have to. Pens are mightier.']],
+  done:[['clerk','The filing cabinets are quiet. Suspiciously quiet. I\'ll take it.'],['clerk','Here. Another skill manual from the training budget. Nobody has noticed. Nobody notices anything here.']],r:{xp:450,skp:1}},
+ {id:'picket',g:'agnes',t:'Crossing the Picket Line',lv:8,o:{t:'mobf',n:5},go:'mob',
+  offer:[['agnes','New to Gutterborough? The mob attacks in groups. Every one you knock down, the rest get angrier but weaker.'],['agnes','Beat five whole mobs. Then we\'ll talk about what you can do with all those Grievance Tokens.']],
+  done:[['agnes','Five mobs! You\'re a natural. A natural what, I won\'t say.'],['agnes','Have some tokens and these trousers. They\'ve been through three riots. They\'re fine. They\'re fine.']],r:{xp:600,tok:20,item:{r:'rare',il:10,slot:'legs'}}},
+ {id:'pamphlets',g:'agnes',t:'Read All About It',lv:9,o:{t:'collect',it:'Seditious Pamphlet',m:'Very Loud Man',ch:.35,n:5},go:'mob',
+  offer:[['agnes','The Very Loud Men hand out pamphlets. "Big Marge: She Has a Gavel and She Will Use It".'],['agnes','Bring me five. I want to know what she\'s promising. Then I want to promise it better.']],
+  done:[['agnes','"Free soup. Free pitchforks. Free geese." Free geese? Nobody wants free geese. Geese want free geese.'],['agnes','Thanks. Take this. It\'s a necklace. It\'s also a whistle. Don\'t blow it near the geese.']],r:{xp:700,tok:25,item:{r:'rare',il:11,slot:'neck'}}},
+ {id:'sockit',g:'lint',t:'Sock It To Them',lv:10,o:{t:'clearc',d:'socks',n:2},go:'duns',
+  offer:[['lint','Ooooh. The Sock Monarch has started a fashion line, darling. Unpaired socks only. It\'s an outrage.'],['lint','Clear his catacombs twice. Make him understand that nobody wants one sock. Not even ghosts.']],
+  done:[['lint','He\'s crying into a laundry basket. Good. Very good.'],['lint','Take this, darling. I found it in a pocket in 1911. Still has a receipt.']],r:{xp:1100,item:{r:'set',il:12}}},
+ {id:'jelly',g:'bea',t:'The Bee\'s Knees',lv:11,o:{t:'collect',it:'Royal Jelly of the Revolution',m:'Grievance Goose',ch:.3,n:3},go:'mob',
+  offer:[['bea','My bees have joined the mob. They say the meadow was a toxic work environment. They\'re not wrong.'],['bea','The Grievance Geese are hoarding royal jelly to feed the revolution. Bring me three jars and maybe the bees will come home.']],
+  done:[['bea','The jelly! The bees can smell it! They\'re... they\'re forming a union. But a nicer one.'],['bea','Here, an earring. It\'s a bee. It\'s a dead bee. It\'s fine, it died doing what it loved, which was stinging the Mayor.']],r:{xp:1200,cons:{stew:5},item:{r:'rare',il:13,slot:'ear'}}},
+ {id:'show',g:'timmy',t:'Show and Tell',lv:12,o:{t:'champ',n:10},go:'map',
+  offer:[['timmy','It\'s show and tell at school! Everyone brought a frog. I want to bring a STORY.'],['timmy','Beat ten Champions and tell me about all of them. Especially the gross parts. The teacher LOVES gross parts.']],
+  done:[['timmy','TEN CHAMPIONS?! I\'m gonna win show and tell FOREVER.'],['timmy','Here! It\'s a ring! I made it out of a bottlecap and a dream. Mostly the bottlecap.']],r:{xp:1500,sp:3,item:{r:'rare',il:12,slot:'ring'}}},
+ {id:'recall',g:'agnes',t:'Recall Election',lv:10,o:{t:'marge',n:1},go:'mob',
+  offer:[['agnes','Big Marge has called a vote to make herself Speaker for Life. The vote is just her, shouting.'],['agnes','Raise enough unrest to open the Grievance Hall, then defeat her. Call it a recall election. A very physical one.']],
+  done:[['agnes','Marge is out. For now. She\'ll be back. They always come back.'],['agnes','Here. Her torch. It never goes out. We\'ve tried. Everyone has tried.']],r:{xp:2500,tok:50,set:['rabble','Union Torch']}},
+ {id:'rematch',g:'doug2',t:'Doug vs. Doug: The Rematch',lv:16,o:{t:'abyssc',n:1},go:'map',
+  offer:[['doug2','Rematch! I\'ve been training. I fought a goose. I won this time. It was a small goose.'],['doug2','First to clear an Abyss tier wins the name. For REAL this time. No take-backs.']],
+  done:[['doug2','You went into the Abyss?! I went to look at it and got scared of the edge.'],['doug2','Fine. You\'re Doug. I\'ll be... Doug Prime. Take this. It\'s my best thing. It was my mum\'s.']],r:{xp:3000,item:{r:'unique',il:18}}});
 // ---------- endgame and roster views ----------
 function abyssCard(){const lock=S.lv<ABYLV&&!isMod,best=S.abyssBest||0,top=isMod?best+25:best+1;
  return`<div class="card pad abyss"><div class="ph" style="margin:0 0 6px"><div><h2>The Abyss</h2><span class="soft">Endless. Every tier hits harder, and every few tiers adds another curse.</span></div><span class="pill">${ic('gem')}Best: tier ${best}</span></div>
@@ -1362,7 +1619,7 @@ const spr=(k,n=160)=>`<svg class="sp" viewBox="-5 -8 110 110" width="${n}" heigh
 const meter=(v,m,c='')=>`<div class="meter ${c}"><i style="width:${Math.max(0,Math.min(100,v/m*100))}%"></i></div>`;
 let menuOpen=false,openItem=null,pickCls='spoon',toastT=0,ROS={active:null,chars:{},stash:[]},creating=false,pendingDel=null;
 const uid=()=>Math.random().toString(36).slice(2,10),stashMax=()=>isMod?500:120;
-function migrate(s){if(!s.gemMig){s.gemMig=1;for(const it of [...(s.bag||[]),...Object.values(s.eq||{})])if(it&&it.slot&&it.sock==null){it.sock=sockRoll(it.r);it.gems=[]}}s.clears=s.clears||{};s.mod=s.mod||{};s.log=[];s.sig=s.sig||0;ascInit(s);s.pets=s.pets||[];if(!s.story)s.story={mq:{ch:0,stage:'intro'},sq:{},cnt:{},qi:{},note:{}};if(s.view==='talk'&&!s.talk)s.view='map';return s}
+function migrate(s){if(!s.gemMig){s.gemMig=1;for(const it of [...(s.bag||[]),...Object.values(s.eq||{})])if(it&&it.slot&&it.sock==null){it.sock=sockRoll(it.r);it.gems=[]}}s.clears=s.clears||{};s.mod=s.mod||{};s.log=[];s.sig=s.sig||0;ascInit(s);s.pets=s.pets||[];if(!s.story)s.story={mq:{ch:0,stage:'intro'},sq:{},cnt:{},qi:{},note:{}};if(s.view==='talk'&&!s.talk)s.view='map';migrate2(s);return s}
 const rosKey=()=>window.SUPA&&window.SUPA.uid?'smp-roster-'+window.SUPA.uid:'smp-roster';
 function loadRos(){try{const r=localStorage.getItem(rosKey())||(window.SUPA?localStorage.getItem('smp-roster'):null);if(r)ROS=JSON.parse(r);else{const d=localStorage.getItem('smp-save2');if(d){const s=JSON.parse(d);if(s.ver===VER){s.cid=s.cid||uid();ROS.chars[s.cid]=s;ROS.active=s.cid}}}}catch(e){}
  ROS.chars=ROS.chars||{};ROS.stash=ROS.stash||[];ROS.pid=ROS.pid||uid();ROS.chat=Array.isArray(ROS.chat)?ROS.chat.filter(e=>e&&e.k&&e.x).slice(-60):[];ROS.imp=ROS.imp||{};S=ROS.active&&ROS.chars[ROS.active]||null;if(S){migrate(S);clamp()}}
@@ -1372,13 +1629,13 @@ function toast(h){const t=document.getElementById('toast');t.innerHTML=h;t.class
 const zoneName=z=>(ZN.find(x=>x.id===z)||{}).n||'';
 const sceneOf=z=>scene(z==='queue'?'tax':z==='dun'?'dungeon':z);
 function sumLine(it){const p=[];if(it.slot==='weapon')p.push(`${it.min}–${it.max} dmg`);if(it.armor)p.push(`${it.armor} armor`);const n=Object.keys(it.mods).length;if(n)p.push(`${n} propert${n>1?'ies':'y'}`);if(it.sock)p.push(`${(it.gems||[]).length}/${it.sock} sockets`);return`${RL[it.r]} ${SLOTN[it.slot].toLowerCase()} · ${p.join(' · ')}`}
-function cmp(it){const e=S.eq[it.slot];if(!e)return'<span class="cmp up">Empty slot</span>';const o=[];
+function cmp(it){const e=S.eq[slotFor(it)];if(!e)return'<span class="cmp up">Empty slot</span>';const o=[];
  if(it.slot==='weapon'){const d=(it.min+it.max-e.min-e.max)/2;if(d)o.push(`<span class="cmp ${d>0?'up':'down'}">${d>0?'▲':'▼'} ${Math.abs(d)} avg damage</span>`)}
  const a=(it.armor||0)-(e.armor||0);if(a&&it.slot!=='weapon')o.push(`<span class="cmp ${a>0?'up':'down'}">${a>0?'▲':'▼'} ${Math.abs(a)} armor</span>`);
  return`<span class="soft">Replaces ${nm(e)}</span> ${o.join(' ')}`}
 function itemRow(it,acts,ctx=''){const op=openItem===it.id;return`<div class="it ${op?'open':''}"><div class="ith"><button class="itb" data-a="exp" data-v="${it.id}" aria-expanded="${op}">${ico(it.slot)}<span><b class="r-${it.r} ${it.enh>=7?'eglow':''}">${enm(it)}</b><span class="soft">${sumLine(it)}</span></span></button>${acts.quick||''}<svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true">${IC.chev}</svg></div>
  ${op?`<div class="itd"><div class="props">${it.slot==='weapon'?`<span>Damage ${it.min}–${it.max}</span>`:''}${it.armor?`<span>Armor ${it.armor}</span>`:''}${Object.entries(it.mods).map(([k,v])=>`<span class="r-magic">${fm(k,v)}</span>`).join('')}</div>${sockLine(it)}
- ${FL[it.name]?`<div class="soft" style="font-style:italic">${FL[it.name]}</div>`:''}${it.set?`<div class="r-set" style="font-weight:700;font-size:14px">${SETS[it.set].n}</div>`:''}<div class="soft">Item level ${it.ilvl}${it.req>1?` · <span class="${canEq(it)?'':'dmg'}">requires level ${it.req}</span>`:''}</div>${ctx}<div class="wrapb">${acts.more||''}</div></div>`:''}</div>`}
+ ${FL[it.name]||MFL[it.name]?`<div class="soft" style="font-style:italic">${FL[it.name]||MFL[it.name]}</div>`:''}${it.set?`<div class="r-set" style="font-weight:700;font-size:14px">${SETS[it.set].n}</div>`:''}<div class="soft">Item level ${it.ilvl}${it.req>1?` · <span class="${canEq(it)?'':'dmg'}">requires level ${it.req}</span>`:''}</div>${ctx}<div class="wrapb">${acts.more||''}</div></div>`:''}</div>`}
 
 function topH(z){if(!S||z)return`<div class="topin"><span class="brand">Shire of Minor Peril</span></div>`;const d=D(),c=CLS[S.cls];
  return`<div class="topin"><span class="brand">Shire of Minor Peril</span>
@@ -1407,7 +1664,7 @@ function pointsBanner(){return S.sp||S.skp?`<div class="notice"><span>You have $
 function mapH(){const L=S.loc&&LOCS.find(x=>x.id===S.loc);return`${runBar()}${ascBanner()}${storyBanner()}${dunBanner()}${pointsBanner()}${L?locH(L):worldH()}`}
 
 function fightH(){const f=S.fight,d=D(),acts=SK[S.cls].filter(s=>s.t==='a'&&rk(s.id)),cons=Object.keys(CONS).filter(k=>S.cons[k]);
- const chips=[f.stun&&'Stunned',f.dot&&'Depreciating',f.weak&&'Weakened',f.shield&&`Soup Shield · ${f.shield}`,f.absorb&&`Shield · ${f.absorb}`,f.pois&&`Poisoned ×${f.pois}`,f.expose&&'Exposed',f.pep&&'Pep talk',...(f.dun&&S.dun&&S.dun.id==='abyss'?S.dun.cur.map(k=>`Curse: ${CURSE[k][0]}`):[])].filter(Boolean);
+ const chips=[f.stun&&'Stunned',f.dot&&'Depreciating',f.weak&&'Weakened',f.shield&&`Soup Shield · ${f.shield}`,f.absorb&&`Shield · ${f.absorb}`,f.pois&&`Poisoned ×${f.pois}`,f.expose&&'Exposed',f.pep&&'Pep talk',f.mob&&`${f.mob.alive} of ${f.mob.n} standing`,f.ultra&&`Leaves in ${Math.max(0,6-f.round)} rounds`,...(f.dun&&S.dun&&S.dun.id==='abyss'?S.dun.cur.map(k=>`Curse: ${CURSE[k][0]}`):[])].filter(Boolean);
  const head=f.pvp?`<div><h2>The Arena</h2><span class="soft">Round ${f.round+1} · ghost duel</span></div>`:f.dun&&S.dun?`<div><h2>${S.dun.id==='abyss'?'The Abyss':DUN.find(x=>x.id===S.dun.id).n}</h2><span class="soft">${S.dun.id==='abyss'?'Tier '+S.dun.tier:DIFF[S.dun.di].n} · room ${S.dun.room} of ${DROOMS}</span></div><div class="pips">${rep(DROOMS,i=>`<i class="${i<S.dun.room?'on':''} ${i===DROOMS-1?'boss':''}"></i>`)}</div>`:`<div><h2>${zoneName(f.z)}</h2><span class="soft">${f.sub&&subOf(f.z,f.sub)?subOf(f.z,f.sub).n+' · ':''}Round ${f.round+1}</span></div>`;
  let bar;
  if(f.over){if(f.dun){const r=S.dun;bar=!r||r.dead?'<button class="btn pri" data-a="view" data-v="map">Back to the map</button>':r.done?(r.id==='abyss'?`<button class="btn pri" data-a="abyss" data-v="${r.tier+1}" ${S.adv<1&&!M('inf')?'disabled':''}>Descend to tier ${r.tier+1}</button><button class="btn" data-a="leave">Back to the map</button>`:`<button class="btn pri" data-a="dun" data-v="${r.id}" ${S.adv<1&&!M('inf')?'disabled':''}>Run it again</button><button class="btn" data-a="leave">Back to the map</button>`):`<button class="btn pri" data-a="deeper" ${S.adv<1&&!M('inf')?'disabled':''}>Go deeper · room ${r.room+1}</button><button class="btn" data-a="view" data-v="bag">Check bag</button><button class="btn" data-a="leave">Leave dungeon</button>`}
@@ -1424,14 +1681,14 @@ function ncH(){const n=NC[S.nc.z][S.nc.i];return`${runBar()}<div class="fhead"><
  <div class="actbar">${S.nc.done?`<button class="btn pri" data-a="go" data-v="${S.nc.z}:${S.lastSub||''}" ${S.adv<=0?'disabled':''}>Adventure again</button>${RUN?'':runBtns(S.nc.z+':'+(S.lastSub||''))}<button class="btn" data-a="loc" data-v="${S.nc.z}">Back</button>`:n.o.map((o,i)=>`<button class="btn ${i?'':'pri'}" data-a="nc" data-v="${i}">${o[0]}</button>`).join('')}</div></div></div>`}
 
 function heroH(){const d=D(),tab=S.heroTab||'stats',c=CLS[S.cls];
- const head=`<div class="card pad heroc"><div class="port">${heroSpr(S.cls,100,S.eq)}</div><div><h2>${esc(S.name)}</h2><div class="soft">Level ${S.lv} ${c.n} · day ${S.day}</div>${auraLabel(S.eq)?`<div class="aura-l">${auraLabel(S.eq)}</div>`:''}<div style="margin-top:8px;max-width:360px"><div class="bar"><div class="row"><span>XP</span><span>${S.xp} / ${xpNeed()}</span></div>${meter(S.xp,xpNeed(),'xp')}</div></div></div></div>`;
+ const head=`<div class="card pad heroc"><div class="port">${heroSpr(S.cls,100,S.eq)}</div><div><h2>${esc(S.name)} <button class="btn sm ghost" data-a="renm" aria-label="Change name" style="vertical-align:middle">Rename</button></h2><div class="soft">Level ${S.lv} ${c.n} · day ${S.day}</div>${auraLabel(S.eq)?`<div class="aura-l">${auraLabel(S.eq)}</div>`:''}<div style="margin-top:8px;max-width:360px"><div class="bar"><div class="row"><span>XP</span><span>${S.xp} / ${xpNeed()}</span></div>${meter(S.xp,xpNeed(),'xp')}</div></div></div></div>`;
  let body;
  if(tab==='stats'){const rows=[['Melee damage',`${d.dmin}–${d.dmax}`],['Spell and verbal power',`×${d.sp.toFixed(2)}`],['Hit chance',`${Math.round(hitCh(d,S.lv)*100)}%`],['Crit chance',d.crit+'%'],['Dodge',d.dodge+'%'],['Armor',`${d.armor} · blocks ${Math.round(d.red*100)}%`],['Max HP and MP',`${d.hp} / ${d.mp}`],['Regen per round',`${d.hpr} HP · ${d.mpr} MP`],['Life steal',d.ls+'%'],['Damage reflected',d.refl+'%'],['Act twice',d.dbl+'%'],['Magic find',d.mf+'%'],['Buttons found',d.gf+'%']];
   body=`<div class="two"><div class="card pad"><div class="ph" style="margin-bottom:4px"><h3>Attributes</h3><span class="${S.sp?'good':'soft'}">${S.sp?`${S.sp} points to spend`:'5 points per level'}</span></div>
   ${Object.keys(STATS).map(k=>{const b=d.st[k]-S.st[k];return`<div class="attr"><div><b>${STATS[k]}</b><div class="soft">${STD[k]}</div></div><div class="val">${d.st[k]}${b?`<div class="soft" style="font-family:Nunito;font-size:12px">${S.st[k]} + ${b} gear</div>`:''}</div><div class="step"><button class="btn sm" data-a="stat" data-v="${k}" ${S.sp?'':'disabled'} aria-label="Add 1 ${STATS[k]}">+1</button><button class="btn sm" data-a="stat5" data-v="${k}" ${S.sp>=5?'':'disabled'} aria-label="Add 5 ${STATS[k]}">+5</button></div></div>`}).join('')}</div>
   <div class="card pad"><h3 style="margin-bottom:6px">Combat numbers</h3><table class="dt">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div></div>`}
  else body=gearH();
- return`${pointsBanner()}<div class="ph"><h1>Hero</h1><div class="seg"><button data-a="tab" data-v="heroTab:stats" aria-pressed="${tab==='stats'}">Stats</button><button data-a="tab" data-v="heroTab:gear" aria-pressed="${tab==='gear'}">Gear</button><button data-a="tab" data-v="heroTab:pets" aria-pressed="${tab==='pets'}">Pets</button></div></div>${tab==='pets'?petsH():tab==='gear'?body:head+body}`}
+ return`${pointsBanner()}<div class="ph"><h1>Hero</h1><div class="seg"><button data-a="tab" data-v="heroTab:stats" aria-pressed="${tab==='stats'}">Stats</button><button data-a="tab" data-v="heroTab:gear" aria-pressed="${tab==='gear'}">Gear</button><button data-a="tab" data-v="heroTab:pets" aria-pressed="${tab==='pets'}">Pets</button></div></div>${tab==='pets'?petsH():tab==='gear'?body:head+(S.renaming?renameH():'')+body}`}
 
 function skillsH(){const tiers=[...new Set(SK[S.cls].map(s=>s.lv))];
  return`<div class="ph"><h1>Skills</h1><span class="${S.skp?'good':'soft'}">${S.skp?`${S.skp} point${S.skp>1?'s':''} to spend`:'1 point per level'}</span></div><div class="card pad">
@@ -1441,7 +1698,7 @@ function skillsH(){const tiers=[...new Set(SK[S.cls].map(s=>s.lv))];
 
 function bagH(){const f=S.bagF||'all',so=S.bagS||'rarity',cs=Object.keys(CONS).filter(k=>S.cons[k]);
  let g=S.bag.filter(x=>f==='all'||x.slot===f);g.sort(so==='level'?(a,b)=>b.ilvl-a.ilvl:so==='value'?(a,b)=>b.v-a.v:(a,b)=>RORD[a.r]-RORD[b.r]||b.ilvl-a.ilvl);
- const fl=[['all','All'],['weapon','Weapons'],['head','Hats'],['body','Body'],['trinket','Trinkets'],['pot','Potions'],['stash','Shared stash']];
+ const fl=[['all','All'],['weapon','Weapons'],['offhand','Off-hands'],['head','Hats'],['body','Body'],['legs','Pants'],['neck','Necklaces'],['ear','Earrings'],['ring','Rings'],['trinket','Trinkets'],['pot','Potions'],['stash','Shared stash']];
  if(f==='stash')return stashH(fl);
  const crafts=it=>S.lv>=ABYLV||S.sig||isMod?Object.keys(CRAFT).filter(k=>canCraft(it,k)).map(k=>`<button class="btn sm" data-a="craft" data-v="${it.id}:${k}" ${(S.sig||0)<CRAFT[k][0]&&!isMod?'disabled':''}>${ic('gem')}${CRAFT[k][1]} · ${CRAFT[k][0]}</button>`).join(''):'';
  return`${dunBanner()}<div class="ph"><h1>Bag</h1><span class="soft">${S.bag.length} / ${bagMax()} items${S.sig?` · ${S.sig} Abyss Sigils`:''}</span></div>${gemCount()?`<button class="card pad townb" style="width:100%;margin-bottom:12px" data-a="view" data-v="gems">${gdot(Object.keys(S.gems).find(k=>S.gems[k]>0),24)}<span><b>Gem pouch: ${gemCount()} gems</b><span class="soft">Socket them at Grizelda's Gem Grinder</span></span></button>`:''}
@@ -1453,7 +1710,7 @@ function bagH(){const f=S.bagF||'all',so=S.bagS||'rarity',cs=Object.keys(CONS).f
 function shopH(){const tab=S.shopTab||'sup',rc=50+S.lv*25;
  return`<div class="ph"><h1>Gerald's Discount Everything</h1><div class="seg"><button data-a="tab" data-v="shopTab:sup" aria-pressed="${tab==='sup'}">Supplies</button><button data-a="tab" data-v="shopTab:gear" aria-pressed="${tab==='gear'}">Gear · ${S.stock.length}</button><button data-a="tab" data-v="shopTab:aby" aria-pressed="${tab==='aby'}">Abyssal</button></div></div>
  <p class="soft" style="margin:-6px 0 14px">${pick(GER)} New gear every day.</p>
- ${tab==='aby'?abyShopH():tab==='sup'?`<div class="list">${Object.keys(CONS).map(k=>`<div class="it"><div class="ith"><div class="itb">${ico(k)}<span><b>${CONS[k].n}</b><span class="soft">${CONS[k].d} You own ${S.cons[k]||0}.</span></span></div><button class="btn sm pri" data-a="buyc" data-v="${k}" ${S.btn<CONS[k].p?'disabled':''}>${ic('coin')}${CONS[k].p}</button></div></div>`).join('')}
+ ${tab==='aby'?abyShopH():tab==='sup'?`<div class="list">${Object.keys(CONS).filter(k=>!CONS[k].tok).map(k=>`<div class="it"><div class="ith"><div class="itb">${ico(k)}<span><b>${CONS[k].n}</b><span class="soft">${CONS[k].d} You own ${S.cons[k]||0}.</span></span></div><button class="btn sm pri" data-a="buyc" data-v="${k}" ${S.btn<CONS[k].p?'disabled':''}>${ic('coin')}${CONS[k].p}</button></div></div>`).join('')}
  <div class="it"><div class="ith"><div class="itb">${ico('broth')}<span><b>Forgetting Broth</b><span class="soft">Refunds every stat and skill point so you can rebuild.</span></span></div><button class="btn sm" data-a="respec" ${S.btn<rc?'disabled':''}>${ic('coin')}${rc}</button></div></div></div>`
  :S.stock.length?`<div class="list">${S.stock.map(it=>itemRow(it,{quick:`<button class="btn sm pri" data-a="buyg" data-v="${it.id}" ${S.btn<it.v*3?'disabled':''}>${ic('coin')}${it.v*3}</button>`},`<div>${cmp(it)}</div>`)).join('')}</div>`:'<div class="card empty">Sold out. Gerald restocks when you sleep.</div>'}`}
 
@@ -1473,7 +1730,7 @@ function createH(){return`<div class="create"><div style="text-align:center"><h1
  <div class="wrapb"><button class="btn pri" data-a="start" style="min-width:220px">Begin adventuring</button>${Object.keys(ROS.chars).length?'<button class="btn" data-a="cancelnew">Cancel</button>':''}<button class="btn ghost" data-a="restoreopen">Restore from a backup code</button></div>${restoreOpen?restoreBox():''}</div></div>`}
 
 function mainH(){if(!S||creating)return createH();
- switch(S.view){case'story':return storyH();case'talk':if(S.talk)return talkH();break;case'chars':return charsH();case'help':return helpH();case'chat':return chatH();case'asc':return ascH();case'news':return newsH();case'lb':return lbH();case'flea':return fleaH();case'gems':return gemsH();case'forge':return forgeH();case'backup':return backupH();case'fight':return fightH();case'nc':return ncH();case'hero':return heroH();case'skills':return skillsH();case'bag':return bagH();case'shop':return shopH();case'mod':if(isMod)return modH()}
+ switch(S.view){case'story':return storyH();case'talk':if(S.talk)return talkH();break;case'chars':return charsH();case'help':return helpH();case'chat':return chatH();case'asc':return ascH();case'news':return newsH();case'lb':return lbH();case'flea':return fleaH();case'gems':return gemsH();case'forge':return forgeH();case'backup':return backupH();case'fight':return fightH();case'nc':return ncH();case'hero':return heroH();case'emporium':return emporiumH();case'skills':return skillsH();case'bag':return bagH();case'shop':return shopH();case'mod':if(isMod)return modH()}
  return mapH()}
 function render(){
  if(S&&!['fight','nc'].includes(S.view)&&S.log.length){toast(S.log.join(''));S.log=[]}
@@ -1517,13 +1774,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');
  if(a==='dun'){const sel=b.closest('.drow'),di=sel?+sel.querySelector('select').value:(S.dun?S.dun.di:0);enterDun(v,di)}
  if(a==='deeper'){nextRoom()}
  if(a==='leave'){S.dun=null;S.view='map';S.fight=null;S.log=['<p>You climb back out into the daylight.</p>']}
- if(a==='sleep'){setTimeout(publishMe,500);S.dun=null;S.day++;S.rest={day:S.day,h:S.home||0};S.adv=maxAdv()+home().adv;restock();const d=D();S.hp=d.hp;S.mp=d.mp;if(['fight','nc'].includes(S.view))S.view='map';S.fight=null;S.log=[`<p>${pick(DREAM)}</p><p>Day ${S.day}: you sleep in your ${home().n.toLowerCase()} and wake with ${S.adv} adventures, full HP and MP${home().xp?`, and the Well Rested bonus (+${home().xp}% XP${home().mf?`, +${home().mf}% magic find`:''})`:''}. Gerald has new stock.</p>`];if(S.view==='map'&&S.loc==='camp')toast(`<p>Day ${S.day}. ${S.adv} adventures. Well slept.</p>`)}
+ if(a==='sleep'){setTimeout(publishMe,500);cntInc('slept',1);S.dun=null;S.day++;S.rest={day:S.day,h:S.home||0};S.adv=maxAdv()+home().adv;restock();const d=D();S.hp=d.hp;S.mp=d.mp;if(['fight','nc'].includes(S.view))S.view='map';S.fight=null;S.log=[`<p>${pick(DREAM)}</p><p>Day ${S.day}: you sleep in your ${home().n.toLowerCase()} and wake with ${S.adv} adventures, full HP and MP${home().xp?`, and the Well Rested bonus (+${home().xp}% XP${home().mf?`, +${home().mf}% magic find`:''})`:''}. Gerald has new stock.</p>`];if(S.view==='map'&&S.loc==='camp')toast(`<p>Day ${S.day}. ${S.adv} adventures. Well slept.</p>`)}
  if(a==='buildhome'){const nx=HOMES[(S.home||0)+1];if(nx&&(S.btn>=nx.c||isMod)&&((S.sig||0)>=(nx.sig||0)||isMod)){if(!isMod){S.btn-=nx.c;if(nx.sig)S.sig-=nx.sig}S.home=(S.home||0)+1;toast(`<p class="good">You built a ${nx.n}! It will count from your next night's sleep.</p>`)}}
  if(a==='cook'&&(S.cons.soup||0)>=3){S.cons.soup-=3;S.cons.stew=(S.cons.stew||0)+1;toast('<p>Three soups become one Hearty Stew. Something in it is now larger.</p>')}
  if(a==='fopen'){S.view='forge';S.forgeTab='enh';S.fsel=v;S.fight=null;S.log=[]}
  if(['fsel','fbuys','salv','salvj','fenh'].includes(a)){forgeAct(a,v);if(a==='salv'&&S.view==='bag')S.log=[]}
  if(a==='gopen'){S.view='gems';S.gemTab='gear';S.gsel=v;S.fight=null;S.log=[]}
  if(['gearf','autoeq'].includes(a))gearAct(a,v);
+ if(['emsplit','emglue','emb'].includes(a))empAct(a,v);
+ if(['renm','renmgo','renmok'].includes(a))renameAct(a);
+ if(a==='mobbuy')mobBuy(v);
  if(['gsel','gbuy','gfuse','gins','gpop','gpops','gdrill'].includes(a)){S.gems=S.gems||{};gemAct(a,v)}
  if(a==='townv'){const[vw,tb]=v.split(':');S.view=vw;S.storyTab=tb;S.fight=null;S.log=[]}
  if(a==='fbuy'){fleaBuy(+v);return}
@@ -1537,10 +1797,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');
  if(a==='learn'&&S.skp>0){S.sk[v]=rk(v)+1;S.skp--;clamp()}
  if(a==='use'&&hc('nopot')){S.log=['<p>Soupless: no potions this run.</p>'];render();return}
  if(a==='use'&&S.cons[v]){S.cons[v]--;heal(CONS[v].hp||0,CONS[v].mp||0);S.log=[`<p>You consume the ${CONS[v].n}. ${CONS[v].d}</p>`]}
- if(a==='eq'){const i=fi(v);if(i>=0&&canEq(S.bag[i])){const it=S.bag[i];const sb0=gearFx(S.eq).setN;setTimeout(()=>powerUp(it,sb0),60);S.bag.splice(i,1);if(S.eq[it.slot])S.bag.push(S.eq[it.slot]);S.eq[it.slot]=it;clamp();openItem=null;S.log=[`<p>Equipped ${nm(it)}.</p>`]}}
+ if(a==='eq'){const i=fi(v);if(i>=0&&canEq(S.bag[i])){const it=S.bag[i];const sb0=gearFx(S.eq).setN;setTimeout(()=>powerUp(it,sb0),60);const sk=slotFor(it);S.bag.splice(i,1);if(S.eq[sk])S.bag.push(S.eq[sk]);S.eq[sk]=it;clamp();openItem=null;S.log=[`<p>Equipped ${nm(it)}.</p>`]}}
  if(a==='uneq'&&S.eq[v]){if(S.bag.length<bagMax()){S.bag.push(S.eq[v]);S.eq[v]=null;clamp()}else S.log=['<p>Your bag is full.</p>']}
- if(a==='sell'){const i=fi(v);if(i>=0){gemsBack(S.bag[i]);S.btn+=S.bag[i].v;S.log=[`<p>Gerald buys ${nm(S.bag[i])} for ${S.bag[i].v} buttons.</p>`];S.bag.splice(i,1);openItem=null}}
- if(a==='sellj'){let t=0,n=0;S.bag=S.bag.filter(x=>{if(x.r==='normal'||x.r==='magic'){gemsBack(x);t+=x.v;n++;return false}return true});S.btn+=t;S.log=[`<p>Sold ${n} items for ${t} buttons.</p>`]}
+ if(a==='sell'){const i=fi(v);if(i>=0){cntInc('sold',1);gemsBack(S.bag[i]);S.btn+=S.bag[i].v;S.log=[`<p>Gerald buys ${nm(S.bag[i])} for ${S.bag[i].v} buttons.</p>`];S.bag.splice(i,1);openItem=null}}
+ if(a==='sellj'){let t=0,n=0;S.bag=S.bag.filter(x=>{if(x.r==='normal'||x.r==='magic'){gemsBack(x);t+=x.v;n++;return false}return true});cntInc('sold',n);S.btn+=t;S.log=[`<p>Sold ${n} items for ${t} buttons.</p>`]}
  if(['buyc','buyg','cache','respec'].includes(a)&&hc('hardcore')){S.log=['<p>Hardcore: Gerald pretends not to see you.</p>'];render();return}
  if(a==='buyc'&&S.btn>=CONS[v].p){S.btn-=CONS[v].p;S.cons[v]=(S.cons[v]||0)+1;S.log=[`<p>Bought ${CONS[v].n}.</p>`]}
  if(a==='buyg'){const i=S.stock.findIndex(x=>x.id===v),it=S.stock[i];if(it&&S.btn>=it.v*3){if(addItem(it)){S.btn-=it.v*3;S.stock.splice(i,1);S.log=[`<p>Bought ${nm(it)}. Gerald nods solemnly.</p>`]}else S.log=['<p>Your bag is full.</p>']}}
