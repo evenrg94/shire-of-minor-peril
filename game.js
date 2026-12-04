@@ -956,6 +956,7 @@ function ascH(){ascInit(S);const A=S.asc,tab=S.ascTab||'ascend',rw=ascReward(),c
  return`<div class="ph"><h1>Ascension</h1>${seg}</div>${body}`}
 // ---------- what's new ----------
 const NEWS=[
+ {v:37,d:'Dec 4',t:'See your set bonuses',i:['Open any set item (including Raid gear) to see the whole set: every piece, which ones you are wearing (✓) or carrying, how many you need, and every bonus, with the active ones lit up.']},
  {v:36,d:'Dec 4',t:'Bigger bags, better bulk',i:['Your bag now holds 100 items (up from 40), plus any extra space from perks and gear.','Bulk sell and bulk salvage now have a checkbox for every rarity, from Common to Raid, with a count of how many of each you are carrying. Tick the ones you want gone. Keep upgrades still protects anything better than what you are wearing, and you are warned before selling Set, Legendary, Ultra Rare or Raid items.']},
  {v:35,d:'Dec 4',t:'Auto-adventure fix',i:['Fixed: Auto ×5, ×10 and Until stopped did nothing when your bag was full. They now keep going and new loot goes to Lost & Found (up to 100 items). They only stop when both are full.','When auto-adventure stops early (defeated, out of potions, everything full), a message now pops up telling you why.']},
  {v:34,d:'Dec 4',t:'The monsters are learning',i:['Monsters now learn from how the whole Shire fights them. If players beat a monster too easily, it evolves (up to ★★★): it learns to resist your favourite kind of attack (and becomes weak to another), and picks up tricks. If it starts winning too often, it backs off.','Evolved monsters use tricks: drinking potions, throwing sticky buns (you deal less damage), pocket sand (you might miss), smoke bombs, pot-lid shields, parry stances, rusty shivs (bleeding), munching your MP, slapping a potion out of your hand (you get it back), and flying into a rage. Every trick is announced a round ahead. Stun the monster to cancel it.','Monsters learn mid-fight too: use the same kind of attack three times in a row and it gets used to it. Mix it up! Move sets reshuffle every week.','Fair play: brand-new heroes and easy fights well below your level are never affected, and if a zone beats you twice in a row, its monsters hold back until you win.']},
@@ -1337,7 +1338,7 @@ function selPanel(){const s=S.gearF;if(!s||s==='all'||!GSLOT[s])return'';const i
  if(!it)return`<div class="card pad selp"><b>${GSLOT[s]}</b> <span class="soft">· nothing equipped. Your ${SLOTN[k2s(s)].toLowerCase()} items are listed below.</span></div>`;
  return`<div class="card pad selp r-b-${it.r}"><div class="skh"><b class="r-${it.r} ${it.enh>=7?'eglow':''}">${enm(it)}</b><span class="soft">${RL[it.r]} ${GSLOT[s].toLowerCase()}</span></div>
  <div class="props">${it.slot==='weapon'?`<span>Damage ${it.min}–${it.max}</span>`:''}${it.armor?`<span>Armor ${it.armor}</span>`:''}${Object.entries(it.mods).map(([k,v])=>`<span class="r-magic">${fm(k,v)}</span>`).join('')}</div>${sockLine(it)}
- ${FL[it.name]||MFL[it.name]?`<div class="soft" style="font-style:italic">${FL[it.name]||MFL[it.name]}</div>`:''}${it.set?`<div class="r-set" style="font-weight:700;font-size:14px">${SETS[it.set].n}</div>`:''}
+ ${FL[it.name]||MFL[it.name]?`<div class="soft" style="font-style:italic">${FL[it.name]||MFL[it.name]}</div>`:''}${it.set?setPanel(it):''}
  <div class="wrapb"><button class="btn sm" data-a="uneq" data-v="${s}">Unequip</button><button class="btn sm" data-a="gopen" data-v="${it.id}">${ic('gem')}Gems</button><button class="btn sm" data-a="fopen" data-v="${it.id}">Enhance</button></div></div>`}
 function gearH(){const d=D(),f=S.gearF||'all',pw=gearPow(d);
  const sets=Object.entries(d.cnt).map(([k,n])=>{const s=SETS[k];return`<div style="padding:10px 0;border-top:1px solid var(--line)"><b class="r-set">${s.n}</b> <span class="soft">${n} of ${s.items.length} worn</span>${Object.entries(s.bon).map(([q,b])=>`<div class="${n>=+q?'good':'soft'}" style="font-size:14px">${q} pieces: ${Object.entries(b).map(([k,v])=>fm(k,v)).join(', ')}</div>`).join('')}</div>`}).join('');
@@ -1625,6 +1626,13 @@ function mailAct(a,v){const m=S.mail=S.mail||[];S.mailNew=0;
  if(a==='msell'){const i=m.findIndex(x=>x.id===v);if(i>=0){const it=m.splice(i,1)[0];gemsBack(it);S.btn+=it.v||0;cntInc('sold',1)}}
  if(a==='mtakeall'){while(m.length&&S.bag.length<bagMax())S.bag.push(m.shift())}
  if(a==='msellall'){let t=0;for(const it of m){gemsBack(it);t+=it.v||0}cntInc('sold',m.length);S.btn+=t;S.mail=[];toast(`<p>Gerald buys the whole Lost &amp; Found pile for ${t.toLocaleString()} buttons, sight unseen.</p>`)}}
+
+// set panel shown on any set item: pieces, what you own, bonuses and which are active
+function setPanel(it){const st=SETS[it.set];if(!st)return'';const eq=Object.values(S.eq||{}).filter(Boolean),on=new Set(eq.filter(x=>x.set===it.set).map(x=>x.name)),bag=new Set(S.bag.filter(x=>x.set===it.set).map(x=>x.name)),n=on.size,tot=st.items.length,cls=it.r==='raid'?'r-raid':'r-set';
+ return`<div class="setp"><div class="row" style="gap:8px"><b class="${cls}">${st.n}</b><span class="soft">${n} of ${tot} equipped</span></div>
+ <ul class="setl">${st.items.map(i=>`<li class="${on.has(i.name)?'on':''}"><span>${on.has(i.name)?'✓':bag.has(i.name)?'•':'○'}</span>${i.name} <span class="soft">${SLOTN[i.slot]||i.slot}${!on.has(i.name)&&bag.has(i.name)?' · in your bag':''}</span></li>`).join('')}</ul>
+ ${Object.entries(st.bon).map(([k,b])=>`<div class="setb ${n>=+k?'on':''}"><b>${k} pieces${n>=+k?' · active':''}</b> ${Object.entries(b).map(([m,v])=>fm(m,v)).join(', ')}</div>`).join('')}
+ <div class="soft" style="font-size:12.5px">Bonuses stack: wearing ${tot} pieces gives you every bonus above.</div></div>`}
 // ---------- the Kingdom map: regions → locations → zones → areas ----------
 Object.assign(SP,{
  rat:'<ellipse cx="48" cy="66" rx="26" ry="16"/><circle cx="76" cy="56" r="10"/><circle cx="74" cy="44" r="5"/><circle cx="82" cy="46" r="5"/><path d="M22 66q-20 4-22 -14"/><path d="M84 58l12 2M84 61l11 5"/><circle cx="79" cy="54" r="1.4" fill="currentColor"/><path d="M36 80v8M58 80v8"/>',
@@ -2691,7 +2699,7 @@ function cmp(it){const e=S.eq[slotFor(it)];if(!e)return'<span class="cmp up">Emp
  return`<span class="soft">Replaces ${nm(e)}</span> ${o.join(' ')}`}
 function itemRow(it,acts,ctx=''){const op=openItem===it.id;return`<div class="it ${op?'open':''}"><div class="ith"><button class="itb" data-a="exp" data-v="${it.id}" aria-expanded="${op}">${itemIco(it)}<span><b class="r-${it.r} ${it.enh>=7?'eglow':''}">${enm(it)}</b><span class="soft">${sumLine(it)}</span></span></button>${acts.quick||''}<svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true">${IC.chev}</svg></div>
  ${op?`<div class="itd"><div class="props">${it.slot==='weapon'?`<span>Damage ${it.min}–${it.max}</span>`:''}${it.armor?`<span>Armor ${it.armor}</span>`:''}${Object.entries(it.mods).map(([k,v])=>`<span class="r-magic">${fm(k,v)}</span>`).join('')}</div>${sockLine(it)}
- ${FL[it.name]||MFL[it.name]?`<div class="soft" style="font-style:italic">${FL[it.name]||MFL[it.name]}</div>`:''}${it.set?`<div class="r-set" style="font-weight:700;font-size:14px">${SETS[it.set].n}</div>`:''}<div class="soft">Item level ${it.ilvl}${it.req>1?` · <span class="${canEq(it)?'':'dmg'}">requires level ${it.req}</span>`:''}</div>${ctx}<div class="wrapb">${acts.more||''}</div></div>`:''}</div>`}
+ ${FL[it.name]||MFL[it.name]?`<div class="soft" style="font-style:italic">${FL[it.name]||MFL[it.name]}</div>`:''}${it.set?setPanel(it):''}<div class="soft">Item level ${it.ilvl}${it.req>1?` · <span class="${canEq(it)?'':'dmg'}">requires level ${it.req}</span>`:''}</div>${ctx}<div class="wrapb">${acts.more||''}</div></div>`:''}</div>`}
 
 function topH(z){if(!S||z)return`<div class="topin"><span class="brand">Shire of Minor Peril</span></div>`;const d=D(),c=CLS[S.cls];
  return`<div class="topin"><span class="brand">Shire of Minor Peril</span>
