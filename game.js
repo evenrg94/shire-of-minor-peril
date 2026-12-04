@@ -952,6 +952,7 @@ function ascH(){ascInit(S);const A=S.asc,tab=S.ascTab||'ascend',rw=ascReward(),c
  return`<div class="ph"><h1>Ascension</h1>${seg}</div>${body}`}
 // ---------- what's new ----------
 const NEWS=[
+ {v:32,d:'Dec 4',t:'Painted world',i:['Maps and fight scenes now look hand-painted: canvas and brush texture, softly irregular edges, and terrain lit from one side so it has relief.','Ground is full of painted detail: grass, wildflowers, pebbles, and ripples on the water. Skies have soft painted clouds, and sunbeams on the outdoor maps.','Characters and monsters are lit from above with a soft highlight and a subtle texture, so they look like painted figures standing in the scene.']},
  {v:31,d:'Dec 4',t:'Lighting, shading and painted gear',i:['Every character, monster, landmark and tree is now shaded with light and shadow, so they look rounded instead of flat.','Maps and fight scenes have atmosphere: glowing suns, moons and lamps, soft haze, a film-grain texture, darkened edges and smoother skies.','All gear has painted icons that match the item: ladles, baguettes, colanders, traffic cones, chainmail, grimoires, lanterns, rubber ducks and more. Each sits on a tile coloured by rarity, and Legendary, Set, Ultra Rare and Raid items glow. They show in your bag, on the gear screen, in the shops, the forge and the flea market.']},
  {v:30,d:'Dec 4',t:'Characters in full colour',i:['Every character and monster has been repainted: bold outlines, coloured bodies and their own colour schemes. Villagers now wear clothes and have faces.','The raid bosses and the dragon are newly hand-painted: a giant made of filed complaints, a furious soup pot with a cow leg sticking out, a visor-wearing sea serpent holding a red pen, and a proper winged dragon.','Fighters now stand in the scene with a shadow, instead of sitting in dark circles, and they breathe a little while they wait.']},
  {v:29,d:'Dec 4',t:'A fully illustrated Shire',i:['Every region map is now hand-illustrated with its own terrain: the cave ceiling and sludge river of the Underneath, the patchwork Fields, the dense Murkwood, snowy Mountains, the Coast and its sea, the Isle, and the sun-baked Badlands.','All 44 places have their own animated landmark: flickering pumpkins, a sewer pipe with eyes in it, the mob waving torches and pitchforks, a sweeping lighthouse beam, a smoking volcano, a swirling Abyss, blinking eyes in the Very Deep Dark, and more.','The Kingdom map shows each region as a window onto its own map. Place cards have a picture of each place, and fighting in a zone now shows its landmark looming behind you.']},
@@ -2296,7 +2297,7 @@ function zoneScene(id,rid0,lm0){const L=LOCS.find(l=>l.id===id),lm=lm0||id;if((!
  else s+=`<circle cx="330" cy="36" r="14" fill="#fff0c0" opacity=".85"/>`+TG(110,30,1,PR.cloud(.5));
  s+=Array.from({length:rid==='under'?0:10},()=>`<circle cx="${r()*400}" cy="${r()*40}" r=".8" fill="#fff" opacity=".5"/>`).join('');
  s+=`<path d="M-10 128q100-12 210-4t210 2V170H-10z" fill="${gnd}"/><rect y="138" width="400" height="30" fill="${hx(gnd,'#000000',.35)}"/></g>`;
- s+=TG(200,126,1.55,`<g ${OLs} opacity=".92">${LM[lm]()}</g>`);
+ s+='<!--LM-->'+TG(200,126,1.55,`<g ${OLs} opacity=".92">${LM[lm]()}</g>`)+'<!--/LM-->';
  s+=Array.from({length:6},()=>{const x=r()<.5?r()*120:280+r()*120;return TG(x,132+r()*12,1,`<g ${OLs}>${(DECO[rid]||DECO.fields)(r)}</g>`)}).join('');
  return s}
 for(const L of LOCS){if(L.k!=='zone')continue;const sc=zoneScene(L.id);if(sc)SCN[L.id]=sc}
@@ -2354,7 +2355,7 @@ function shadeSvg(str){return str.replace(/<(circle|ellipse|rect|path|polygon)\b
  const keep=at.replace(/\s(fill|stroke|stroke-width|class|style|opacity|stroke-dasharray)="[^"]*"/g,'');return m+`<${tag}${keep} fill="url(#gShade)" stroke="none" class="shd"/>`})}
 const _colorSp=colorSp;colorSp=k=>{const c='s:'+k;if(SPCC[c])return SPCC[c];const base=_colorSp(k);
  // shade only the coloured layer (the outline layer stays a flat silhouette)
- const i=base.indexOf('<g class="sp-c"');return SPCC[c]=i<0?base:base.slice(0,i)+shadeSvg(base.slice(i))};
+ const i=base.indexOf('<g class="sp-c"');return SPCC[c]=i<0?base:base.slice(0,i)+shadeSvg(base.slice(i)).replace('<g class="sp-c"','<g class="sp-c" filter="url(#fEmboss)"')};
 // richer landmarks everywhere
 for(const k in LM){const f=LM[k];LM[k]=()=>shadeSvg(f())}
 for(const k in DECO){const f=DECO[k];DECO[k]=r=>shadeSvg(f(r))}
@@ -2445,6 +2446,66 @@ function itemIco(it){if(!it)return'';const r=it.r||'normal',key=it.base+'|'+it.n
  const tint=arg||((/^(ring|amulet|earring|scepter|crown|talisman|pin2|orb)$/.test(name))?RGEM[r]:null);
  const glow=['unique','ultra','raid','set'].includes(r)?`<circle cx="24" cy="24" r="22" fill="${RGEM[r]}" opacity=".16"/>`:'';
  return ICC[key]=`<svg class="ico pico" viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="10" fill="url(#rb-${r})"/>${glow}<g stroke="${OL}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${shadeSvg(II[name](tint))}</g><rect x="1" y="1" width="46" height="46" rx="10" fill="none" stroke="${RGEM[r]}" stroke-opacity=".55" stroke-width="1.5"/></svg>`}
+// ---------- painterly pass: brush texture, organic edges, lit relief, embossed characters ----------
+const PDEFS=`<svg id="pdefs" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs>
+<filter id="fPaint" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="7" result="t"/>
+ <feDisplacementMap in="SourceGraphic" in2="t" scale="6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".22 .12" numOctaves="3" seed="3" result="b"/>
+ <feDiffuseLighting in="b" surfaceScale=".9" lighting-color="#fff" result="l"><feDistantLight azimuth="235" elevation="52"/></feDiffuseLighting>
+ <feComposite in="d" in2="l" operator="arithmetic" k1="1.2" k2="0" k3="0" k4="0" result="m"/>
+ <feComposite in="m" in2="d" operator="in"/></filter>
+<filter id="fPaintL" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="11" result="t"/>
+ <feDisplacementMap in="SourceGraphic" in2="t" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="d"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".35 .2" numOctaves="2" seed="5" result="b"/>
+ <feDiffuseLighting in="b" surfaceScale=".7" lighting-color="#fff" result="l"><feDistantLight azimuth="235" elevation="55"/></feDiffuseLighting>
+ <feComposite in="d" in2="l" operator="arithmetic" k1="1.2" k2="0" k3="0" k4="0" result="m"/>
+ <feComposite in="m" in2="d" operator="in"/></filter>
+<filter id="fEmboss" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+ <feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="bl"/>
+ <feSpecularLighting in="bl" surfaceScale="4" specularConstant=".75" specularExponent="18" lighting-color="#fff6e0" result="sp"><fePointLight x="-60" y="-120" z="140"/></feSpecularLighting>
+ <feComposite in="sp" in2="SourceAlpha" operator="in" result="spi"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".4 .25" numOctaves="2" seed="9" result="b"/>
+ <feDiffuseLighting in="b" surfaceScale=".45" lighting-color="#fff" result="tx"><feDistantLight azimuth="235" elevation="60"/></feDiffuseLighting>
+ <feComposite in="SourceGraphic" in2="tx" operator="arithmetic" k1="1.18" k2="0" k3="0" k4="0" result="tex"/>
+ <feComposite in="tex" in2="SourceGraphic" operator="in" result="tex2"/>
+ <feComposite in="tex2" in2="spi" operator="arithmetic" k1="0" k2="1" k3=".55" k4="0"/></filter>
+<filter id="fCloud" x="-30%" y="-60%" width="160%" height="220%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="3" seed="2" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="14" result="d"/><feGaussianBlur in="d" stdDeviation="2.5"/></filter>
+<linearGradient id="gRay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2c8" stop-opacity=".28"/><stop offset="1" stop-color="#fff2c8" stop-opacity="0"/></linearGradient>
+</defs></svg>`;
+(function(){const go=()=>{if(!document.getElementById('pdefs'))document.body.insertAdjacentHTML('afterbegin',PDEFS)};if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
+const still=s=>s.replace(/\sclass="a-[a-z]+"/g,'').replace(/<g class="a-[a-z]+">/g,'<g>');
+// ground texture: dense painted detail per region
+function groundTex(id,r,W,H,top){const n=id==='woods'?90:id==='under'?70:110,out=[];
+ for(let i=0;i<n;i++){const x=r()*W,y=top+r()*(H-top);
+  if(id==='coast'&&x>W*.45)out.push(`<path d="M${x.toFixed(0)} ${y.toFixed(0)}q5-2 10 0" stroke="#cfe8f4" stroke-width=".9" fill="none" opacity="${(.15+r()*.3).toFixed(2)}"/>`);
+  else if(id==='isle'&&((x-215)**2/150**2+(y-160)**2/110**2>1))out.push(`<path d="M${x.toFixed(0)} ${y.toFixed(0)}q5-2 10 0" stroke="#cfe8f4" stroke-width=".9" fill="none" opacity="${(.15+r()*.3).toFixed(2)}"/>`);
+  else if(id==='bad'||id==='mtns'||id==='under'){const s=1+r()*2.5;out.push(`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${s.toFixed(1)}" ry="${(s*.6).toFixed(1)}" fill="${['#00000040','#ffffff18','#00000026'][i%3]}"/>`)}
+  else{const c=['#8ac860','#3a6a2a','#a8d878','#2a4a1c','#c8d878'][i%5];out.push(`<path d="M${x.toFixed(0)} ${y.toFixed(0)}l${(r()*2-1).toFixed(1)}-${(3+r()*4).toFixed(1)}M${(x+2).toFixed(0)} ${y.toFixed(0)}l${(r()*2).toFixed(1)}-${(2+r()*4).toFixed(1)}" stroke="${c}" stroke-width="1" opacity="${(.35+r()*.4).toFixed(2)}"/>`);
+   if(r()<.08)out.push(`<circle cx="${x.toFixed(0)}" cy="${(y-3).toFixed(0)}" r="1.3" fill="${['#ffe14a','#ff8ab0','#fff','#a8c8ff'][Math.floor(r()*4)]}"/>`)}}
+ return`<g stroke="none">${out.join('').replace(/stroke="none"/g,'')}</g>`.replace(/<path d="M([^"]*)" stroke=/g,'<path d="M$1" style="stroke:var(--x)" stroke=').replace(/ style="stroke:var\(--x\)"/g,'')}
+// painted clouds and light shafts
+const pCloud=(x,y,s,o=.8,c='#f4eee8')=>`<g filter="url(#fCloud)" opacity="${o}" stroke="none">${TG(x,y,s,`<ellipse cx="0" cy="0" rx="34" ry="10" fill="${c}"/><ellipse cx="-12" cy="-7" rx="15" ry="10" fill="${c}"/><ellipse cx="10" cy="-9" rx="17" ry="12" fill="${c}"/><ellipse cx="0" cy="3" rx="30" ry="5" fill="#000" opacity=".12"/>`)}</g>`;
+const rays=(x,y,n,len,spread)=>Array.from({length:n},(_,i)=>{const a=(spread[0]+(spread[1]-spread[0])*i/(n-1))*Math.PI/180,w=.05;const p=[[x,y],[x+Math.cos(a-w)*len,y+Math.sin(a-w)*len],[x+Math.cos(a+w)*len,y+Math.sin(a+w)*len]];return`<path d="M${p.map(q=>q[0].toFixed(0)+' '+q[1].toFixed(0)).join('L')}z" fill="url(#gRay)" stroke="none"/>`}).join('');
+const SKYX={village:r=>pCloud(90,40,1,.55,'#e8b0a0')+pCloud(250,25,.8,.45,'#d8a0a8')+rays(330,70,5,260,[110,170]),fields:r=>pCloud(240,32,1.1,.8)+pCloud(140,22,.8,.7)+pCloud(360,45,.7,.6)+rays(60,50,6,280,[10,80]),mtns:r=>pCloud(80,40,1.2,.6,'#c8d0e0')+pCloud(300,60,1,.5,'#c8d0e0'),coast:r=>pCloud(300,30,1,.5,'#c8d8e8'),isle:r=>pCloud(120,30,1,.5,'#e8c8b0')+rays(350,30,5,280,[100,160]),bad:r=>pCloud(100,40,1.2,.35,'#e0a070')+rays(320,70,6,300,[100,175]),woods:r=>'',under:r=>''};
+// rebuild region maps with the painterly pass
+const RMP={};
+regionArt=id=>{if(RMP[id])return RMP[id];const R0=REG.find(q=>q.id===id);if(!R0)return'';const r=rngA(id.length*977+id.charCodeAt(0)*31),pts=R0.locs.map(([i,x,y])=>({i,x,y}));
+ const top={under:30,mtns:150,woods:0,coast:0,isle:0}[id]??70;
+ let bg=`<g stroke="none">${(TER[id]||TER.fields)(r)}${groundTex(id,rngA(id.length*31+5),400,300,top)}</g>`+rdPaths(pts,ROADC[id]||'#8a7a62');
+ const dec=[];for(let n=0;n<(DECON[id]||16)*3&&dec.length<(DECON[id]||16);n++){const x=r()*400,y=(id==='under'?60:id==='mtns'?200:id==='woods'?20:90)+r()*(id==='woods'?290:id==='mtns'?95:200);if(pts.some(p=>Math.abs(p.x-x)<(id==='woods'?34:30)&&y>p.y-62&&y<p.y+22))continue;if(id==='coast'&&x>175)continue;if(id==='isle'&&((x-215)**2/150**2+(y-160)**2/110**2>1))continue;dec.push([x,y])}
+ dec.sort((a,b)=>a[1]-b[1]);bg+=dec.map(([x,y])=>TG(x,y,id==='woods'?1+r()*.5:.9+r()*.3,`<g ${OLs}>${(DECO[id]||DECO.fields)(r)}</g>`)).join('');
+ let s=`<g filter="url(#fPaint)">${still(bg)}</g>${(SKYX[id]||(()=>''))(r)}`;
+ s+=pts.slice().sort((a,b)=>a.y-b.y).map(p=>TG(p.x,p.y-15,LMS,`<ellipse cx="0" cy="2" rx="30" ry="5" fill="#000" opacity=".3" stroke="none"/><g ${OLs} filter="url(#fPaintL)">${LM[p.i]?LM[p.i]():''}</g>`)).join('');
+ return RMP[id]=s+ATMO(400,300,{glow:SUNP[id]})};
+const _zs2=_zoneScene;zoneScene=(id,a,b)=>{let s=_zs2(id,a,b);if(!s)return s;const L=LOCS.find(l=>l.id===id),rid=a||(L&&L.reg);
+ // background (everything before the landmark) gets the paint filter; landmark a lighter one
+ const k=s.indexOf('<!--LM-->'),e=s.indexOf('<!--/LM-->');if(k>0&&e>k){s=`<g filter="url(#fPaint)">${still(s.slice(0,k))}${groundTex(rid,rngA(id.length*7),400,160,128)}</g>${(SKYX[rid]||(()=>''))(rngA(3)).replace(/<path d="M[^"]*z" fill="url\(#gRay\)" stroke="none"\/>/g,'').replace(/translate\((\d+) (\d+)\)/g,(m,x,y)=>`translate(${x} ${Math.round(y*.6)})`)}<g filter="url(#fPaintL)">${s.slice(k+9,e)}</g>${s.slice(e+10)}`}
+ return s+ATMO(400,160,{glow:rid==='under'?[200,70,120]:rid==='bad'?[330,40,90]:[330,36,80]})};
+for(const L of LOCS){if(L.k!=='zone')continue;const sc=zoneScene(L.id);if(sc)SCN[L.id]=sc}
+SCN.raid=zoneScene('raid','bad','arena');
+KMAP2=mkKMAP();
 // ---------- endgame and roster views ----------
 function abyssCard(){const lock=S.lv<ABYLV&&!isMod,best=S.abyssBest||0,top=isMod?best+25:best+1;
  return`<div class="card pad abyss"><div class="ph" style="margin:0 0 6px"><div><h2>The Abyss</h2><span class="soft">Endless. Every tier hits harder, and every few tiers adds another curse.</span></div><span class="pill">${ic('gem')}Best: tier ${best}</span></div>
