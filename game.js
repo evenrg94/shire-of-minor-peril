@@ -914,6 +914,7 @@ function ascH(){ascInit(S);const A=S.asc,tab=S.ascTab||'ascend',rw=ascReward(),c
  return`<div class="ph"><h1>Ascension</h1>${seg}</div>${body}`}
 // ---------- what's new ----------
 const NEWS=[
+ {v:21,d:'Dec 3',t:'Dress for the funeral you want',i:['Hero → Gear is now a proper gear screen: your hero in the middle, your four slots around them, your inventory below.','Every bag item shows how much it would raise or lower your Gear Power.','New button: Auto-equip strongest. It puts on the best item for each slot. It has no taste, only math.']},
  {v:20,d:'Dec 3',t:'Grimmer, prettier, deadlier',i:['The classes have new names: Ladle Reaper, Tax Warlock, Dirgemonger, Grave Gourmet, Honkromancer and Death Waltzer. Your heroes keep everything.','Every hero has been redrawn with more detail: hoods, glowing eyes, haunted ledgers, a lute, a cleaver, a goose skull staff and one very dramatic ribbon.','Your gear now shows on your hero: Legendaries give a golden aura with rising embers, a full set adds orbiting runes, and +4 and higher weapons glow (+7 burns, +10 crackles).','Equipping a Legendary, a set piece or enhanced gear gets a little celebration.','Lots of new jokes. Most of them are about death. Some are about geese. A few are about both.']},
  {v:19,d:'Dec 3',t:'Gear enhancement',i:['Dennis\'s Grim Forge is open in the village Market Square.','Enhance any weapon or armor from +1 up to +10. Each level adds 10% base damage or armor and 4% to its properties.','Up to +3 always works. After that the odds drop, and when trying for +7 or higher a failure knocks it down a level, unless you pay an Abyss Sigil for an Anvil Blessing.','Enhancing costs Grim Scrap and buttons. Get scrap by salvaging gear you don\'t need (in the bag or at the forge), or buy it from Dennis.','+7 and higher items glow.']},
  {v:18,d:'Dec 3',t:'Gems and sockets',i:['Gear now rolls with sockets: better rarity, more sockets (up to 3).','Monsters drop gems: Ruby, Sapphire, Emerald, Topaz, Amethyst and Tooth, in five sizes from Chipped to Perfect. Elites, dungeons, bosses and the Abyss drop more and bigger ones.','Visit Grizelda\'s Gem Grinder in the village to socket gems, combine three into a bigger one, drill new sockets or pop gems back out.','Each gem does something different in a weapon, armor or a trinket.','Six hidden Gem Rites unlock bonus powers when you fill one item with the right gems. Hints are in the Rites tab.','Gems can be traded on the Flea Market.']},
@@ -1236,6 +1237,61 @@ function townH(){const sec=(t,rows)=>`<h3 class="sh" style="margin:16px 0 8px">$
  return sec('Market Square',[['shop','Gerald\'s Discount Everything','Potions and fresh gear, restocked every morning. Gerald does not blink.','view','shop'],['coin','The Flea Market','Buy and sell items with every other player in the Shire.','view','flea'],['gem','Grizelda\'s Gem Grinder','Socket gems into gear, combine them, drill new sockets.','view','gems'],['skills','Dennis\'s Grim Forge','Enhance gear up to +10. Salvage junk into scrap.','view','forge']])
  +sec('Town Hall',[['story','The Mayor\'s Office',CH[y.mq.ch]?`Main quest: ${CH[y.mq.ch].t}`:'The story is finished. The Mayor still talks.','townv','story:main'],['bolt','The Bounty Board','Daily bounties and side jobs for buttons and sigils.','townv','story:bounty'],['hero','The Hall of Fame','Leaderboards: who is strongest, richest, and most dead.','view','lb'],['story','Odd Jobs','Side quests from the locals.','townv','story:side']])
  +sec('Around town',[['bag','Morticia\'s Adoption Crypt','Pets. Mostly alive.','townpets'],['skills','The Reincarnation Office','Ascend once you reach level 35.','view','asc'],['chat','The Town Crier','News and the world chat.','view','chat'],['coin','The Campground','Rest and build a home. Just south of the village.','loc','camp']])}
+// Gear screen: paper doll + inventory + auto-equip
+const GSLOT={head:'Hat',trinket:'Trinket',weapon:'Weapon',body:'Body'};
+// One number for "how strong is this loadout", from the derived stats.
+function gearPow(d){d=d||D();
+ const melee=(d.dmin+d.dmax)/2,cast=(3+Math.max(d.st.weird,d.st.sass)*.6+S.lv)*d.sp;
+ const off=Math.max(melee,cast*.9)*(1+d.crit/100)*(1+d.dbl/100)*(1+d.ls/250);
+ const def=d.hp/(1-d.red)/(1-d.dodge/100)*(1+d.hpr/20)*(1+d.refl/300)+d.mp*.4;
+ return Math.round(Math.sqrt(off*def)*10+d.mf*.05+d.gf*.05)}
+// Score the loadout as if `it` were in `slot` (it may be null).
+function powWith(slot,it){const o=S.eq[slot];S.eq[slot]=it;let p;try{p=gearPow()}finally{S.eq[slot]=o}return p}
+function gearDelta(it){return powWith(it.slot,it)-gearPow()}
+function autoEquip(){const before=gearPow(),changed=[];let room=bagMax()-S.bag.length;
+ for(let pass=0;pass<3;pass++){let any=false;
+  for(const s in GSLOT){let best=S.eq[s],bp=powWith(s,best);
+   for(const it of S.bag){if(it.slot!==s||!canEq(it))continue;const p=powWith(s,it);if(p>bp){bp=p;best=it}}
+   if(best!==S.eq[s]){const i=S.bag.indexOf(best);S.bag.splice(i,1);if(S.eq[s])S.bag.push(S.eq[s]);S.eq[s]=best;changed.push(best);any=true}}
+  if(!any)break}
+ const fin=changed.filter(it=>Object.values(S.eq).includes(it));clamp();
+ return{before,after:gearPow(),items:[...new Set(fin)]}}
+const AUTOQ=['Your hero is now dressed by an algorithm. It has no taste, only math.','Optimal. Joyless, but optimal.','Your old gear goes into the bag, quietly sobbing.','Fashion is dead. Damage numbers are forever.','The math has spoken. The math is wearing a cursed hat.'];
+
+function dollSlot(s){const it=S.eq[s],sel=S.gearF===s;
+ if(!it)return`<button class="dslot empty ${sel?'on':''}" data-a="gearf" data-v="${s}"><span class="dsl">${ico(s)}${GSLOT[s]}</span><span class="soft">Empty · tap to browse</span></button>`;
+ const main=it.slot==='weapon'?`${it.min}–${it.max} dmg`:it.armor?`${it.armor} armor`:`${Object.keys(it.mods).length} properties`;
+ return`<div class="dslot r-b-${it.r} ${sel?'on':''}"><button class="dsh" data-a="gearf" data-v="${s}"><span class="dsl">${ico(s)}${GSLOT[s]}</span><b class="r-${it.r} ${it.enh>=7?'eglow':''}">${enm(it)}</b><span class="soft">${RL[it.r]} · ${main}${it.sock?` · ${(it.gems||[]).length}/${it.sock} gems`:''}</span></button>
+ <div class="dprops">${Object.entries(it.mods).slice(0,4).map(([k,v])=>`<span class="r-magic">${fm(k,v)}</span>`).join('')}</div>
+ <div class="wrapb"><button class="btn sm" data-a="uneq" data-v="${s}">Unequip</button><button class="btn sm" data-a="gopen" data-v="${it.id}">${ic('gem')}Gems</button><button class="btn sm" data-a="fopen" data-v="${it.id}">Enhance</button></div></div>`}
+
+function gearH(){const d=D(),f=S.gearF||'all',pw=gearPow(d);
+ const sets=Object.entries(d.cnt).map(([k,n])=>{const s=SETS[k];return`<div style="padding:10px 0;border-top:1px solid var(--line)"><b class="r-set">${s.n}</b> <span class="soft">${n} of ${s.items.length} worn</span>${Object.entries(s.bon).map(([q,b])=>`<div class="${n>=+q?'good':'soft'}" style="font-size:14px">${q} pieces: ${Object.entries(b).map(([k,v])=>fm(k,v)).join(', ')}</div>`).join('')}</div>`}).join('');
+ const gear=S.bag.filter(x=>f==='all'||x.slot===f).map(it=>[it,canEq(it)?gearDelta(it):-1e9]);
+ gear.sort((a,b)=>b[1]-a[1]||RORD[a[0].r]-RORD[b[0].r]);
+ const ups=S.bag.filter(it=>canEq(it)&&gearDelta(it)>0).length;
+ const tag=(it,dl)=>!canEq(it)?`<span class="cmp down">Lv ${it.req}<span class="pwl"> needed</span></span>`:dl>0?`<span class="cmp up">▲ ${dl}<span class="pwl"> power</span></span>`:dl<0?`<span class="cmp down">▼ ${-dl}<span class="pwl"> power</span></span>`:'<span class="soft">Same<span class="pwl"> power</span></span>';
+ const doll=`<div class="card pad doll">
+  <div class="dhead"><div><h3 style="margin:0">${esc(S.name)}</h3><span class="soft">Level ${S.lv} ${CLS[S.cls].n}</span></div><div class="gpow"><span class="soft">Gear power</span><b>${pw.toLocaleString()}</b></div></div>
+  <div class="dgrid"><div class="dcol">${dollSlot('head')}${dollSlot('trinket')}</div>
+   <div class="dmid">${heroSpr(S.cls,180,S.eq)}${auraLabel(S.eq)?`<div class="aura-l">${auraLabel(S.eq)}</div>`:''}
+    <div class="dstat"><span>${d.dmin}–${d.dmax} dmg</span><span>${d.armor} armor</span><span>${d.hp} HP</span><span>${d.crit}% crit</span></div></div>
+   <div class="dcol">${dollSlot('weapon')}${dollSlot('body')}</div></div>
+  <div class="actbar" style="justify-content:center"><button class="btn pri" data-a="autoeq" ${ups?'':'disabled'}>${ic('bolt')}Auto-equip strongest${ups?` · ${ups} upgrade${ups>1?'s':''}`:''}</button></div>
+  ${ups?'':'<p class="soft" style="text-align:center;margin:6px 0 0">You are already wearing your strongest gear.</p>'}</div>`;
+ const fl=[['all','All'],...Object.entries(GSLOT).map(([k,n])=>[k,k==='body'?'Body':n+'s'])];
+ const inv=`<div class="ph" style="margin-top:18px"><h2 style="margin:0">Inventory</h2><span class="soft">${S.bag.length} / ${bagMax()} items</span></div>
+  <div class="tools"><div class="chipsrow">${fl.map(([k,n])=>`<button data-a="gearf" data-v="${k}" aria-pressed="${f===k}">${n}</button>`).join('')}</div></div>
+  ${gear.length?`<div class="list">${gear.map(([it,dl])=>itemRow(it,{quick:`${tag(it,dl)}<button class="btn sm ${dl>0?'pri':''}" data-a="eq" data-v="${it.id}" ${canEq(it)?'':'disabled'}>Equip</button>`,more:`<button class="btn sm" data-a="sell" data-v="${it.id}">Sell for ${it.v}</button><button class="btn sm" data-a="salv" data-v="${it.id}">Salvage · +${salv(it)} scrap</button><button class="btn sm" data-a="fopen" data-v="${it.id}">Enhance</button><button class="btn sm" data-a="stash" data-v="${it.id}">Move to stash</button>`},`<div>${cmp(it)}</div>`)).join('')}</div>`:`<div class="card empty">${f==='all'?'No gear in your bag. Monsters drop it, usually while dying.':`No ${GSLOT[f].toLowerCase()}s in your bag.`}</div>`}`;
+ return doll+inv+`<div class="card pad" style="margin-top:14px"><h3 style="margin-bottom:6px">Set bonuses</h3>${sets||'<p class="soft" style="margin:0">Wear two or more pieces of a green Set item to unlock its bonuses.</p>'}</div>`}
+
+function gearAct(a,v){
+ if(a==='gearf'){S.gearF=S.gearF===v&&v!=='all'?'all':v;return}
+ if(a==='autoeq'){const sb0=gearFx(S.eq).setN,r=autoEquip();
+  if(!r.items.length){toast('<p>Nothing in your bag beats what you are wearing.</p>');return}
+  const top=r.items.slice().sort((a,b)=>RORD[a.r]-RORD[b.r])[0];
+  if(top&&(top.r==='unique'||top.r==='set'||top.enh>=4))setTimeout(()=>powerUp(top,sb0),60);
+  toast(`<p><b>Equipped ${r.items.length} item${r.items.length>1?'s':''}.</b> Gear power ${r.before.toLocaleString()} → ${r.after.toLocaleString()}.</p><p class="soft">${pick(AUTOQ)}</p>`)}}
 // ---------- endgame and roster views ----------
 function abyssCard(){const lock=S.lv<ABYLV&&!isMod,best=S.abyssBest||0,top=isMod?best+25:best+1;
  return`<div class="card pad abyss"><div class="ph" style="margin:0 0 6px"><div><h2>The Abyss</h2><span class="soft">Endless. Every tier hits harder, and every few tiers adds another curse.</span></div><span class="pill">${ic('gem')}Best: tier ${best}</span></div>
@@ -1374,10 +1430,8 @@ function heroH(){const d=D(),tab=S.heroTab||'stats',c=CLS[S.cls];
   body=`<div class="two"><div class="card pad"><div class="ph" style="margin-bottom:4px"><h3>Attributes</h3><span class="${S.sp?'good':'soft'}">${S.sp?`${S.sp} points to spend`:'5 points per level'}</span></div>
   ${Object.keys(STATS).map(k=>{const b=d.st[k]-S.st[k];return`<div class="attr"><div><b>${STATS[k]}</b><div class="soft">${STD[k]}</div></div><div class="val">${d.st[k]}${b?`<div class="soft" style="font-family:Nunito;font-size:12px">${S.st[k]} + ${b} gear</div>`:''}</div><div class="step"><button class="btn sm" data-a="stat" data-v="${k}" ${S.sp?'':'disabled'} aria-label="Add 1 ${STATS[k]}">+1</button><button class="btn sm" data-a="stat5" data-v="${k}" ${S.sp>=5?'':'disabled'} aria-label="Add 5 ${STATS[k]}">+5</button></div></div>`}).join('')}</div>
   <div class="card pad"><h3 style="margin-bottom:6px">Combat numbers</h3><table class="dt">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div></div>`}
- else{const sets=Object.entries(d.cnt).map(([k,n])=>{const s=SETS[k];return`<div style="padding:10px 0;border-top:1px solid var(--line)"><b class="r-set">${s.n}</b> <span class="soft">${n} of ${s.items.length} worn</span>${Object.entries(s.bon).map(([q,b])=>`<div class="${n>=+q?'good':'soft'}" style="font-size:14px">${q} pieces: ${Object.entries(b).map(([k,v])=>fm(k,v)).join(', ')}</div>`).join('')}</div>`}).join('');
-  body=`<div class="two"><div class="card pad"><h3 style="margin-bottom:10px">Equipped</h3><div class="slots">${Object.keys(SLOTN).map(s=>{const it=S.eq[s];return`<div class="slot"><div class="sl">${ico(s).replace('class="ico','style="width:26px;height:26px" class="ico')}${SLOTN[s]}</div>${it?`<b class="r-${it.r} ${it.enh>=7?'eglow':''}">${enm(it)}</b><span class="soft">${it.slot==='weapon'?`${it.min}–${it.max} damage`:it.armor?`${it.armor} armor`:RL[it.r]}</span><div class="props" style="font-size:13px">${Object.entries(it.mods).map(([k,v])=>`<span class="r-magic">${fm(k,v)}</span>`).join('')}</div>${sockLine(it)}<div class="wrapb"><button class="btn sm" data-a="uneq" data-v="${s}">Unequip</button><button class="btn sm" data-a="gopen" data-v="${it.id}">${ic('gem')}Gems</button><button class="btn sm" data-a="fopen" data-v="${it.id}">Enhance</button></div>`:`<span class="soft">Empty</span><div><button class="btn sm" data-a="bagf" data-v="${s}">Find in bag</button></div>`}</div>`}).join('')}</div></div>
-  <div class="card pad"><h3 style="margin-bottom:6px">Set bonuses</h3>${sets||'<p class="soft" style="margin:0">Wear two or more pieces of a green Set item to unlock its bonuses.</p>'}</div></div>`}
- return`${pointsBanner()}<div class="ph"><h1>Hero</h1><div class="seg"><button data-a="tab" data-v="heroTab:stats" aria-pressed="${tab==='stats'}">Stats</button><button data-a="tab" data-v="heroTab:gear" aria-pressed="${tab==='gear'}">Gear</button><button data-a="tab" data-v="heroTab:pets" aria-pressed="${tab==='pets'}">Pets</button></div></div>${tab==='pets'?petsH():head+body}`}
+ else body=gearH();
+ return`${pointsBanner()}<div class="ph"><h1>Hero</h1><div class="seg"><button data-a="tab" data-v="heroTab:stats" aria-pressed="${tab==='stats'}">Stats</button><button data-a="tab" data-v="heroTab:gear" aria-pressed="${tab==='gear'}">Gear</button><button data-a="tab" data-v="heroTab:pets" aria-pressed="${tab==='pets'}">Pets</button></div></div>${tab==='pets'?petsH():tab==='gear'?body:head+body}`}
 
 function skillsH(){const tiers=[...new Set(SK[S.cls].map(s=>s.lv))];
  return`<div class="ph"><h1>Skills</h1><span class="${S.skp?'good':'soft'}">${S.skp?`${S.skp} point${S.skp>1?'s':''} to spend`:'1 point per level'}</span></div><div class="card pad">
@@ -1469,6 +1523,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');
  if(a==='fopen'){S.view='forge';S.forgeTab='enh';S.fsel=v;S.fight=null;S.log=[]}
  if(['fsel','fbuys','salv','salvj','fenh'].includes(a)){forgeAct(a,v);if(a==='salv'&&S.view==='bag')S.log=[]}
  if(a==='gopen'){S.view='gems';S.gemTab='gear';S.gsel=v;S.fight=null;S.log=[]}
+ if(['gearf','autoeq'].includes(a))gearAct(a,v);
  if(['gsel','gbuy','gfuse','gins','gpop','gpops','gdrill'].includes(a)){S.gems=S.gems||{};gemAct(a,v)}
  if(a==='townv'){const[vw,tb]=v.split(':');S.view=vw;S.storyTab=tb;S.fight=null;S.log=[]}
  if(a==='fbuy'){fleaBuy(+v);return}
