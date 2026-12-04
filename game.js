@@ -252,10 +252,11 @@ function addItem(it){if(S.bag.length>=bagMax())return false;S.bag.push(it);retur
 function restock(){S.stock=[0,1,2,3].map(i=>genItem(Math.max(1,S.lv),0,i<2?'normal':'magic'))}
 
 // ---------- adventure & combat ----------
-function adventure(id,sub){const z=ZN.find(x=>x.id===id);if(!z)return;let sz=subOf(id,sub);if(sz&&sz.req&&S.lv<sz.req&&!isMod)sz=(SUBZ[id]||[])[0]||null;S.lastSub=sz?sz.id:'';S.log=[];S.dun=null;
+function adventure(id,sub){const z=ZN.find(x=>x.id===id);if(!z)return;let sz=subOf(id,sub);if(sz&&sz.req&&S.lv<sz.req&&!isMod)sz=(SUBZ[id]||[])[0]||null;if(sz&&!z.mob&&subLock(z,sz))sz=(SUBZ[id]||[]).find(q=>!q.boss&&!subLock(z,q))||null;S.lastSub=sz?sz.id:'';S.log=[];S.dun=null;
  if(S.adv<=0){S.view='map';S.log=['<p>You are far too tired. Go to sleep.</p>'];return}
  if(S.hp<=0){S.view='map';S.log=['<p>You are Beaten Up. Eat some soup or sleep it off.</p>'];return}
  if(!M('inf'))S.adv--;
+ if(sz&&sz.boss)return zoneBoss(z,sz);
  if(NC[id]&&Math.random()<.18){S.nc={z:id,i:R(0,NC[id].length-1),done:false};S.view='nc';return}
  if(!z.boss&&!(sz&&sz.id==='hall')&&ultraRoll())return ultraFight(id,sz);
  if(z.mob)return mobFight(z,sz);
@@ -356,7 +357,7 @@ function enemy(d){const f=S.fight;if(cur('regen')&&f.hp>0&&f.hp<f.max){const h=M
 function win(){if(S.fight.pvp)return pvpEnd(true);const f=S.fight,d=D();f.over=true;f.hp=0;const b=Math.round(R(...f.b)*(1+d.gf/100));S.btn+=b;
  if(S.lv>f.lv+3)f.xp=Math.max(1,Math.round(f.xp*Math.max(.1,1-(S.lv-f.lv-3)*.15)));
  L.push(`<p>${fill(pick(KILL),{n:f.n})}</p><p class="good">You gain ${f.xp} XP and ${b} buttons.</p>`);
- storyKill(f);bountyKill(f);if(f.mob||f.marge)mobWin(f,d);if(f.ultra)ultraWin(f);
+ storyKill(f);bountyKill(f);if(f.mob||f.marge)mobWin(f,d);zoneWin(f);if(f.ultra)ultraWin(f);
  if(f.dun){dunLoot(f,d)}else{
  const drops=f.mob||f.ultra||f.marge?0:f.boss?3:f.elite?(Math.random()<.8?1:0)+(Math.random()<.3?1:0):(Math.random()<.35?1:0);
  for(let i=0;i<drops;i++){const it=f.boss&&i===0&&!S.won?mk({...UNQ[5],r:'unique',ilvl:10,req:9,mods:{...UNQ[5].mods}}):genItem(f.lv,d.mf+(f.elite?100:0)+(f.boss?200:0)+(f.mfb||0));
@@ -591,7 +592,7 @@ function craft(id,k){const it=S.bag.find(x=>x.id===id);if(!it||!canCraft(it,k))r
 // bounties
 function bounties(){if(!S.bounty||S.bounty.day!==S.day)newBounties();return S.bounty}
 function newBounties(){const y=story(),c=y.cnt,o=[];
- ZN.filter(z=>z.ml&&(S.lv>=z.lv)).forEach(z=>o.push({t:'kill',z:z.id,n:R(8,14)}));
+ (ZN.filter(z=>z.ml&&S.lv>=z.lv&&!zoneLock(z)&&z.ml[1]>=S.lv-8).length?ZN.filter(z=>z.ml&&S.lv>=z.lv&&!zoneLock(z)&&z.ml[1]>=S.lv-8):ZN.filter(z=>z.ml&&S.lv>=z.lv)).forEach(z=>o.push({t:'kill',z:z.id,n:R(8,14)}));
  o.push({t:'champ',n:R(2,4)});if(S.won)o.push({t:'kill',z:'queue',n:R(10,18)});
  DUN.filter(g=>S.lv>=g.lv).forEach(g=>o.push({t:'clearc',d:g.id,n:1}));if(S.lv>=ABYLV)o.push({t:'abyssc',n:R(1,2)});
  const list=[];while(list.length<3&&o.length){const b=o.splice(R(0,o.length-1),1)[0];const k=okey(b);b.start=k?(c[k]||0):0;const hard=b.t==='abyssc'||b.t==='clearc';b.r={sig:hard?R(4,7):R(2,4),btn:S.lv*25,rare:Math.random()<(hard?.8:.35)};list.push(b)}
@@ -935,6 +936,7 @@ function ascH(){ascInit(S);const A=S.asc,tab=S.ascTab||'ascend',rw=ascReward(),c
  return`<div class="ph"><h1>Ascension</h1>${seg}</div>${body}`}
 // ---------- what's new ----------
 const NEWS=[
+ {v:23,d:'Dec 4',t:'The Kingdom gets bigger. Much bigger.',i:['The map is now a Kingdom of 8 regions. Tap a region to open its own map: Pumpernickel Village, the Suspicious Fields, the Murkwood, the Lumpy Mountains, the Soggy Coast, the Isle of Feuds, the Underneath and the Grim Badlands.','31 new zones, for 44 places and over 100 areas in total. Every region has its own scenery, monsters and odd little events.','Complexes unlock like puzzles: Gravy Manor\'s rooms each hide the key to the next, the Moth Hole goes deeper the more you fight, and the Lost Village of Brunch needs four relics before its Ziggurat opens.','18 new zone bosses, once per day each, with guaranteed loot and a shot at Legendaries.','The Isle of Feuds needs a ferry ticket. Try the beach, or the lighthouse.']},
  {v:22,d:'Dec 4',t:'The mob, the Stranger and your trousers',i:['Six new gear slots: Off-hand, Pants, Necklace, Earrings and two Rings. Old characters keep all their gear and simply gain the empty slots.','New zone: Gutterborough. Fight whole mobs at once, raise the Unrest, unlock new streets and face Big Marge in the Grievance Hall. Spend Grievance Tokens at the Black-Market Barrel.','Ultra Rares: about 1 in 600 fights, a Suspiciously Well-Dressed Stranger appears instead of a monster. He leaves after 5 rounds. Beat him first.','Mr. Knickknack\'s Emporium (in the village) trades only in Mr. Knickknacks, for exclusive curios. There is a Curio of the Month. There is a display case.','Three new main story chapters and 14 new side quests, plus a new local, Agnes Picket.','You can change your name: tap Rename on your hero card, or visit the Deed Poll Office in Town Hall.']},
  {v:21,d:'Dec 3',t:'Dress for the funeral you want',i:['Hero → Gear is now a proper gear screen: your hero in the middle, your four slots around them, your inventory below.','Every bag item shows how much it would raise or lower your Gear Power.','New button: Auto-equip strongest. It puts on the best item for each slot. It has no taste, only math.']},
  {v:20,d:'Dec 3',t:'Grimmer, prettier, deadlier',i:['The classes have new names: Ladle Reaper, Tax Warlock, Dirgemonger, Grave Gourmet, Honkromancer and Death Waltzer. Your heroes keep everything.','Every hero has been redrawn with more detail: hoods, glowing eyes, haunted ledgers, a lute, a cleaver, a goose skull staff and one very dramatic ribbon.','Your gear now shows on your hero: Legendaries give a golden aura with rising embers, a full set adds orbiting runes, and +4 and higher weapons glow (+7 burns, +10 crackles).','Equipping a Legendary, a set piece or enhanced gear gets a little celebration.','Lots of new jokes. Most of them are about death. Some are about geese. A few are about both.']},
@@ -1205,7 +1207,7 @@ const LOCS=[
 ];
 const subOf=(z,s)=>(SUBZ[z]||[]).find(x=>x.id===s)||null;
 const wpick=(a,w)=>{if(!w)return pick(a);let t=w.reduce((x,y)=>x+y,0),r=Math.random()*t;for(let i=0;i<a.length;i++){r-=w[i]||0;if(r<0)return a[i]}return a[a.length-1]};
-function locLock(L){if(isMod)return'';const z=ZN.find(x=>x.id===L.id),g=DUN.find(x=>x.id===L.id);
+function locLock(L){if(isMod)return'';const rg=REG.find(r=>r.id===L.reg);if(rg&&regLock(rg))return regLock(rg);const z=ZN.find(x=>x.id===L.id),g=DUN.find(x=>x.id===L.id);
  if(z)return S.lv<z.lv?`Level ${z.lv}`:z.boss&&!S.key?'Needs the key':z.post&&!S.won?'Beat Grumblesnatch':'';
  if(g)return S.lv<g.lv?`Level ${g.lv}`:'';if(L.k==='abyss')return S.lv<ABYLV?`Level ${ABYLV}`:'';return''}
 const MAPART=(()=>{const tr=[[30,150],[48,168],[140,96],[158,110],[250,92],[262,108],[240,250],[228,266],[150,262],[140,282],[330,220],[346,236],[20,280],[34,296],[380,150],[372,170],[120,380],[300,400],[260,360],[96,414],[180,300],[320,270],[100,250]];
@@ -1236,7 +1238,7 @@ function worldH(){return`<div class="ph"><h1>The Shire, after dark</h1><span cla
 function dunCardH(g){const lock=S.lv<g.lv&&!isMod,sel=(S.dsel||{})[g.id]||0;
  return`<div class="card pad"><p style="margin-top:0">Five rooms of elite monsters, then <b>${g.b[0]}</b>, who throws a tantrum at half health. HP does not refill between rooms. Each room costs 1 adventure. Clear a difficulty to open the next.</p><p class="soft">Monster level ${g.ml[0]}–${g.ml[1]} on Normal. Legendaries here: <span class="r-unique">${UNQ.filter(u=>u.dun===g.id).map(u=>u.name).join(', ')}</span></p>
  ${lock?`<span class="lock">${ic('lock')}Requires level ${g.lv}</span>`:`<div class="drow"><select data-c="dsel" data-v="${g.id}" aria-label="Difficulty for ${g.n}">${DIFF.map((df,i)=>{const open=i===0||isMod||(S.clears[g.id+':'+(i-1)]||0)>0,c=S.clears[g.id+':'+i]||0;return`<option value="${i}" ${open?'':'disabled'} ${+sel===i?'selected':''}>${df.n}${c?` · cleared ×${c}`:open?'':' · locked'}</option>`}).join('')}</select><button class="btn pri" data-a="dun" data-v="${g.id}">Enter</button></div>`}</div>`}
-function locH(L){const back=`<button class="btn sm ghost" data-a="locback">← World map</button>`,lk=locLock(L),z=ZN.find(x=>x.id===L.id),g=DUN.find(x=>x.id===L.id);
+function locH(L){const back=`<button class="btn sm ghost" data-a="locback">← ${(REG.find(r=>r.id===L.reg)||{n:'Map'}).n}</button>`,lk=locLock(L),z=ZN.find(x=>x.id===L.id),g=DUN.find(x=>x.id===L.id);
  const head=(sc,sub)=>`<div class="ph" style="margin-bottom:10px"><div>${back}<h1 style="margin-top:4px">${L.n}</h1>${sub?`<span class="soft">${sub}</span>`:''}</div></div>${sc?`<div class="card" style="overflow:hidden;margin-bottom:14px">${sc.replace('<svg','<svg style="display:block;width:100%;height:auto"')}</div>`:''}`;
  if(L.k==='town')return head(townArt(),'Population: fewer than last week')+townH();
  if(L.k==='camp')return head('','Rest, cook, and build yourself somewhere to sleep')+campH();
@@ -1249,8 +1251,8 @@ function locH(L){const back=`<button class="btn sm ghost" data-a="locback">← W
  if(lk)return head(sceneOf(z.id),subTxt)+`<div class="card pad"><span class="lock">${ic('lock')}${lk==='Needs the key'?'Locked. Goblin Auditors in the Tax Office\'s Audit Wing carry the Key Made of Spite.':lk==='Beat Grumblesnatch'?'Opens after you defeat Grumblesnatch.':`Requires ${lk.toLowerCase()}.`}</span><p style="margin-bottom:0">${z.d}</p></div>`;
  if(z.boss)return head(sceneOf(z.id),subTxt)+`<div class="card pad"><p style="margin-top:0">${z.d}</p>${S.bossDay===S.day&&!isMod?'<p class="soft">Grumblesnatch is sulking. Come back tomorrow.</p>':''}<button class="btn pri" data-a="go" data-v="lair" ${S.bossDay===S.day&&!isMod||S.adv<1?'disabled':''}>Face Grumblesnatch</button></div>`;
  const subs=SUBZ[z.id]||[];const base=z.ml||[S.lv,S.lv+2];
- return head(sceneOf(z.id),subTxt)+`<p style="margin:-4px 0 12px">${z.d}</p><div class="list">${subs.map(s=>`<div class="card pad sub"><div class="skh"><b class="hand" style="font-size:19px">${s.n}</b>${s.tag?`<span class="tag hot">${s.tag}</span>`:''}</div><div class="soft">Monster level ${base[0]+s.lv}–${base[1]+s.lv}</div><p style="margin:6px 0 0">${s.d}</p>
-  ${s.req&&S.lv<s.req&&!isMod?`<div class="actbar"><span class="lock">${ic('lock')}Requires level ${s.req}</span></div></div>`:`<div class="actbar"><button class="btn pri" data-a="go" data-v="${z.id}:${s.id}" ${S.adv<1&&!M('inf')||S.hp<=0?'disabled':''}>Explore</button>${runBtns(z.id+':'+s.id)}</div></div>`}`).join('')}</div>`}
+ return head(sceneOf(z.id),subTxt)+`<p style="margin:-4px 0 12px">${z.d}</p><div class="list">${subs.map(s=>`<div class="card pad sub"><div class="skh"><b class="hand" style="font-size:19px">${s.n}</b>${s.tag?`<span class="tag hot">${s.tag}</span>`:''}</div><div class="soft">${s.boss?`Boss · level ${base[0]+s.lv+2}–${base[1]+s.lv+2}`:`Monster level ${base[0]+s.lv}–${base[1]+s.lv}`}</div><p style="margin:6px 0 0">${s.d}</p>
+  ${subLock(z,s)?`<div class="actbar"><span class="lock">${ic('lock')}${subLock(z,s)}</span></div></div>`:`<div class="actbar"><button class="btn pri" data-a="go" data-v="${z.id}:${s.id}" ${S.adv<1&&!M('inf')||S.hp<=0?'disabled':''}>${s.boss?`Fight ${s.boss[0].split(',')[0]}`:'Explore'}</button>${s.boss?'':runBtns(z.id+':'+s.id)}</div></div>`}`).join('')}</div>${keysH()}`}
 
 const townArt=()=>`<svg viewBox="0 0 400 170" aria-hidden="true"><rect width="400" height="170" fill="#0e0b0d"/>${rep(18,i=>`<circle cx="${(i*71)%400}" cy="${(i*23)%50+6}" r="1.2" fill="#ece4dc" opacity=".6"/>`)}<rect y="140" width="400" height="30" fill="#1a1416"/><path d="M0 140H400" class="mline"/>
 <g transform="translate(200 140)"><rect x="-46" y="-62" width="92" height="62" class="mcottage"/><path d="M-54 -60l54-34 54 34z" class="mroof"/><rect x="-10" y="-30" width="20" height="30" class="mdark"/><circle cy="-74" r="8" class="mvault"/><path d="M0 -74v-5M0 -74l4 2" class="mline"/>${[-34,-20,14,28].map(x=>`<rect x="${x}" y="-50" width="8" height="12" class="mwin"/>`).join('')}<path d="M0 -94v-16l12 4-12 4" class="mline"/></g>
@@ -1491,7 +1493,7 @@ function renameAct(a){if(a==='renm'){S.renaming=!S.renaming;return}
   const old=S.name;S.name=n;S.renaming=false;toast(`<p>${n===old?'You fill out the form and change nothing. The clerk respects it.':`The clerk stamps your form. You are now <b>${esc(n)}</b>. Everyone will pretend they always called you that.`}</p>`)}}
 
 // ---------- slot migration for old saves ----------
-function migrate2(s){s.eq=s.eq||{};for(const k of ['weapon','offhand','head','body','legs','neck','ear','ring1','ring2','trinket'])if(s.eq[k]===undefined)s.eq[k]=null;s.mob=s.mob||{k:0,tok:0,cyc:0};s.thim=s.thim||0;s.found=s.found||{}}
+function migrate2(s){s.eq=s.eq||{};for(const k of ['weapon','offhand','head','body','legs','neck','ear','ring1','ring2','trinket'])if(s.eq[k]===undefined)s.eq[k]=null;s.mob=s.mob||{k:0,tok:0,cyc:0};s.thim=s.thim||0;s.found=s.found||{};s.keys=s.keys||{};s.zb=s.zb||{};if(s.loc&&!s.reg)s.reg=regOf(s.loc)}
 function cntInc(k,n){if(!n)return;const y=story();y.cnt[k]=(y.cnt[k]||0)+n}
 
 // ---------- new people, chapters and side quests ----------
@@ -1549,6 +1551,342 @@ SQ.push(
  {id:'rematch',g:'doug2',t:'Doug vs. Doug: The Rematch',lv:16,o:{t:'abyssc',n:1},go:'map',
   offer:[['doug2','Rematch! I\'ve been training. I fought a goose. I won this time. It was a small goose.'],['doug2','First to clear an Abyss tier wins the name. For REAL this time. No take-backs.']],
   done:[['doug2','You went into the Abyss?! I went to look at it and got scared of the edge.'],['doug2','Fine. You\'re Doug. I\'ll be... Doug Prime. Take this. It\'s my best thing. It was my mum\'s.']],r:{xp:3000,item:{r:'unique',il:18}}});
+// ---------- the Kingdom map: regions → locations → zones → areas ----------
+Object.assign(SP,{
+ rat:'<ellipse cx="48" cy="66" rx="26" ry="16"/><circle cx="76" cy="56" r="10"/><circle cx="74" cy="44" r="5"/><circle cx="82" cy="46" r="5"/><path d="M22 66q-20 4-22 -14"/><path d="M84 58l12 2M84 61l11 5"/><circle cx="79" cy="54" r="1.4" fill="currentColor"/><path d="M36 80v8M58 80v8"/>',
+ moth:'<path d="M50 30v50"/><path d="M50 40Q18 10 8 34q-4 18 42 14"/><path d="M50 40Q82 10 92 34q4 18-42 14"/><path d="M50 56Q22 60 20 80q12 6 30-14"/><path d="M50 56Q78 60 80 80q-12 6-30-14"/><path d="M46 28q-6-12-12-14M54 28q6-12 12-14"/><circle cx="30" cy="34" r="5"/><circle cx="70" cy="34" r="5"/>',
+ skel:'<circle cx="50" cy="20" r="11"/><circle cx="45" cy="19" r="3" fill="currentColor"/><circle cx="55" cy="19" r="3" fill="currentColor"/><path d="M45 28h10M47 28v3M50 28v3M53 28v3"/><path d="M50 31v30M38 38h24M40 44h20M42 50h16"/><path d="M50 40L30 54M50 40l20 14M50 61l-12 28M50 61l12 28"/>',
+ pirate:'<circle cx="50" cy="22" r="10"/><path d="M34 16q16-14 32 0z"/><path d="M42 22h6" stroke-width="3"/><circle cx="55" cy="22" r="1.2" fill="currentColor"/><path d="M50 32v28M50 40L32 52M50 40l18 10M50 60l-12 26M50 60l10 26"/><path d="M68 50q8 0 6-8"/><path d="M60 86h4" stroke-width="3"/>',
+ fish:'<path d="M14 54q30-34 66 0q-36 34-66 0z"/><path d="M80 54l16-14v28z"/><circle cx="30" cy="48" r="3"/><path d="M18 58l4-4 4 4 4-4 4 4"/><path d="M44 40q6 14 0 28"/>',
+ goat:'<ellipse cx="50" cy="56" rx="26" ry="14"/><path d="M30 62v24M42 66v20M60 66v20M72 62v24"/><path d="M74 50l10-14h8l-2 12z"/><path d="M84 36q-6-14 4-20M90 36q2-14 10-14"/><circle cx="88" cy="42" r="1.2" fill="currentColor"/><path d="M88 50v8"/>',
+ yeti:'<path d="M26 92q-8-50 24-70q32 20 24 70z"/><circle cx="50" cy="24" r="14"/><circle cx="44" cy="22" r="2" fill="currentColor"/><circle cx="56" cy="22" r="2" fill="currentColor"/><path d="M42 31q8 5 16 0"/><path d="M28 50L10 70M72 50l18 20"/><path d="M30 34l-4 4M70 34l4 4M34 60l-4 3M66 60l4 3"/>',
+ spider:'<ellipse cx="50" cy="56" rx="16" ry="13"/><circle cx="50" cy="38" r="9"/><circle cx="46" cy="36" r="1.5" fill="currentColor"/><circle cx="54" cy="36" r="1.5" fill="currentColor"/><path d="M36 50L16 36 8 50M36 56L12 56 6 70M36 62L16 74 12 88M64 50l20-14 8 14M64 56l24 0 6 14M64 62l20 12 4 14"/>',
+ crab:'<ellipse cx="50" cy="60" rx="24" ry="14"/><path d="M28 54L14 38M72 54l14-16"/><path d="M8 34q6-12 12-4l-6 6zM92 34q-6-12-12-4l6 6z"/><path d="M42 48v-10M58 48v-10"/><circle cx="42" cy="36" r="3"/><circle cx="58" cy="36" r="3"/><path d="M30 70l-10 12M38 72l-6 14M62 72l6 14M70 70l10 12"/>',
+ shroom:'<path d="M14 48q36-46 72 0z"/><path d="M38 48v36h24V48"/><circle cx="30" cy="34" r="4"/><circle cx="62" cy="28" r="5"/><circle cx="74" cy="40" r="3"/><circle cx="45" cy="60" r="1.6" fill="currentColor"/><circle cx="55" cy="60" r="1.6" fill="currentColor"/><path d="M44 70q6-4 12 0"/>',
+ knight:'<path d="M38 30V12q12-10 24 0v18z"/><path d="M42 20h16" stroke-width="3"/><path d="M50 30v30M50 40L30 50M50 40l20 8M50 60l-12 28M50 60l12 28"/><path d="M38 36h24v18H38z"/><path d="M70 48L84 10"/><path d="M80 18h8"/>',
+ tree:'<path d="M40 92V52M60 92V52"/><path d="M20 54q-12-30 12-36q8-18 26-8q22-6 24 16q14 14-4 28z"/><circle cx="42" cy="38" r="3" fill="currentColor"/><circle cx="60" cy="38" r="3" fill="currentColor"/><path d="M42 48q9 6 18 0"/><path d="M40 70L22 60M60 70l18-10"/>'
+});
+const KEYS={
+ drawing:{n:'The Drawing Room Key',d:'Opens the Drawing Room of Gravy Manor. Slightly gravy-scented.'},
+ library:{n:'The Library Key',d:'Opens the Library of Unread Books. The key has never been read either.'},
+ ballroom:{n:'The Ballroom Key',d:'Opens the Ballroom. You can hear a waltz from inside the key.'},
+ nursery:{n:'The Nursery Key',d:'Opens the Nursery. It is sticky. Do not think about why.'},
+ cellar:{n:'The Cellar Key',d:'Opens the Wine Cellar, where Lord Gravy sulks.'},
+ spikes:{n:'Leek-Climbing Spikes',d:'Strap them on and climb the Upper Stalk of the Giant Leek.'},
+ lantern:{n:'A Miner\'s Lantern',d:'Lights the way to the lower levels of the Button Mine.'},
+ skipass:{n:'A Ski Pass',d:'Valid for the Black Diamond Run. Not valid for refunds, dignity or survival.'},
+ gear:{n:'Climbing Gear',d:'Ropes, pitons and a helmet that says "PROBABLY FINE". Opens the Icy Shelf.'},
+ disguise:{n:'A Pirate Disguise',d:'An eyepatch and a parrot. Gets you onto the Deck of Pirate Cove.'},
+ bell:{n:'A Rented Diving Bell',d:'Lets you reach the Deeper Bit of the Briny Shallows. Return it full of water.'},
+ ferry:{n:'A Ferry Ticket',d:'One way to the Isle of Feuds. The ferryman did not mention a return trip.'},
+ toast:{n:'The Relic of Toast',d:'A sacred slice. Slightly burnt. One of four Brunch relics.'},
+ eggs:{n:'The Relic of Eggs',d:'A holy egg. It is warm. It is watching. One of four Brunch relics.'},
+ bacon:{n:'The Relic of Bacon',d:'Crispy, glorious, eternal. One of four Brunch relics.'},
+ coffee:{n:'The Relic of Coffee',d:'Bottomless. Literally. One of four Brunch relics.'},
+ tower:{n:'The Question Key',d:'Shaped like a question mark. Opens the upper floors of the Tower of Unanswered Questions.'}};
+
+// scene generator: one look per biome, varied by location
+const BIOME={field:['#1b2418','#2f4a2a','#3d6b35'],woods:['#0f1a12','#1d3320','#2a4a2c'],mtn:['#141822','#3a4152','#6b7486'],coast:['#10202e','#c9a66b','#2b5b7a'],sea:['#071827','#0f3550','#1b5d7d'],manor:['#140f14','#2b1f2b','#4a3346'],cave:['#0d0b0a','#241e1a','#3a2f27'],isle:['#14211c','#2f5a3a','#d9b56c'],sewer:['#0e120f','#1f2a22','#34452f'],town:['#0e0b0d','#1a1416','#2a2024'],bad:['#1a120c','#3b2a1c','#6b4a2c'],sky:['#16203a','#3a4f7a','#e8eef8']};
+function sceneGen(b,seed,extra=''){const c=BIOME[b]||BIOME.field;let s=seed*9301+49297;const rn=()=>(s=(s*9301+49297)%233280)/233280;
+ const hills=`<path d="M-10 ${100+rn()*20}Q${80+rn()*60} ${50+rn()*30} ${200} ${95+rn()*15}T410 ${90+rn()*20}V170H-10z" fill="${c[1]}"/>`;
+ let mid='';
+ if(b==='woods')mid=Array.from({length:14},(_,i)=>{const x=i*30+rn()*16,h=40+rn()*40;return`<path d="M${x} 130l14-${h}l14 ${h}z" fill="${c[2]}"/><path d="M${x+14} 130v8" stroke="#1a120c" stroke-width="4"/>`}).join('');
+ else if(b==='mtn'||b==='bad')mid=Array.from({length:6},(_,i)=>{const x=i*75-20+rn()*30,h=60+rn()*60;return`<path d="M${x} 130l${45} -${h}l${45} ${h}z" fill="${c[2]}"/>${b==='mtn'?`<path d="M${x+33} ${130-h*.75}l12-${h*.25}l12 ${h*.25}z" fill="#e8eef8"/>`:''}`}).join('');
+ else if(b==='coast'||b==='sea'||b==='isle')mid=`<rect y="${b==='sea'?20:96}" width="400" height="${b==='sea'?140:40}" fill="${c[2]}"/>`+Array.from({length:8},(_,i)=>`<path d="M${i*52+rn()*20} ${b==='sea'?40+rn()*90:110+rn()*14}q8-6 16 0" stroke="#a9d3e8" fill="none" opacity=".6"/>`).join('')+(b==='isle'?`<path d="M120 130q80-40 160 0z" fill="${c[2]==='#d9b56c'?'#d9b56c':c[1]}"/><path d="M200 100v-30M200 70q-14-4-20 6M200 70q14-4 20 6" stroke="#2f5a3a" fill="none" stroke-width="3"/>`:'');
+ else if(b==='manor')mid=`<path d="M110 130V50l90-36 90 36v80z" fill="${c[2]}"/>${Array.from({length:6},(_,i)=>`<rect x="${130+i*26}" y="${70+(i%2)*26}" width="12" height="18" fill="#ffcf6b" opacity="${.3+rn()*.5}"/>`).join('')}<path d="M200 130v-26h16v26" fill="#0a0708"/>`;
+ else if(b==='cave'||b==='sewer')mid=Array.from({length:9},(_,i)=>`<path d="M${i*48+rn()*20} 0l8 ${20+rn()*30}l8-${20+rn()*30}z" fill="${c[2]}"/>`).join('')+`<path d="M0 130Q200 90 400 130" fill="none" stroke="${c[2]}" stroke-width="6"/>`+(b==='sewer'?`<rect y="122" width="400" height="10" fill="#3a5a2a" opacity=".6"/>`:'');
+ else if(b==='sky')mid=Array.from({length:6},(_,i)=>`<ellipse cx="${i*80+rn()*30}" cy="${60+rn()*60}" rx="${40+rn()*20}" ry="14" fill="${c[2]}" opacity=".8"/>`).join('');
+ else mid=Array.from({length:10},(_,i)=>`<path d="M${i*42+rn()*20} 128v-${10+rn()*12}" stroke="${c[2]}" stroke-width="2"/><circle cx="${i*42+rn()*20}" cy="${112-rn()*8}" r="3" fill="${c[2]}"/>`).join('');
+ const stars=b==='sky'||b==='sea'?'':Array.from({length:10},()=>`<circle cx="${rn()*400}" cy="${rn()*50}" r="1" fill="#ece4dc" opacity=".5"/>`).join('');
+ return`<g stroke="none"><rect width="400" height="160" fill="${c[0]}" stroke="none"/>${stars}<circle cx="${300+rn()*60}" cy="${26+rn()*16}" r="12" fill="#ece4dc" opacity=".8" stroke="none"/>${hills}${mid}<rect y="132" width="400" height="30" fill="${c[1]}" stroke="none"/>${extra}</g>`}
+
+// ---------- non-combat helper ----------
+function ncFx(o){if(o.cost){if(S.btn<o.cost)return`You don't have ${o.cost} buttons. Everyone pretends not to notice.`;S.btn-=o.cost}
+ if(o.p!=null)o=Math.random()<o.p?o.a:o.b;const t=[];if(o.t)t.push(o.t);
+ if(o.st){const n=o.n||1;S.st[o.st]+=n;t.push(`Your ${STATS[o.st]} goes up by ${n}.`)}
+ if(o.btn){S.btn+=o.btn;t.push(`You gain ${o.btn} buttons.`)}
+ if(o.hp){if(o.hp>0){heal(o.hp,0);t.push(`You regain ${o.hp} HP.`)}else{S.hp=Math.max(1,S.hp+o.hp);t.push(`You lose ${-o.hp} HP.`)}}
+ if(o.mp){heal(0,o.mp);t.push(`You regain ${o.mp} MP.`)}
+ if(o.cons){S.cons[o.cons]=(S.cons[o.cons]||0)+(o.cn||1);t.push(`You get ${o.cn||1} × ${CONS[o.cons].n}.`)}
+ if(o.item){const it=genItem(Math.max(1,S.lv),o.mf||0,o.item==='any'?null:o.item,o.slot);t.push(addItem(it)?`You find ${nm(it)}!`:'Something shiny was here, but your bag is full.')}
+ if(o.key){if(S.keys[o.key])t.push('You already have one of those. You take it anyway, out of spite.');else{S.keys[o.key]=1;t.push(`<b class="r-set">You got ${KEYS[o.key].n}!</b> ${KEYS[o.key].d}`)}}
+ if(o.sp){S.sp+=o.sp;t.push(`You gain ${o.sp} stat point${o.sp>1?'s':''}.`)}
+ let h=t.join(' ');if(o.xp)h+=` <span class="good">You gain ${o.xp} XP.</span>`+gainXP(o.xp);return h}
+const nc=(t,d,...o)=>({t,d,o:o.map(([l,fx])=>[l,()=>ncFx(fx)])});
+const Z=(id,n,lv,ml,biome,d,m,subs,ncs)=>{ZN.push({id,n,lv,ml,d,m,biome});SUBZ[id]=subs;if(ncs)NC[id]=ncs;SCN[id]=sceneGen(biome,id.length*7+id.charCodeAt(0))};
+
+// ---------- Pumpernickel Village ----------
+Z('hedge','The Wrong Side of the Hedge',1,[1,3],'town','Behind the village hedge lives everything the village would rather not talk about. It is mostly rats. Some of the rats have knives.',
+ [['Alley Rat','rat',.9,1],['Bin Goblin','goblin',1,1,'steal'],['Disappointed Busker','peasant',1.1,.9,'drain']],
+ [{id:'bins',n:'The Bins',d:'Overflowing. Breathing. One of them is definitely a person.',lv:0,w:[3,2,1]},
+  {id:'alley',n:'Knife Alley',d:'Named after what happens in it.',lv:1,w:[1,3,1],btn:1.4,tag:'+40% buttons'}],
+ [nc('A Busker\'s Hat','A hat on the ground with three buttons in it and a sign: "PLEASE".',['Add a button',{cost:1,t:'You feel wholesome. It passes.',st:'sass'}],['Take the buttons',{btn:3,t:'You take three buttons. The busker, somewhere, senses it.'}])]);
+Z('manor','Gravy Manor',2,[2,4],'manor','The Gravy family were the Shire\'s richest soup barons, until they drowned in their own product. The manor is locked room by room. Each room hides the key to the next.',
+ [['Gravy Ghost','ghost',1,1,'drain'],['Animated Gravy Boat','blob',1.2,.9,'tank'],['Possessed Portrait','paper',.9,1.1],['Butler Who Never Left','skel',1,1.1,'double']],
+ [{id:'pantry',n:'The Pantry',d:'Shelves of jars. The jars are full of gravy. Some of the gravy is full of jars.',lv:0,w:[2,3,0,1],key:{id:'drawing',ch:.12,after:6},tag:'Drawing Room Key'},
+  {id:'drawing',need:'drawing',n:'The Drawing Room',d:'Somebody drew all over the walls. In gravy. It is a family portrait.',lv:3,w:[1,1,3,1],key:{id:'library',ch:.12,after:16},tag:'Library Key'},
+  {id:'library',need:'library',n:'The Library of Unread Books',d:'Thousands of books, all unread. They are very angry about it.',lv:6,w:[2,0,3,1],mf:40,key:{id:'ballroom',ch:.12,after:28},tag:'Ballroom Key'},
+  {id:'ballroom',need:'ballroom',n:'The Ballroom',d:'The guests are still dancing. They have been dancing since 1803. Nobody remembers the steps that stop.',lv:9,w:[3,0,1,2],key:{id:'nursery',ch:.12,after:42},tag:'Nursery Key'},
+  {id:'nursery',need:'nursery',n:'The Nursery',d:'Toys line the shelves. The toys are watching. The rocking horse is still rocking.',lv:12,w:[2,1,2,1],ch:.18,key:{id:'cellar',ch:.12,after:58},tag:'Cellar Key'},
+  {id:'cellar',need:'cellar',n:'The Wine Cellar',d:'Lord Gravy sits on a throne of empty bottles. He is mostly gravy now. He is very upset about it.',lv:15,boss:['Lord Gravy, Who Is Mostly Gravy','blob',1,1],tag:'Boss'}],
+ [nc('The Gravy Fountain','A fountain of warm gravy bubbles in the hallway. A sign says "DO NOT DRINK". The sign is wet.',['Drink deeply',{p:.5,a:{hp:60,t:'Rich. Savoury. Possibly someone\'s ancestor.'},b:{hp:-15,t:'It was not gravy.'}}],['Pocket the coins at the bottom',{btn:40,t:'Sticky, but legal tender.'}]),
+  nc('A Family Portrait','The Gravy family stares down at you. Their eyes follow you. Their hands follow you too.',['Straighten the frame',{st:'gum',t:'The family looks slightly less murderous.'}],['Look behind it',{item:'any',mf:60,t:'Behind the portrait is a safe. The safe is unlocked. The safe is sad.'}])]);
+
+// ---------- The Suspicious Fields ----------
+Z('pumpkin','The Pumpkin Patch of Regret',4,[4,6],'field','Every pumpkin here was carved by someone who later regretted it. The pumpkins remember. The pumpkins have teeth now.',
+ [['Jack-o\'-Grudge','plant',1,1.1],['Scarecrow on Probation','peasant',1.1,1,'double'],['Gourd of Unusual Size','blob',1.4,.8,'tank']],
+ [{id:'rows',n:'The Rows',d:'Neat lines of pumpkins. Some of the lines are moving.',lv:0},
+  {id:'scare',n:'The Scarecrow\'s Post',d:'He used to scare crows. Now he scares tax inspectors. He enjoys it.',lv:1,w:[1,4,1],ch:.2,tag:'More Champions'},
+  {id:'giant',n:'The Giant Gourd',d:'A pumpkin the size of a barn. Something lives inside. It pays rent.',lv:2,boss:['The Great Gourdfather','blob',1,1],tag:'Boss'}],
+ [nc('A Carving Station','A table with a knife, a pumpkin and a sign: "Carve Your Feelings".',['Carve a smile',{st:'sass',t:'The pumpkin smiles back. You both feel better.'}],['Carve something honest',{st:'weird',hp:-5,t:'The pumpkin screams. You understand it.'}])]);
+Z('grave','The Graveyrad',7,[7,9],'field','The sign was misspelled in 1802 and the dead refuse to let anyone fix it. They are very particular. They have time.',
+ [['Restless Skeleton','skel',1,1,'double'],['Bitter Ghost','ghost',.9,1.1,'drain'],['Grave Moth','moth',.8,1.2],['Sexton\'s Lost Shovel','golem',1.3,.9,'tank']],
+ [{id:'shallow',n:'Shallow Graves',d:'Dug in a hurry. Filled in a hurry. Emptying in a hurry.',lv:0},
+  {id:'mauso',n:'Mausoleum Row',d:'Rich dead people. They still expect to be addressed as "sir".',lv:1,mf:40,tag:'Better loot'},
+  {id:'crypt',kills:30,n:'The Crypt of Mild Discomfort',d:'Nobody dies of fright here. They die of awkwardness.',lv:2,boss:['The Count of Mild Discomfort','ghost',1,1],tag:'Boss'}],
+ [nc('An Open Grave','A freshly dug grave with your name on the headstone. Spelled wrong.',['Lie down in it',{hp:40,t:'Surprisingly comfortable. You nap. Nobody buries you. This time.'}],['Correct the spelling',{st:'weird',xp:60,t:'The headstone thanks you. The headstone should not be able to do that.'}])]);
+Z('moth','The Moth Hole',4,[4,6],'cave','A hole in the ground full of moths. Deeper down, the moths get bigger. At the bottom, the moths get ideas.',
+ [['Lint Moth','moth',.8,1],['Cave Rat','rat',1,1],['Wardrobe Mimic','golem',1.3,1,'tank']],
+ [{id:'mouth',n:'The Entrance',d:'A hole. Moths. You know what you signed up for.',lv:0},
+  {id:'lint',kills:15,n:'Lint Junction',d:'A cavern carpeted in lint. It is warm. It is soft. It is a trap.',lv:2,w:[3,1,1]},
+  {id:'burrow',kills:35,n:'The Moth Burrow',d:'Moths the size of dogs. Dogs the size of moths. Nobody is happy.',lv:4,w:[3,1,2],ch:.18},
+  {id:'queen',kills:60,n:'The Queen Moth\'s Lair',d:'She has eaten every sweater in the Shire. She is still cold.',lv:6,boss:['The Queen Moth','moth',1,1],tag:'Boss'}],
+ [nc('A Lamp in the Dark','A single lamp flickers. Every moth in the cave is staring at it, transfixed.',['Turn it off',{xp:50,t:'In the darkness, you hear a thousand tiny sighs of disappointment.'}],['Steal it',{btn:30,t:'You sell the lamp later. The moths never forgive you.'}])]);
+Z('leek','The Giant Leek',10,[10,12],'sky','A leek grew so tall it pierced the clouds. Something lives at the top. It is very large and very upset about soup.',
+ [['Leek Weevil','spider',.9,1.1],['Cloud Goose','bird',1,1.1,'double'],['Thundercloud With a Grudge','ghost',1.1,1.1,'drain']],
+ [{id:'lower',n:'The Lower Stalk',d:'Green, fibrous and alarmingly vertical.',lv:0,w:[4,1,1],key:{id:'spikes',ch:.1,after:10},tag:'Climbing Spikes'},
+  {id:'upper',need:'spikes',n:'The Upper Stalk',d:'Above the clouds, the leek gets thinner and the geese get meaner.',lv:2,w:[1,3,2]},
+  {id:'castle',need:'spikes',kills:40,n:'The Leek-Top Castle',d:'A giant lives here. He eats soup. He wants yours.',lv:4,boss:['The Giant Who Wants Your Soup','yeti',1,1],tag:'Boss'}],
+ [nc('A Giant\'s Sock','A sock the size of a tent dangles from a cloud.',['Climb inside',{hp:80,t:'Warm, dark and quiet. You sleep for an hour. It smelled terrible.'}],['Cut a piece off',{item:'body',mf:50,t:'You fashion it into armour. It is mostly smell.'}])]);
+
+// ---------- The Murkwood ----------
+Z('whisper','The Whispering Woods',3,[3,5],'woods','The trees here whisper. Mostly about you. Mostly unkind things. One of them knows what you did.',
+ [['Gossiping Oak','tree',1.3,.9,'tank'],['Rumour Squirrel','rat',.8,1.2,'steal'],['Lost Hiker (Feral)','peasant',1,1,'double']],
+ [{id:'path',n:'The Footpath',d:'A path through the woods. It goes in. It does not seem to go out.',lv:0},
+  {id:'thicket',n:'The Thicket',d:'Dense and dark. The whispers get louder. Something giggles.',lv:1,ch:.18,tag:'More Champions'},
+  {id:'old',n:'The Old Growth',d:'The oldest trees. They remember the first adventurer. They ate him.',lv:2,mf:40,tag:'Better loot'}],
+ [nc('A Whispering Tree','A tree leans down and whispers something terrible about Gerald.',['Listen closely',{st:'weird',t:'You learn things. You cannot unlearn them.'}],['Whisper back',{st:'sass',t:'You tell it about the Mayor\'s hat. The tree gasps.'}])]);
+Z('compost','The Compost Heap of Ages',5,[5,8],'woods','Every apple core, potato peel and ex-boyfriend the Shire ever threw away ended up here. It has become self-aware. It is mostly worms.',
+ [['Sentient Peel','plant',.9,1.1],['Compost Golem','golem',1.4,.9,'tank'],['Worm of Unusual Ambition','blob',1,1,'heal']],
+ [{id:'top',n:'The Top Layer',d:'Fresh garbage. Still recognisable. Still smells like dinner.',lv:0},
+  {id:'mid',n:'The Middle Layer',d:'Things here have stopped being food and started being opinions.',lv:1,mf:30},
+  {id:'core',n:'The Warm Core',d:'At the centre of the heap, it is warm and dark and something is breathing.',lv:3,ch:.2,btn:1.4,tag:'Hard · more buttons'}],
+ [nc('Something Glinting','Something shiny pokes out of the compost. It might be treasure. It might be a fork.',['Dig it out',{p:.6,a:{item:'any',mf:80,t:'Treasure! Mostly.'},b:{hp:-10,t:'It was a fork. It was attached to something.'}}],['Leave it',{st:'gum',t:'You show restraint. Your Gumption grows.'}])]);
+Z('tavern','The Leaky Tankard Cellar',2,[2,4],'cave','The barkeep of the Leaky Tankard has a rat problem. The rats have a barkeep problem. Everyone has a cellar problem.',
+ [['Cellar Rat','rat',.9,1],['Drunken Rat','rat',1,1.1,'double'],['Barrel Mimic','golem',1.3,.9,'tank']],
+ [{id:'stairs',n:'The Stairs',d:'Slippery. Something dripped on them. You hope it was ale.',lv:0},
+  {id:'kegs',n:'The Keg Room',d:'Rats floating in the ale. Rats drinking the ale. Rats being the ale.',lv:1,w:[1,3,1]},
+  {id:'acct',kills:20,n:'The Back Office',d:'The rats have an accountant. He is a rat. He is very good with numbers.',lv:2,boss:['The Rat Accountant','rat',1,1],tag:'Boss'}],
+ [nc('An Abandoned Tankard','A full tankard sits on a barrel. Unattended. Untouched. Suspicious.',['Drink it',{p:.6,a:{mp:20,hp:20,t:'Ale! Good ale!'},b:{hp:-10,t:'It was rat. It was mostly rat.'}}],['Give it to a rat',{st:'sass',t:'The rat salutes you. You have an ally. A drunk one.'}])]);
+Z('maze','The Hedge Maze',8,[8,11],'woods','The Baron\'s great-grandfather planted a hedge maze and walked in to admire it. He is still in there. He has become the maze.',
+ [['Topiary Hound','plant',1,1.1,'double'],['Lost Groundskeeper','skel',1,1],['Hedge Spider','spider',.9,1.2,'drain']],
+ [{id:'outer',n:'The Outer Rings',d:'Left, left, right, left, scream, left.',lv:0},
+  {id:'inner',kills:20,n:'The Inner Rings',d:'The hedges are taller here. And closer. And breathing.',lv:2,ch:.2},
+  {id:'centre',kills:45,n:'The Centre',d:'A fountain, a bench and a minotaur made of hedge. He is lonely. He is also hungry.',lv:3,boss:['The Topiary Minotaur','goat',1,1],tag:'Boss'}],
+ [nc('A Dead End','A dead end. A real one. There is a skeleton here holding a map.',['Read the map',{xp:80,t:'The map says "YOU ARE HERE". Underneath, someone wrote "FOREVER".'}],['Take his boots',{item:'legs',t:'He won\'t be needing them. He was barefoot anyway. These were spares.'}])]);
+Z('brunch','The Lost Village of Brunch',14,[14,17],'woods','Deep in the woods lies a lost village where every meal was brunch and every brunch was holy. Four shrines guard four relics. Bring all four to the Ziggurat.',
+ [['Toast Acolyte','peasant',1,1],['Hollandaise Elemental','blob',1.2,1,'heal'],['Bacon Bat','moth',.8,1.2,'double'],['Mimosa Wraith','ghost',1,1.1,'drain']],
+ [{id:'toast',n:'The Shrine of Toast',d:'An altar of bread. Butter candles. A strong sense of crunch.',lv:0,w:[4,1,1,1],key:{id:'toast',ch:.15,after:8},tag:'Relic of Toast'},
+  {id:'eggs',n:'The Shrine of Eggs',d:'Eggs in every style. Some of the styles are illegal.',lv:1,w:[1,4,1,1],key:{id:'eggs',ch:.15,after:18},tag:'Relic of Eggs'},
+  {id:'bacon',n:'The Shrine of Bacon',d:'It sizzles. Constantly. It has sizzled for four hundred years.',lv:2,w:[1,1,4,1],key:{id:'bacon',ch:.15,after:28},tag:'Relic of Bacon'},
+  {id:'coffee',n:'The Shrine of Coffee',d:'Bottomless cups. Endless refills. Nobody here has slept since the Middle Ages.',lv:3,w:[1,1,1,4],key:{id:'coffee',ch:.15,after:38},tag:'Relic of Coffee'},
+  {id:'zig',needAll:['toast','eggs','bacon','coffee'],n:'The Brunch Ziggurat',d:'At the top, the Brunch Lord waits. It is always 11am at the top of the Ziggurat.',lv:5,boss:['The Brunch Lord','dragon',1,1],tag:'Boss · needs all four relics'}],
+ [nc('A Bottomless Mimosa','A glass that refills itself. It has been refilling since 1420.',['Drink one',{mp:30,hp:30,t:'Delicious. You feel slightly ancient.'}],['Drink seven',{p:.5,a:{xp:200,t:'You have a religious experience. It was mostly orange juice.'},b:{hp:-30,t:'You wake up in a different century. No. Same century. Worse headache.'}}])]);
+
+// ---------- The Lumpy Mountains ----------
+Z('beginner','Mt. Beginner',1,[1,2],'mtn','A gentle hill where new adventurers learn to fight. The monsters here are tiny, polite and deeply insecure.',
+ [['Very Small Goblin','goblin',.6,.6],['Pebble With Ambitions','golem',.8,.5,'tank'],['Nervous Bat','moth',.5,.7]],
+ [{id:'slope',n:'The Gentle Slope',d:'Barely a hill. More of an opinion about the ground.',lv:0},
+  {id:'top',n:'The Little Summit',d:'You can see the whole Shire from here. It looks small. It looks tired.',lv:1}],
+ [nc('A Training Dummy','A straw dummy with a sign: "HIT ME". Someone has added "PLEASE".',['Hit it',{st:'brawn',t:'Your Brawn goes up. The dummy feels seen.'}],['Talk to it',{st:'weird',t:'It has a lot to say. Mostly about straw.'}])]);
+Z('goat','The Goat Ledge',6,[6,9],'mtn','A narrow ledge on a big mountain where goats go to be smug. They headbutt adventurers off the edge for sport. They keep score.',
+ [['Smug Goat','goat',1,1.1],['Mountain Goat (Very Mountain)','goat',1.3,1,'tank'],['Cliff Gull','bird',.8,1.2,'steal']],
+ [{id:'ledge',n:'The Ledge',d:'One foot wide. One goat wide. The goat was here first.',lv:0,key:{id:'gear',ch:.08,after:20},tag:'Climbing Gear'},
+  {id:'pasture',n:'The High Pasture',d:'The goats graze here on whatever adventurers drop. And on adventurers.',lv:2,ch:.2}],
+ [nc('A Goat Staring Contest','A goat stares at you. It does not blink. It has never blinked. It might be related to Gerald.',['Stare back',{p:.5,a:{st:'sass',n:2,t:'The goat blinks first. A historic victory.'},b:{hp:-12,t:'The goat headbutts you. It counts as a win for the goat.'}}],['Offer it a sandwich',{t:'It eats the sandwich and gives you climbing gear it was sitting on.',key:'gear'}])]);
+Z('mine','The Abandoned Button Mine',9,[9,12],'cave','Where the Shire\'s buttons come from. The miners left in a hurry. Something down there was collecting the miners.',
+ [['Button Golem','golem',1.3,1,'tank'],['Mine Rat','rat',.9,1.1,'steal'],['Ghost Miner','ghost',1,1,'drain'],['Cave Spider','spider',.9,1.2]],
+ [{id:'l1',n:'Level 1',d:'Old rails, old lamps, old screams.',lv:0,btn:1.5,key:{id:'lantern',ch:.1,after:10},tag:'+50% buttons · Lantern'},
+  {id:'l2',need:'lantern',n:'Level 2',d:'It is dark. The lantern helps. The things in the dark do not like the lantern.',lv:2,btn:1.8,w:[1,1,3,2],tag:'+80% buttons'},
+  {id:'l3',need:'lantern',kills:40,n:'Level 3',d:'The deepest seam. The buttons here are huge. Some of them have eyes.',lv:4,btn:2.2,ch:.18,tag:'+120% buttons'},
+  {id:'office',need:'lantern',kills:70,n:'The Foreman\'s Office',d:'The foreman is still here. He is still counting buttons. He is still alive. Technically.',lv:5,boss:['The Foreman, Still Counting','skel',1,1],tag:'Boss'}],
+ [nc('A Seam of Buttons','The wall glitters with buttons of every colour.',['Mine them',{btn:120,hp:-10,t:'Hard work. Your back will remember this.'}],['Leave them for the next miner',{st:'gum',t:'There is no next miner. But it\'s the thought.'}])]);
+Z('lodge','The Yeti\'s Ski Lodge',12,[12,15],'mtn','A ski lodge run by a yeti who used to eat skiers and now charges them instead. Some of the old habits remain.',
+ [['Ski Instructor (Yeti)','yeti',1.2,1.1,'double'],['Snowboarding Goblin','goblin',1,1.1],['Avalanche Spirit','ghost',1.1,1.1,'drain']],
+ [{id:'bunny',n:'The Bunny Slope',d:'Gentle, white and covered in the remains of last season\'s beginners.',lv:0,key:{id:'skipass',ch:.12,after:10},tag:'Ski Pass'},
+  {id:'diamond',need:'skipass',n:'The Black Diamond Run',d:'Steep. Icy. The yeti stands at the bottom with a bib on.',lv:2,ch:.2,mf:50,tag:'Better loot'},
+  {id:'bar',need:'skipass',kills:40,n:'The Après-Ski Bar',d:'The yeti\'s favourite place. He\'s off duty. He\'s still hungry.',lv:3,boss:['Big Gerald, the Yeti','yeti',1,1],tag:'Boss'}],
+ [nc('A Hot Tub','A steaming hot tub in the snow. Two goblins are already in it. They wave.',['Get in',{hp:100,mp:30,t:'Bliss. The goblins steal your boots, but bliss.'}],['Steal their towels',{btn:60,st:'sass',t:'Cold, wet goblins chase you for a while. Worth it.'}])]);
+Z('peak','The Peak of Mild Peril',16,[16,19],'mtn','The tallest mountain in the Shire. People climb it because it\'s there. People stay on it because it\'s cold and they died.',
+ [['Frostbitten Climber','skel',1,1.1],['Snow Wraith','ghost',1,1.2,'drain'],['Ice Golem','golem',1.5,1,'tank'],['Abominable Goose','bird',1.1,1.2,'double']],
+ [{id:'base',n:'Base Camp',d:'Tents, flags and the faint sound of someone regretting everything.',lv:0},
+  {id:'shelf',need:'gear',n:'The Icy Shelf',d:'You need climbing gear for this. You also need courage. Mostly gear.',lv:2,ch:.2},
+  {id:'summit',need:'gear',kills:45,n:'The Summit',d:'At the top lives the Abominable Landlord. He charges rent for the view.',lv:4,boss:['The Abominable Landlord','yeti',1,1],tag:'Boss'}],
+ [nc('A Frozen Adventurer','An adventurer frozen mid-climb, smiling. He made it so close.',['Take his gear',{item:'any',mf:120,t:'He would want you to have it. Probably.'}],['Say a few words',{xp:150,t:'"He was brave. And now he is a popsicle." Beautiful.'}])]);
+
+// ---------- The Soggy Coast ----------
+Z('beach','Sandcastle Ruins',10,[10,12],'coast','Once the grandest sandcastle ever built. Now a ruin, ruled by crabs who think they built it. They did not build it.',
+ [['Sand Crab','crab',1,1],['Beach Goblin','goblin',1,1,'steal'],['Seagull of Theft','bird',.8,1.2,'steal']],
+ [{id:'shore',n:'The Shoreline',d:'Sand, shells and the bones of picnics past.',lv:0},
+  {id:'keep',n:'The Sand Keep',d:'The crabs\' fortress. It falls down at high tide. They rebuild it at low tide. Every day. Forever.',lv:2,w:[4,1,1],ch:.2,tag:'More Champions'}],
+ [nc('A Message in a Bottle','A bottle washes ashore. There is a note inside.',['Read it',{xp:100,t:'"Help. Stranded on an island with two feuding factions. Bring snacks." There\'s a ferry ticket stuck to the back.',key:'ferry'}],['Sell the bottle',{btn:20,t:'Gerald buys it. He says he\'s "seen worse".'}])]);
+Z('light','The Lighthouse of Questionable Safety',12,[12,15],'coast','The lighthouse keeper keeps the light on. He also keeps everything else, in jars, in the basement.',
+ [['Lighthouse Moth','moth',.9,1.2],['Salty Ghost','ghost',1,1.1,'drain'],['Barnacle Golem','golem',1.4,1,'tank']],
+ [{id:'ground',n:'The Ground Floor',d:'Ropes, nets and an unsettling number of jars.',lv:0},
+  {id:'stairs',kills:15,n:'The Spiral Stairs',d:'Three hundred steps. Most are still attached.',lv:2},
+  {id:'lamp',kills:35,n:'The Lamp Room',d:'The light never goes out. The keeper never goes out either.',lv:3,boss:['The Keeper (Mostly Kept)','skel',1,1],tag:'Boss',gives:'ferry'}],
+ [nc('The Keeper\'s Desk','A desk covered in logbooks and one ferry ticket.',['Take the ticket',{key:'ferry',t:'One way to the Isle of Feuds. The ticket smells of fish and regret.'}],['Read the logbook',{st:'weird',t:'"Day 4,000. The light is on. The jars are full. I am fine."'}])]);
+Z('cove','Pirate Cove',13,[13,16],'coast','A cove full of pirates who retired, got bored and un-retired. They are bad at piracy. They are very good at drinking.',
+ [['Pirate on a Pension','pirate',1,1],['Parrot With a Record','bird',.8,1.2,'steal'],['Swabbie Skeleton','skel',1,1,'double'],['Bilge Crab','crab',1.2,1,'tank']],
+ [{id:'barrr',n:'The Barrr',d:'Grog, sea shanties and a darts game played with knives.',lv:0,w:[3,2,0,1],btn:1.4,key:{id:'disguise',ch:.12,after:10},tag:'Pirate Disguise'},
+  {id:'deck',need:'disguise',n:'The Deck',d:'You blend in. Mostly. One pirate keeps asking where your parrot went.',lv:2,w:[2,1,2,1],ch:.18},
+  {id:'hold',need:'disguise',kills:30,n:'The Hold',d:'Below decks. Treasure. Rats. Treasure rats.',lv:3,mf:80,btn:1.6,tag:'Best loot'},
+  {id:'captain',need:'disguise',kills:50,n:'The Captain\'s Cabin',d:'Captain Barnacle Bart has sailed every sea and sunk in most of them.',lv:4,boss:['Captain Barnacle Bart','pirate',1,1],tag:'Boss'}],
+ [nc('A Shanty Contest','The pirates are holding a singing contest. The prize is a hat.',['Sing',{p:.5,a:{item:'head',mf:60,t:'You win! The hat smells of the sea and something worse.'},b:{hp:-10,t:'They throw a fish at you. A big one.'}}],['Heckle',{st:'sass',n:2,t:'Your heckling is legendary. The pirates respect it.'}])]);
+Z('shallows','The Briny Shallows',15,[15,18],'sea','Off the coast, the sea gets deep, then deeper, then personal. Rent a diving bell to see the deeper bits.',
+ [['Angry Mackerel','fish',.9,1.2],['Sea Crab','crab',1.2,1,'tank'],['Drowned Sailor','skel',1,1.1,'drain'],['Jellyfish of Despair','blob',1,1,'heal']],
+ [{id:'shallow',n:'The Shallows',d:'Waist-deep and full of opinions.',lv:0},
+  {id:'deeper',need:'bell',n:'The Deeper Bit',d:'Dark water. Big fish. Smaller you.',lv:2,ch:.18,mf:40},
+  {id:'deepest',need:'bell',kills:40,n:'The Deepest Bit',d:'The bottom of the sea. Things here have never seen light, and they hate it.',lv:4,mf:80,ch:.22,tag:'Best loot'},
+  {id:'kraken',need:'bell',kills:70,n:'The Kraken\'s Office Hours',d:'The Kraken sees visitors on Tuesdays. Every day is Tuesday down here.',lv:5,boss:['The Kraken (Office Hours)','spider',1,1],tag:'Boss'}],
+ [nc('The Diving Bell Rental Shack','A man on a raft rents diving bells. "Two hundred buttons. Deposit is your life."',['Rent one (200 buttons)',{cost:200,key:'bell',t:'He straps you in. "Bring it back," he says. "Or don\'t. Either way."'}],['Ask for a discount',{st:'sass',t:'He laughs for a full minute. You gain Sass from the experience.'}])]);
+Z('reef','The Reef of Bad Decisions',18,[18,21],'sea','A coral reef made entirely of sunken ships, each one sunk by a bad decision. New ships arrive every week.',
+ [['Coral Golem','golem',1.4,1,'tank'],['Regret Eel','fish',1,1.2,'drain'],['Shipwrecked Pirate','pirate',1,1.1,'double']],
+ [{id:'wrecks',n:'The Wrecks',d:'Hundreds of ships. Hundreds of bad decisions. One was a dare.',lv:0,mf:40},
+  {id:'garden',n:'The Coral Garden',d:'Beautiful, colourful and sharp enough to remove your feet.',lv:2,ch:.2}],
+ [nc('A Sunken Chest','A treasure chest, half-buried in coral. A skeleton is hugging it.',['Pry it open',{item:'any',mf:150,hp:-15,t:'Treasure! The skeleton bites you on principle.'}],['Hug the skeleton back',{st:'gum',n:2,t:'He needed that. So did you.'}])]);
+
+// ---------- The Isle of Feuds ----------
+Z('druids','The Druid Commune',16,[16,19],'isle','The druids believe in peace, love and throwing rocks at the rugby club. They have been throwing rocks for 300 years. They are very good at it.',
+ [['Peace-Loving Druid','peasant',1,1.1,'drain'],['Ent on Strike','tree',1.4,1,'tank'],['Herbal Spirit','ghost',.9,1.1,'heal']],
+ [{id:'grove',n:'The Sacred Grove',d:'Very sacred. Very muddy. Somebody is drumming.',lv:0},
+  {id:'circle',n:'The Stone Circle',d:'Stones stacked by ancient druids. Currently being thrown by modern druids.',lv:2,ch:.2}],
+ [nc('A Drum Circle','The druids invite you to drum. They have been drumming for nine days.',['Drum',{st:'weird',n:2,t:'You enter a trance. You emerge with Weird and a headache.'}],['Steal a drum',{btn:80,t:'Gerald pays well for drums. Nobody asks why.'}])],[]);
+Z('rugby','The Rugby Clubhouse',16,[16,19],'isle','The rugby club believes in tradition, brotherhood and throwing rocks back at the druids. Their tradition is mostly the rocks.',
+ [['Rugby Prop Forward','knight',1.4,1,'tank'],['Clubhouse Goblin','goblin',1,1.1,'steal'],['Hooligan Ghost','ghost',1,1.1,'double']],
+ [{id:'pitch',n:'The Pitch',d:'Mud, blood and mouthguards. Nobody knows the rules. Nobody asks.',lv:0},
+  {id:'bar',n:'The Clubhouse Bar',d:'Trophies, pints and a portrait of every rock ever thrown at a druid.',lv:2,btn:1.6,tag:'+60% buttons'}],
+ [nc('A Team Photo','The team invites you into their photo. You\'re standing at the back.',['Smile',{st:'sass',t:'You look great. The druids will see it. They will be furious.'}],['Tackle someone',{st:'brawn',n:2,hp:-10,t:'Tradition demands it. Your Brawn grows. Your ribs complain.'}])]);
+Z('battle','The Battlefield of Petty Grievances',20,[20,23],'isle','Where the druids and the rugby club meet to settle their feud. It has never been settled. It never will be. That\'s not the point.',
+ [['Druid Skirmisher','peasant',1.1,1.1,'drain'],['Rugby Skirmisher','knight',1.3,1.1,'double'],['War Goose','bird',1,1.2],['Feud Spirit','ghost',1,1.1,'heal']],
+ [{id:'lawn',n:'No-Man\'s Lawn',d:'Neatly mowed. Thoroughly cratered.',lv:0},
+  {id:'trench',kills:30,n:'The Trenches',d:'Dug by both sides. Mostly into each other.',lv:2,ch:.22,mf:60},
+  {id:'peace',kills:60,n:'The Peace Talks',d:'The two chiefs have fused into one very angry chief. Nobody knows how. Everyone knows why.',lv:4,boss:['The Two Chiefs (Fused)','knight',1,1],tag:'Boss'}],
+ [nc('A Peace Treaty','A treaty lies on a table. It needs one signature. Both sides refuse to sign first.',['Sign it yourself',{xp:300,t:'You are now technically in charge of the island. Nobody listens.'}],['Use it as a napkin',{st:'sass',n:2,t:'Both sides applaud. Finally, something they agree on.'}])]);
+Z('volcano','The Mildly Active Volcano',22,[22,26],'bad','The island has a volcano. It is mildly active. On a good day, it only erupts a little bit, on one person.',
+ [['Magma Goblin','goblin',1.1,1.2],['Lava Golem','golem',1.5,1.1,'tank'],['Fire Moth','moth',.9,1.3,'double'],['Volcano Cultist','peasant',1,1.1,'drain']],
+ [{id:'tubes',n:'The Lava Tubes',d:'Hot. Dark. The walls are melting. So are you.',lv:0},
+  {id:'chamber',kills:25,n:'The Magma Chamber',d:'Rivers of lava. Bridges of bone. Signs saying "MIND THE LAVA".',lv:2,mf:60,ch:.2},
+  {id:'caldera',kills:55,n:'The Caldera',d:'The volcano god\'s intern runs things now. The god is on sabbatical.',lv:4,boss:['The Volcano God\'s Intern','dragon',1,1],tag:'Boss'}],
+ [nc('An Offering Altar','An altar at the edge of the lava. Offerings are encouraged.',['Offer 100 buttons',{cost:100,sp:2,t:'The volcano rumbles appreciatively. You feel stronger.'}],['Offer the Mayor (in spirit)',{st:'sass',t:'The volcano laughs. It is a deep, warm, terrifying laugh.'}])]);
+
+// ---------- The Underneath ----------
+Z('sewer','The Shire Sewers',8,[8,11],'sewer','Everything the Shire flushes ends up here, including several things that are still alive and very upset about it.',
+ [['Sewer Rat','rat',.9,1.1],['Fatberg Fragment','blob',1.4,.9,'tank'],['Sewer Alligator (Baby)','fish',1,1.2,'double'],['Discarded Goldfish (Huge)','fish',1.1,1]],
+ [{id:'pipes',n:'The Upper Pipes',d:'Damp, dark and recently used.',lv:0},
+  {id:'fatberg',kills:25,n:'The Fatberg',d:'A mountain of grease, wipes and despair. It has a heartbeat.',lv:2,w:[1,4,1,1],ch:.2},
+  {id:'throne',kills:50,n:'The Rat King\'s Throne',d:'Seven rats, tails knotted, wearing one crown. They make decisions by committee. Badly.',lv:3,boss:['The Rat King (All Seven)','rat',1,1],tag:'Boss'}],
+ [nc('A Lost Wedding Ring','Something glints in the sludge. It is a wedding ring. There is still a finger in it.',['Take the ring',{item:'ring',mf:80,t:'You leave the finger. You are not a monster.'}],['Return it to the surface',{xp:120,t:'Somebody, somewhere, will be very confused.'}])]);
+Z('fungus','The Fungal Depths',18,[18,21],'cave','Below the sewers, mushrooms grew in the dark, became intelligent and formed a book club. They have read nothing but mould.',
+ [['Thinking Mushroom','shroom',1,1.1,'drain'],['Spore Cloud','ghost',.9,1.2],['Mycelium Golem','golem',1.5,1,'tank'],['Mushroom Knight','knight',1.2,1.1,'double']],
+ [{id:'glow',n:'The Glowing Caverns',d:'Bioluminescent. Beautiful. Breathing.',lv:0},
+  {id:'club',n:'The Book Club',d:'They\'re discussing "Mould: A Memoir". They want your opinion. Your honest opinion.',lv:2,mf:60,ch:.2,tag:'Better loot'}],
+ [nc('A Talking Mushroom','"Eat me," says the mushroom. "Go on. I dare you."',['Eat it',{p:.5,a:{st:'weird',n:3,t:'Colours. Sounds. Truths. You will never be the same.'},b:{hp:-25,t:'It was a dare. You lost.'}}],['Politely decline',{st:'gum',t:'The mushroom respects you. It tells its friends.'}])]);
+Z('deepdark','The Very Deep Dark',26,[26,30],'cave','Below everything, where the light gave up. Things live here that have no names, because nobody who named them came back to say.',
+ [['Nameless Thing','blob',1.3,1.2,'heal'],['Eyeless Spider','spider',1,1.3,'double'],['Echo of an Adventurer','skel',1.1,1.2,'drain'],['The Dark Itself (a Bit)','ghost',1.2,1.2]],
+ [{id:'edge',n:'The Edge of the Light',d:'The last place your lantern reaches. It flickers. It is scared too.',lv:0},
+  {id:'below',n:'Below the Edge',d:'Nothing to see. Plenty to hear. All of it hungry.',lv:3,mf:100,ch:.25,tag:'Hardest · best loot'}],
+ [nc('A Voice in the Dark','A voice whispers your name. Your full name. Your middle name too.',['Answer it',{xp:500,hp:-40,t:'It tells you a secret. It costs you some HP. Worth it.'}],['Run',{hp:50,t:'You run. Sensible. You live a little longer.'}])]);
+
+// ---------- The Grim Badlands ----------
+Z('ruins','The Ruins of the First Tax Office',20,[20,24],'bad','The first tax office in the Shire, abandoned when it taxed itself out of existence. The forms are still filing themselves.',
+ [['Ancient Auditor','goblin',1.1,1.1,'steal'],['Paperwork Wraith','paper',1,1.2,'drain'],['Tax Golem','golem',1.5,1,'tank']],
+ [{id:'lobby',n:'The Crumbling Lobby',d:'Take a number. The number is 1. It has been 1 for 300 years.',lv:0},
+  {id:'archive',n:'The Archive of Unpaid Debts',d:'Every debt ever owed. Several are yours. Several are your ancestors\'.',lv:2,mf:60,btn:1.5,tag:'Better loot · buttons'}],
+ [nc('A Refund','A dusty envelope addressed to you. It is a tax refund from 1702.',['Open it',{btn:300,t:'Three hundred buttons! With interest, it should be more. It is not.'}],['Frame it',{st:'sass',n:2,t:'It is the most beautiful thing you own.'}])]);
+Z('wastes','The Wastes of Wasted Time',24,[24,28],'bad','A desert made of every afternoon anyone ever wasted. It stretches forever. It feels longer.',
+ [['Procrastination Imp','imp',1,1.2,'double'],['Sand Wraith','ghost',1.1,1.1,'drain'],['Dune Worm','blob',1.5,1.1,'tank'],['Lost Meeting','paper',1,1.2]],
+ [{id:'dunes',n:'The Dunes',d:'Sand made of Tuesday afternoons.',lv:0},
+  {id:'oasis',n:'The Mirage Oasis',d:'An oasis that isn\'t there. The monsters in it definitely are.',lv:2,ch:.22,mf:80,tag:'Better loot'}],
+ [nc('An Hourglass','A giant hourglass, half buried. The sand is running up.',['Flip it',{xp:400,t:'You lose an afternoon. You gain experience. Fair trade.'}],['Pocket some sand',{st:'weird',n:2,t:'The sand whispers dates at you. All of them Tuesdays.'}])]);
+Z('tower','The Tower of Unanswered Questions',28,[28,32],'bad','A tower built by philosophers to ask the ultimate question. They forgot what it was halfway up. Now everything inside just asks "why?".',
+ [['Philosopher Ghost','ghost',1.1,1.2,'drain'],['Living Question Mark','imp',1,1.3,'double'],['Rhetorical Golem','golem',1.6,1.1,'tank'],['Thought Moth','moth',1,1.3]],
+ [{id:'f1',n:'Floor 1: Who?',d:'Everything here asks who you are. You are not sure anymore.',lv:0,key:{id:'tower',ch:.1,after:12},tag:'Question Key'},
+  {id:'f2',need:'tower',n:'Floor 2: What?',d:'Everything here asks what you want. The honest answer is "soup".',lv:2},
+  {id:'f3',need:'tower',kills:35,n:'Floor 3: When?',d:'Everything here asks when. Time is soft here. It sticks to your boots.',lv:3,mf:80,ch:.22},
+  {id:'top',need:'tower',kills:65,n:'The Top: Why?',d:'The Question itself lives at the top. It wants an answer. Any answer. It will accept violence.',lv:5,boss:['The Question','imp',1,1],tag:'Final boss'}],
+ [nc('A Philosopher\'s Note','A note pinned to the wall: "If you are reading this, why?"',['Think about it',{xp:600,t:'You think. It hurts. You learn.'}],['Write "because" underneath',{st:'sass',n:3,t:'The tower shudders. Somewhere, a philosopher weeps.'}])]);
+
+// ---------- regions ----------
+const REG=[
+ {id:'village',n:'Pumpernickel Village',s:'Village',biome:'town',lv:1,x:200,y:220,d:'The heart of the Shire. Shops, quests, a manor nobody should enter, and a hedge nobody should go behind.',
+  locs:[['town',200,150],['camp',90,220],['arena',320,90],['hedge',300,220],['manor',90,90]]},
+ {id:'fields',n:'The Suspicious Fields',s:'Fields',biome:'field',lv:1,x:150,y:310,d:'Rolling fields around the village. The grass watches. The pumpkins remember. Something lives in a hole.',
+  locs:[['meadow',70,230],['laundry',190,250],['socks',250,280],['pumpkin',90,130],['grave',310,220],['moth',190,150],['tax',320,110],['vault',360,40],['leek',40,50]]},
+ {id:'woods',n:'The Murkwood',s:'Murkwood',biome:'woods',lv:3,x:60,y:200,d:'Dark, whispering woods west of the village. The trees gossip. A lost village of brunch waits in the deep.',
+  locs:[['whisper',80,230],['tavern',200,250],['compost',310,220],['maze',150,140],['brunch',300,70]]},
+ {id:'mtns',n:'The Lumpy Mountains',s:'Mountains',biome:'mtn',lv:1,x:170,y:70,d:'Big, lumpy and cold. Beginners train at the bottom. Goats rule the middle. Nobody rules the top.',
+  locs:[['beginner',60,250],['goat',170,200],['mine',300,240],['lodge',290,120],['peak',160,60]]},
+ {id:'coast',n:'The Soggy Coast',s:'Coast',biome:'coast',lv:10,x:340,y:230,d:'East of the Shire, the land gives up and the sea takes over. Crabs, pirates and a lighthouse that keeps things in jars.',
+  locs:[['beach',90,240],['light',60,100],['cove',200,160],['shallows',320,230],['reef',340,90]]},
+ {id:'isle',n:'The Isle of Feuds',s:'Isle',biome:'isle',lv:16,x:350,y:360,need:'ferry',d:'An island where the druids and the rugby club have feuded for 300 years. Also, a volcano. Needs a ferry ticket.',
+  locs:[['druids',80,220],['rugby',320,220],['battle',200,150],['volcano',200,50]]},
+ {id:'under',n:'The Underneath',s:'Underneath',biome:'sewer',lv:8,x:220,y:390,d:'Beneath the Shire: sewers, the mob, the Bottomless Pantry, the Abyss, and a dark so deep it has its own weather.',
+  locs:[['sewer',80,80],['mob',230,90],['pantry',340,150],['fungus',120,200],['abyss',260,240],['deepdark',60,260]]},
+ {id:'bad',n:'The Grim Badlands',s:'Badlands',biome:'bad',lv:9,x:60,y:80,d:'North-west of everything good. Grumblesnatch\'s lair, the Endless Queue, and a tower full of questions.',
+  locs:[['lair',80,230],['queue',220,240],['ruins',320,170],['wastes',120,110],['tower',260,50]]}];
+const LOCMETA={town:['Pumpernickel Village','Village Square','town'],camp:['The Campground','Campground','camp'],arena:['The Arena','Arena','arena'],abyss:['The Abyss','Abyss','abyss'],socks:['The Sock Catacombs','Catacombs','dun'],vault:['The Audit Vaults','Vaults','dun'],pantry:['The Bottomless Pantry','Pantry','dun']};
+const SHORT=n=>n.replace(/^The /,'').replace(/ of .*/,'').replace(/ \(.*\)/,'');
+LOCS.length=0;
+for(const r of REG)for(const[id,x,y]of r.locs){const z=ZN.find(q=>q.id===id),m=LOCMETA[id];LOCS.push({id,reg:r.id,n:m?m[0]:z.n,s:m?m[1]:SHORT(z.n),k:m?m[2]:'zone',x,y})}
+const regOf=id=>(LOCS.find(l=>l.id===id)||{}).reg||null;
+const regLock=r=>isMod?'':S.lv<r.lv?`Level ${r.lv}`:r.need&&!(S.keys||{})[r.need]?`Needs ${KEYS[r.need].n}`:'';
+const zoneLock=z=>{const L=LOCS.find(l=>l.id===z.id);const r=L&&REG.find(q=>q.id===L.reg);return(r&&regLock(r))||(isMod?'':S.lv<z.lv?`Level ${z.lv}`:'')};
+const zk=id=>(story().cnt['z:'+id]||0);
+function subLock(z,s){if(isMod)return'';const k=S.keys||{};
+ if(s.req&&S.lv<s.req)return`Requires level ${s.req}`;
+ if(s.need&&!k[s.need])return`Needs ${KEYS[s.need].n}`;
+ if(s.needAll){const miss=s.needAll.filter(x=>!k[x]);if(miss.length)return`Needs ${miss.map(x=>KEYS[x].n.replace(/^The Relic of /,'')).join(', ')} relic${miss.length>1?'s':''}`}
+ if(s.kills&&zk(z.id)<s.kills)return`Defeat ${s.kills} monsters in ${z.n} (${zk(z.id)} so far)`;
+ if(s.boss&&(S.zb||{})[z.id+':'+s.id]===S.day)return'Defeated today. Come back tomorrow.';return''}
+function zoneBoss(z,s){const ml=R(...z.ml)+s.lv+2,b=s.boss;S.zb=S.zb||{};
+ const f={n:b[0],sp:b[1],lv:ml,hp:Math.round((12+ml*8)*2.4*3*b[2]),atk:Math.round((2+ml*1.4)*1.5*1.2*b[3]),xp:Math.round((6+ml*4)*8),b:[ml*10,ml*20],spc:'boss',dboss:1,zboss:1,aff:[]};
+ Object.assign(f,{max:f.hp,z:z.id,sub:s.id,over:false,round:0,stun:0,dot:null,weak:0,shield:0,absorb:0});S.fight=f;S.view='fight';
+ S.log=[`<p><b class="r-unique">${f.n}</b> blocks your way. ${pick(MQ[f.n]||GQ)} <span class="soft">(Level ${ml}. Attacks twice, heals once, and loses its temper at half health. Once per day.)</span></p>`]}
+function zoneWin(f){if(f.dun||!f.sub)return;const s=subOf(f.z,f.sub);if(!s)return;S.keys=S.keys||{};const d=D();
+ if(f.zboss){S.zb=S.zb||{};S.zb[f.z+':'+f.sub]=S.day;const y=story();y.cnt['b:'+f.z]=(y.cnt['b:'+f.z]||0)+1;
+  L.push(`<p class="r-unique"><b>${f.n} is defeated!</b></p>`);for(let i=0;i<3;i++)giveL(genItem(f.lv,d.mf+250));
+  if(Math.random()<.15||M('mf')){const p=UNQ.filter(u=>!u.dun&&u.lv<=f.lv+3);if(p.length){const u=pick(p);giveL(mk({...u,r:'unique',ilvl:f.lv,req:u.lv,mods:{...u.mods}}))}}
+  if(s.gives&&!S.keys[s.gives]){S.keys[s.gives]=1;L.push(`<p class="r-set"><b>You got ${KEYS[s.gives].n}!</b></p>`)}
+  S.cons.stew=(S.cons.stew||0)+2;L.push('<p>It drops 2 Hearty Stews.</p>');return}
+ const kq=s.key;if(kq&&!S.keys[kq.id]&&zk(f.z)>=kq.after&&(Math.random()<kq.ch||M('mf'))){S.keys[kq.id]=1;L.push(`<p class="r-set"><b>You found ${KEYS[kq.id].n}!</b> ${KEYS[kq.id].d}</p>`)}}
+
+// ---------- maps ----------
+const KMAP=(()=>{const tr=Array.from({length:26},(_,i)=>[(i*97)%400,(i*61)%430]).filter(([x,y])=>!(x>300&&y>180));
+ return`<svg viewBox="0 0 400 430" class="wsvg" aria-hidden="true"><defs><radialGradient id="kglow" cx="45%" cy="45%" r="70%"><stop offset="0" stop-color="#1b2418"/><stop offset="1" stop-color="#0a0d0a"/></radialGradient></defs>
+ <rect width="400" height="430" fill="url(#kglow)"/><path d="M300 0Q280 120 300 200T260 430H400V0z" fill="#10283a"/><path d="M300 0Q280 120 300 200T260 430" fill="none" stroke="#2b5b7a" stroke-width="3"/>
+ <ellipse cx="350" cy="360" rx="34" ry="24" fill="#2f5a3a" stroke="#d9b56c" stroke-width="2"/><path d="M350 350l8-14 8 14z" fill="#6b3a2c"/>
+ <path d="M90 20l30-40 30 40zM130 40l40-60 40 60zM190 30l30-44 30 44zM150 100l20-30 20 30z" fill="#3a4152" stroke="#6b7486"/><path d="M162 0l8-12 8 12z" fill="#e8eef8"/>
+ <path d="M0 140q60-30 120 0v120q-60 30-120 0z" fill="#1d3320"/>${Array.from({length:10},(_,i)=>`<path d="M${10+i*10} ${150+(i%3)*30}l7-16 7 16z" fill="#2a4a2c"/>`).join('')}
+ <path d="M0 0h120q-10 60-60 120H0z" fill="#3b2a1c" opacity=".8"/><path d="M40 60l6-12 6 12z" fill="#6b4a2c"/>
+ <path d="M150 260q60-20 120 20t-40 70q-80 10-90-40z" fill="#2f4a2a" opacity=".8"/>
+ <circle cx="220" cy="395" r="24" fill="#0a0707" stroke="#34452f" stroke-width="3"/><path d="M210 395h20M214 402h12" stroke="#34452f" stroke-width="2"/>
+ ${tr.map(([x,y])=>`<path d="M${x} ${y}l5-12 5 12z" class="mtree"/>`).join('')}
+ <path d="M200 220Q120 210 60 200M200 220Q190 140 170 70M200 220Q280 230 340 230M200 220Q180 280 150 310M200 220Q210 320 220 390M200 220Q120 140 60 80M340 230Q350 300 350 360" class="mroad"/>
+ <g transform="translate(200 220)"><rect x="-22" y="-8" width="16" height="14" class="mhouse"/><path d="M-24 -8l10-10 10 10z" class="mroof"/><rect x="2" y="-12" width="18" height="18" class="mhouse"/><path d="M0 -12l11-11 11 11z" class="mroof"/></g></svg>`})();
+function kingdomH(){return`<div class="ph"><h1>The Kingdom of the Shire</h1><span class="soft">${REG.length} regions · ${LOCS.length} places · ${ZN.reduce((a,z)=>a+(SUBZ[z.id]||[{}]).length,0)+DUN.length*3} areas to explore</span></div>
+ <div class="wmap">${KMAP}${REG.map(r=>{const lk=regLock(r);return`<button class="mk ${lk?'lk':''} mk-zone" style="left:${r.x/4}%;top:${r.y/4.3}%" data-a="reg" data-v="${r.id}" aria-label="${r.n}${lk?`, locked: ${lk}`:''}"><span class="dot"></span><span class="lbl">${lk?ic('lock'):''}${r.s}</span></button>`}).join('')}</div>
+ <div class="regl">${REG.map(r=>{const lk=regLock(r),n=LOCS.filter(l=>l.reg===r.id).length;return`<button class="card pad townb" data-a="reg" data-v="${r.id}">${ic('map')}<span><b>${r.n}</b><span class="soft">${lk?`${ic('lock')}${lk}`:`${n} places · from level ${r.lv}`}</span></span></button>`}).join('')}</div>
+ <p class="soft" style="margin-top:12px">${pick(FACT)} Each trip costs one adventure. Sleep (in the ⋯ menu) to start a new day.</p>`}
+function locLv(L){const z=ZN.find(q=>q.id===L.id),g=DUN.find(q=>q.id===L.id);if(z&&z.ml){const s=SUBZ[z.id]||[];return`Lv ${z.ml[0]}–${z.ml[1]+Math.max(0,...s.map(q=>q.lv||0))}`}if(z&&z.mob)return'Lv 8+';if(z&&z.post)return'Your level';if(z&&z.boss)return'Boss';if(g)return`Dungeon · lv ${g.lv}+`;return''}
+function regionH(id){const r=REG.find(q=>q.id===id);if(!r)return kingdomH();const lk=regLock(r),locs=LOCS.filter(l=>l.reg===r.id);
+ const back=`<button class="btn sm ghost" data-a="regback">← Kingdom map</button>`;
+ if(lk)return`<div class="ph"><div>${back}<h1 style="margin-top:4px">${r.n}</h1></div></div><div class="card pad"><span class="lock">${ic('lock')}${lk}</span><p style="margin-bottom:0">${r.d}</p>${r.need==='ferry'?'<p class="soft">Ferry tickets turn up on the Soggy Coast: on the beach, or in the lighthouse.</p>':''}</div>`;
+ return`<div class="ph"><div>${back}<h1 style="margin-top:4px">${r.n}</h1><span class="soft">${r.d}</span></div></div>
+ <div class="wmap rmap"><svg viewBox="0 0 400 300" class="wsvg" aria-hidden="true" preserveAspectRatio="xMidYMid slice">${sceneGen(r.biome,r.id.length*13).replace('<rect width="400" height="160"','<rect width="400" height="300"').replace('y="132" width="400" height="30"','y="200" width="400" height="100"')}${locs.map(l=>`<path d="M200 150L${l.x} ${l.y}" class="mroad"/>`).join('')}</svg>${locs.map(L=>{const l2=locLock(L);return`<button class="mk ${l2?'lk':''} mk-${L.k}" style="left:${L.x/4}%;top:${L.y/3}%" data-a="loc" data-v="${L.id}" aria-label="${L.n}${l2?`, locked: ${l2}`:''}"><span class="dot"></span><span class="lbl">${l2?ic('lock'):''}${L.s}</span></button>`}).join('')}</div>
+ <div class="list" style="margin-top:12px">${locs.map(L=>{const l2=locLock(L),z=ZN.find(q=>q.id===L.id),subs=z?(SUBZ[z.id]||[]):[],open=subs.filter(s=>!subLock(z,s)).length;
+  return`<button class="it townb loc-row" data-a="loc" data-v="${L.id}"><span><b>${L.n}</b><span class="soft">${l2?`${ic('lock')}${l2}`:`${locLv(L)}${subs.length?` · ${open}/${subs.length} areas open`:''}`}</span></span></button>`}).join('')}</div>`}
+function keysH(){const k=Object.keys(S.keys||{}).filter(x=>KEYS[x]);if(!k.length)return'';return`<div class="card pad" style="margin-top:14px"><h3 style="margin:0 0 6px">Keys and relics</h3><div class="chips">${k.map(x=>`<span title="${KEYS[x].d}">${KEYS[x].n}</span>`).join('')}</div></div>`}
 // ---------- endgame and roster views ----------
 function abyssCard(){const lock=S.lv<ABYLV&&!isMod,best=S.abyssBest||0,top=isMod?best+25:best+1;
  return`<div class="card pad abyss"><div class="ph" style="margin:0 0 6px"><div><h2>The Abyss</h2><span class="soft">Endless. Every tier hits harder, and every few tiers adds another curse.</span></div><span class="pill">${ic('gem')}Best: tier ${best}</span></div>
@@ -1661,7 +1999,7 @@ function navH(){if(!S)return'';const it=[['map','Map'],['story','Story',storyCou
 function dunBanner(){return S.dun&&!S.dun.dead&&!S.dun.done&&S.view!=='fight'?`<div class="notice">${ic('lock')}<span>You're partway through ${S.dun.id==='abyss'?'the Abyss (tier '+S.dun.tier+')':DUN.find(x=>x.id===S.dun.id).n}, room ${S.dun.room} of ${DROOMS}.</span><button class="btn pri sm" data-a="deeper">Continue</button><button class="btn sm" data-a="leave">Leave</button></div>`:''}
 function pointsBanner(){return S.sp||S.skp?`<div class="notice"><span>You have ${[S.sp&&`${S.sp} stat points`,S.skp&&`${S.skp} skill point${S.skp>1?'s':''}`].filter(Boolean).join(' and ')} to spend.</span>${S.sp&&S.view!=='hero'?'<button class="btn sm pri" data-a="view" data-v="hero">Spend stats</button>':''}${S.skp&&S.view!=='skills'?'<button class="btn sm pri" data-a="view" data-v="skills">Spend skills</button>':''}</div>`:''}
 
-function mapH(){const L=S.loc&&LOCS.find(x=>x.id===S.loc);return`${runBar()}${ascBanner()}${storyBanner()}${dunBanner()}${pointsBanner()}${L?locH(L):worldH()}`}
+function mapH(){const L=S.loc&&LOCS.find(x=>x.id===S.loc);return`${runBar()}${ascBanner()}${storyBanner()}${dunBanner()}${pointsBanner()}${L?locH(L):S.reg?regionH(S.reg):kingdomH()}`}
 
 function fightH(){const f=S.fight,d=D(),acts=SK[S.cls].filter(s=>s.t==='a'&&rk(s.id)),cons=Object.keys(CONS).filter(k=>S.cons[k]);
  const chips=[f.stun&&'Stunned',f.dot&&'Depreciating',f.weak&&'Weakened',f.shield&&`Soup Shield · ${f.shield}`,f.absorb&&`Shield · ${f.absorb}`,f.pois&&`Poisoned ×${f.pois}`,f.expose&&'Exposed',f.pep&&'Pep talk',f.mob&&`${f.mob.alive} of ${f.mob.n} standing`,f.ultra&&`Leaves in ${Math.max(0,6-f.round)} rounds`,...(f.dun&&S.dun&&S.dun.id==='abyss'?S.dun.cur.map(k=>`Curse: ${CURSE[k][0]}`):[])].filter(Boolean);
@@ -1759,14 +2097,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');
  if(a!=='reset')S.confirmReset=false;
  if(['sleep','view','reset'].includes(a)&&a!=='reset')menuOpen=false;
  const fi=id=>S.bag.findIndex(x=>x.id===id);
- if(a==='view'&&v==='map'&&S.view==='map')S.loc=null;
+ if(a==='view'&&v==='map'&&S.view==='map'){if(S.loc)S.loc=null;else S.reg=null}
  if(a==='view'&&v==='flea')setTimeout(fleaLoad,0);
  if(a==='view'){S.view=v;S.fight=null;openItem=null;S.log=[]}
  if(a==='tab'){const[k,val]=v.split(':');S[k]=val;openItem=null}
  if(a==='bagf'){S.view='bag';S.bagF=v}
  if(a==='exp'){openItem=openItem===v?null:v}
  if(a==='go'){S.log=[];const[z,sb]=v.split(':');adventure(z,sb||undefined)}
- if(a==='loc'){S.view='map';S.fight=null;S.loc=v;S.log=[];if(v==='arena')publishMe()}
+ if(a==='reg'){S.view='map';S.fight=null;S.loc=null;S.reg=v;S.log=[]}
+ if(a==='regback'){S.reg=null;S.loc=null}
+ if(a==='loc'){S.view='map';S.fight=null;S.loc=v;S.reg=regOf(v)||S.reg;S.log=[];if(v==='arena')publishMe()}
  if(a==='locback'){S.loc=null}
  if(a==='townpets'){S.view='hero';S.heroTab='pets'}
  if(a==='act'){const dd=b.closest('details');if(dd)dd.open=false;act(v)}
@@ -1822,7 +2162,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');
  if(a==='chatsend'){sendChat()}
  if(a==='crieredit'){crierEdit=!crierEdit}
  if(a==='crierpost'&&isMod&&DB){const t=clean(document.getElementById('crierin').value,400).trim();crierEdit=false;DB.doc('crier/board').set({msg:t,t:Date.now()}).then(()=>toast('<p>The Town Crier bellows your news to the whole Shire.</p>'),()=>toast('<p>The crier refused. Try again in a moment.</p>'))}
- if(a==='tab'&&v==='mapTab:arena'){S.view='map';S.fight=null;S.loc='arena';publishMe()}
+ if(a==='tab'&&v==='mapTab:arena'){S.view='map';S.fight=null;S.loc='arena';S.reg='village';publishMe()}
  if(a==='pvp')pvpStart(v);
  if(a==='share'){shareOpen=!shareOpen;addOpen=false;arenaMsg=''}
  if(a==='addcodeopen'){addOpen=!addOpen;shareOpen=false;arenaMsg=''}
@@ -1835,7 +2175,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');
  if(a==='tch'&&S.talk){const st=S.talk.s[S.talk.i];if(st&&st.c)S.talk.reply=st.c[+v][1]}
  if(a==='tnext'&&S.talk){const T=S.talk;if(T.reply)T.reply=null;T.i++;if(T.i>=T.s.length){T.i=T.s.length-1;T.end=finishTalk()||''}}
  if(a==='tclose'&&S.talk){S.view=['fight','nc','talk'].includes(S.talk.back)?'story':(S.talk.back||'story');S.talk=null}
- if(a==='goto'){S.view='map';S.fight=null;S.loc=LOCS.some(x=>x.id===v)?v:null}
+ if(a==='goto'){S.view='map';S.fight=null;S.loc=LOCS.some(x=>x.id===v)?v:null;S.reg=S.loc?regOf(S.loc):null}
  if(a==='abyss'){const sel=b.closest('.drow');enterAbyss(sel?+sel.querySelector('select').value:+v)}
  if(a==='craft'){const[id,k]=v.split(':');craft(id,k)}
  if(a==='bclaim')claimBounty(+v);
