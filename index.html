@@ -217,6 +217,10 @@ input[type=text]{min-height:48px;padding:8px 14px;border:1.5px solid var(--line)
 @media(prefers-reduced-motion:no-preference){.mk:not(.lk) .dot{animation:mkp 2.6s ease-in-out infinite}@keyframes mkp{50%{box-shadow:0 0 26px color-mix(in srgb,var(--blue) 70%,transparent)}}}
 @media(max-width:520px){.mk{transform:translate(-50%,-21px)}.mk .dot{width:38px;height:38px}.mk .lbl{font-size:13px;padding:0 6px}}
 .k-fire{fill:#ff7a3c;stroke:#ffcf6b;stroke-width:1}.it .drow{display:flex;gap:8px;margin-top:8px}.it .drow .num{max-width:150px}
+.socks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sock{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:3px 10px}.sock.empty{color:var(--soft);border-style:dashed}
+.grow{display:flex;gap:10px;align-items:center;width:100%;text-align:left}.grow>span>.soft{display:block}.grow.on{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 40%,transparent)}.gpanel{margin-bottom:14px;border-color:color-mix(in srgb,var(--blue) 50%,var(--line))}
+.enhb{font-weight:900;font-size:14px;border-radius:8px;padding:2px 8px;border:1px solid var(--line)}.enhb.e1{color:#f5b83d;border-color:#f5b83d55}.enhb.e2{color:#ff7a3c;border-color:#ff7a3c88;box-shadow:0 0 10px #ff7a3c55}.enhb.e3{color:#ff4d6d;border-color:#ff4d6d;box-shadow:0 0 14px #ff4d6d88}
+.eglow{text-shadow:0 0 10px currentColor}
 .codebox{display:grid;gap:8px;margin-top:6px}.codebox textarea{width:100%;font:13px/1.4 ui-monospace,Menlo,monospace;background:var(--sunk);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;word-break:break-all}.codebox .btn{justify-self:start}.arena-me{border-color:color-mix(in srgb,var(--blue) 40%,var(--line))}.mystery{width:56px;height:56px;border-radius:14px;background:var(--sunk);border:1px dashed var(--line);display:grid;place-items:center;font-family:Kalam,cursive;font-size:28px;color:var(--soft);flex:none}
 .btn.auto.on{background:var(--grn);border-color:var(--grn);color:#0b1a0f}.help p{margin:0 0 10px}.help ul{margin:0 0 10px;padding-left:20px}.help li{margin:4px 0}.help .dt td{vertical-align:top}.help .dt td:first-child{padding-right:12px}
 @media(prefers-reduced-motion:no-preference){.hit{animation:shake .3s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}}
@@ -246,8 +250,8 @@ input[type=text]{min-height:48px;padding:8px 14px;border:1.5px solid var(--line)
 <script>
 // Online mode: Supabase accounts, saves, arena, chat and crier, shaped like the capabilities the game already uses.
 (function(){
-const SB_URL='https://crtzczfsftlvwnwmzxba.supabase.co',SB_KEY='sb_publishable_9VDfrCvpjxOJYwSt2Z-74g_5jD3KeiQ',VERSION='1796347413';
-let sb=null,UID=null,EMAIL='';
+const SB_URL='https://crtzczfsftlvwnwmzxba.supabase.co',SB_KEY='sb_publishable_9VDfrCvpjxOJYwSt2Z-74g_5jD3KeiQ',VERSION='1796351907';
+let sb=null,UID=null,EMAIL='',REV=0;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function makeShim(){
@@ -259,8 +263,8 @@ function makeShim(){
    if(seg[0]==='arena')return{set:async d=>{const{error}=await sb.from('fighters').upsert({id:seg[1],user_id:UID,data:d,updated_at:new Date().toISOString()});if(error)throw fail(error)},delete:async()=>{await sb.from('fighters').delete().eq('id',seg[1])}};
    if(seg[0]==='crier')return{onSnapshot(next){const load=async()=>{const{data}=await sb.from('crier').select('msg,t').eq('id',1).maybeSingle();next(data?{exists:true,data:()=>data}:{exists:false,data:()=>undefined})};load();const ch=sb.channel('crier-feed').on('postgres_changes',{event:'*',schema:'public',table:'crier'},load).subscribe();return()=>sb.removeChannel(ch)},
     set:async d=>{const{error}=await sb.from('crier').upsert({id:1,msg:String(d.msg||'').slice(0,400),t:d.t||Date.now()});if(error)throw fail(error)}};
-   if(seg[0]==='data')return{get:async()=>{const{data}=await sb.from('saves').select('data,t').eq('user_id',UID).maybeSingle();return data?{exists:true,data:()=>({ros:data.data,t:+data.t})}:{exists:false,data:()=>undefined}},
-    set:async d=>{const{error}=await sb.from('saves').upsert({user_id:UID,data:d.ros,t:d.t,updated_at:new Date().toISOString()});if(error)throw{code:'unavailable',message:error.message}}};
+   if(seg[0]==='data')return{get:async()=>{const{data,error}=await sb.from('saves').select('data,t,rev').eq('user_id',UID).maybeSingle();if(error)throw{code:'unavailable',message:error.message};REV=data?+data.rev:0;return data?{exists:true,data:()=>({ros:data.data,t:+data.t})}:{exists:false,data:()=>undefined}},
+    set:async d=>{const{data,error}=await sb.rpc('save_put',{p_data:d.ros,p_t:d.t,p_rev:REV||null});if(error){if(/stale_save/.test(error.message||''))throw{code:'stale',message:'A newer save exists'};throw{code:'unavailable',message:error.message}}REV=+data}};
    throw new TypeError('unsupported path')}};
  const key=UID+'~'+Math.random().toString(36).slice(2,8);let state={},hs=[],cs=[],conn=false,peers=[];
  const lobby=sb.channel('lobby',{config:{presence:{key}}});
@@ -282,21 +286,34 @@ function makeShim(){
   chatSend:async o=>{const{error}=await sb.from('chat').insert({user_id:UID,name:String(o.name||'Someone').slice(0,24),cls:String(o.cls||'spoon').slice(0,12),lv:Math.max(1,o.lv|0),msg:String(o.msg).slice(0,140)});if(error)throw error}};
 }
 function boot(online){if(online)makeShim();const g=$('gate');if(g)g.remove();$('main').innerHTML='<p>Loading the peril…</p>';const s=document.createElement('script');s.src='game.js?v='+VERSION;document.body.appendChild(s)}
+const inpS='min-height:48px;padding:8px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:17px';
+function card(title,sub,inner){$('main').innerHTML=`<div id="gate" class="create" style="max-width:460px"><div style="text-align:center"><h1>${title}</h1><p class="soft" style="font-size:16px">${sub}</p></div>${inner}</div>`}
+function forgot(msg,ok){card('Forgot your password?','Enter your email and we will send you a link to set a new one.',`<form class="card pad" id="ff" style="display:grid;gap:12px" novalidate><label class="hand" for="fe" style="font-size:18px">Email</label><input id="fe" type="email" autocomplete="email" style="${inpS}">${msg?`<p class="${ok?'good':'dmg'}" style="margin:0">${esc(msg)}</p>`:''}<button class="btn pri" type="submit" id="fs">Send reset link</button><button class="btn" type="button" id="fb">Back to sign in</button><p class="soft" style="margin:0">No email? Ask the game owner. They can give you a temporary password.</p></form>`);
+ $('fb').onclick=()=>gate('');$('ff').onsubmit=async e=>{e.preventDefault();const em=$('fe').value.trim();if(!em){forgot('Enter your email.');return}$('fs').disabled=true;
+  try{const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});if(error)throw error;forgot('If that email has an account, a reset link is on its way. Check your inbox and spam folder.',true)}catch(err){forgot(/rate|limit/i.test(err.message||'')?'Too many reset emails right now. Try again in an hour, or ask the game owner for a temporary password.':/not authorized/i.test(err.message||'')?'Reset emails are not set up yet. Ask the game owner for a temporary password.':(err.message||'Something went wrong.'))}}}
+function newPw(why,msg,after){card('Set a new password',why,`<form class="card pad" id="nf" style="display:grid;gap:12px" novalidate><label class="hand" for="n1" style="font-size:18px">New password</label><input id="n1" type="password" autocomplete="new-password" style="${inpS}"><label class="hand" for="n2" style="font-size:18px">Type it again</label><input id="n2" type="password" autocomplete="new-password" style="${inpS}">${msg?`<p class="dmg" style="margin:0">${esc(msg)}</p>`:''}<button class="btn pri" type="submit" id="ns">Save new password</button></form>`);
+ $('nf').onsubmit=async e=>{e.preventDefault();const a=$('n1').value,b=$('n2').value;if(a.length<8){newPw(why,'Use at least 8 characters.',after);return}if(a!==b){newPw(why,'The two passwords do not match.',after);return}$('ns').disabled=true;
+  try{const{error}=await sb.auth.updateUser({password:a});if(error)throw error;try{await sb.rpc('clear_my_reset_flag')}catch(e){}after()}catch(err){newPw(why,err.message||'Something went wrong.',after)}}}
 function gate(msg,mode){mode=mode||'in';$('main').innerHTML=`<div id="gate" class="create" style="max-width:460px"><div style="text-align:center"><h1>Shire of Minor Peril</h1><p class="soft" style="font-size:16px">Sign in to save online, play on any device, and fight and chat with everyone.</p></div>
  <form class="card pad" id="gf" style="display:grid;gap:12px" novalidate><label class="hand" for="ge" style="font-size:18px">Email</label><input id="ge" type="email" autocomplete="email" required style="min-height:48px;padding:8px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:17px">
  <label class="hand" for="gp" style="font-size:18px">Password</label><input id="gp" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}" required minlength="6" style="min-height:48px;padding:8px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:17px">
  ${msg?`<p class="${/check|created/i.test(msg)?'good':'dmg'}" style="margin:0">${esc(msg)}</p>`:''}
  <button class="btn pri" type="submit" id="gs">${mode==='up'?'Create account':'Sign in'}</button>
- <button class="btn" type="button" id="gt">${mode==='up'?'I already have an account':'New here? Create an account'}</button></form>
+ ${mode==='in'?'<button class="btn ghost" type="button" id="gfp">Forgot password?</button>':''}<button class="btn" type="button" id="gt">${mode==='up'?'I already have an account':'New here? Create an account'}</button></form>
  <div style="text-align:center"><button class="btn ghost" type="button" id="go">Play offline instead</button><p class="soft">Offline progress stays on this device. You can sign in later.</p></div></div>`;
- $('gt').onclick=()=>gate('',mode==='up'?'in':'up');$('go').onclick=()=>boot(false);
+ $('gt').onclick=()=>gate('',mode==='up'?'in':'up');if($('gfp'))$('gfp').onclick=()=>forgot('');$('go').onclick=()=>boot(false);
  $('gf').onsubmit=async e=>{e.preventDefault();const em=$('ge').value.trim(),pw=$('gp').value;if(!em||pw.length<6){gate('Enter an email and a password of at least 6 characters.',mode);return}$('gs').disabled=true;$('gs').textContent='One moment…';
   try{if(mode==='up'){const{data,error}=await sb.auth.signUp({email:em,password:pw});if(error)throw error;if(data.session){start(data.session);return}gate('Account created. Check your email to confirm it, then sign in.','in')}
    else{const{data,error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error;start(data.session)}}catch(err){gate(err&&err.message?err.message:'Something went wrong. Try again.',mode)}}}
-function start(session){UID=session.user.id;EMAIL=session.user.email||'';boot(true)}
+let recovering=false;
+async function start(session){UID=session.user.id;EMAIL=session.user.email||'';if(recovering)return;
+ try{const{data}=await sb.from('pw_flags').select('user_id').eq('user_id',UID).maybeSingle();if(data){newPw('The game owner gave you a temporary password. Pick your own new password to keep playing.','',()=>boot(true));return}}catch(e){}
+ boot(true)}
 window.addEventListener('DOMContentLoaded',async()=>{if(!window.supabase){boot(false);return}
- sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
- try{const{data}=await sb.auth.getSession();if(data&&data.session){start(data.session);return}}catch(e){}gate('')});
+ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ if(/type=recovery/.test(location.hash))recovering=true;
+ sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'&&session){recovering=true;UID=session.user.id;EMAIL=session.user.email||'';history.replaceState(null,'',location.pathname);newPw('Pick a new password for '+esc(EMAIL)+'.','',()=>{recovering=false;start(session)})}});
+ try{const{data}=await sb.auth.getSession();if(recovering)return;if(data&&data.session){start(data.session);return}}catch(e){}if(!recovering)gate('')});
 })();
 </script>
 <script>try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}</script>
