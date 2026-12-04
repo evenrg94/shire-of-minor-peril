@@ -329,7 +329,9 @@ function hit(kind,mult,verb,o={}){const f=S.fight,d=D();
  L.push(`<p>${cr?pick(CRIT)+' ':''}You ${verb} it for <span class="dmg">${x}</span> damage.</p>`);
  if(d.ls){const h=Math.ceil(x*d.ls/100);heal(h,0);L.push(`<p class="soft">You steal ${h} HP.</p>`)}
  return x}
-function act(a){const f=S.fight;if(!f||f.over)return;const d=D(),c=CLS[S.cls];L=[];f.round++;
+// global difficulty: every monster (not PvP ghosts) gets HARD x health and attack. Raid bosses keep their shared health pool.
+let HARD=1.5;function harden(f){if(!f||f.h15||f.pvp||f.over)return;f.h15=1;f.atk=Math.round(f.atk*HARD);if(!f.raid){f.hp=Math.round(f.hp*HARD);f.max=Math.round(f.max*HARD)}if(f.mob){f.mob.per=Math.round(f.mob.per*HARD);f.mob.pa=Math.round(f.mob.pa*HARD)}}
+function act(a){const f=S.fight;if(!f||f.over)return;harden(f);const d=D(),c=CLS[S.cls];L=[];f.round++;
  if(a==='atk'){hit('melee',1,pick(c.v));if(f.hp>0&&Math.random()*100<d.dbl){L.push('<p class="good">Encore! You go again.</p>');hit('melee',1,pick(c.v))}}
  else if(CONS[a]){if(!S.cons[a]||cur('nopot')||f.pvp||hc('nopot'))return;S.cons[a]--;if(CONS[a].dmg){const x=Math.round((CONS[a].dmg+S.lv*6)*(R(85,115)/100));f.hp-=x;L.push(`<p>You throw a ${CONS[a].n}. It explodes for <span class="dmg">${x}</span> damage. Crumbs everywhere.</p>`)}else{consHeal(a);L.push(`<p>You consume ${CONS[a].n}. <span class="good">${CONS[a].d}</span></p>`)}}
  else if(a==='run'){if(bossy(f)){L.push('<p>You try to run. The boss steps on your cape. There is no running from this one.</p>')}else if(Math.random()<.4+d.st.sass*.01){f.over=true;f.fled=1;if(S.dun){S.dun=null;L.push('<p>You flee the dungeon entirely, screaming in a dignified fashion. Whatever was further in can stay there.</p>')}else L.push('<p>You run away, screaming in a dignified fashion.</p>');S.log=S.log.concat(L);return}else L.push('<p>You try to run. Your legs refuse on principle. They have seen what you do with them.</p>')}
@@ -952,6 +954,7 @@ function ascH(){ascInit(S);const A=S.asc,tab=S.ascTab||'ascend',rw=ascReward(),c
  return`<div class="ph"><h1>Ascension</h1>${seg}</div>${body}`}
 // ---------- what's new ----------
 const NEWS=[
+ {v:33,d:'Dec 4',t:'Monsters are 1.5x tougher',i:['Every monster in the Shire now has 1.5x health and hits 1.5x harder: zones, zone bosses, dungeons, the Abyss, the mob, Ultra Rare strangers and Grumblesnatch. Raid bosses hit 1.5x harder, but their shared health bar is unchanged.','Bring potions, upgrade your gear, and maybe do not fight the goats while Beaten Up.']},
  {v:32,d:'Dec 4',t:'Painted world',i:['Maps and fight scenes now look hand-painted: canvas and brush texture, softly irregular edges, and terrain lit from one side so it has relief.','Ground is full of painted detail: grass, wildflowers, pebbles, and ripples on the water. Skies have soft painted clouds, and sunbeams on the outdoor maps.','Characters and monsters are lit from above with a soft highlight and a subtle texture, so they look like painted figures standing in the scene.']},
  {v:31,d:'Dec 4',t:'Lighting, shading and painted gear',i:['Every character, monster, landmark and tree is now shaded with light and shadow, so they look rounded instead of flat.','Maps and fight scenes have atmosphere: glowing suns, moons and lamps, soft haze, a film-grain texture, darkened edges and smoother skies.','All gear has painted icons that match the item: ladles, baguettes, colanders, traffic cones, chainmail, grimoires, lanterns, rubber ducks and more. Each sits on a tile coloured by rarity, and Legendary, Set, Ultra Rare and Raid items glow. They show in your bag, on the gear screen, in the shops, the forge and the flea market.']},
  {v:30,d:'Dec 4',t:'Characters in full colour',i:['Every character and monster has been repainted: bold outlines, coloured bodies and their own colour schemes. Villagers now wear clothes and have faces.','The raid bosses and the dragon are newly hand-painted: a giant made of filed complaints, a furious soup pot with a cow leg sticking out, a visor-wearing sea serpent holding a red pen, and a proper winged dragon.','Fighters now stand in the scene with a shadow, instead of sitting in dark circles, and they breathe a little while they wait.']},
@@ -2691,6 +2694,7 @@ function mainH(){if(!S||creating)return createH();
  switch(S.view){case'story':return storyH();case'talk':if(S.talk)return talkH();break;case'chars':return charsH();case'help':return helpH();case'chat':return chatH();case'asc':return ascH();case'news':return newsH();case'lb':return lbH();case'flea':return fleaH();case'gems':return gemsH();case'forge':return forgeH();case'backup':return backupH();case'fight':return fightH();case'nc':return ncH();case'hero':return heroH();case'emporium':return emporiumH();case'raid':return raidH();case'skills':return skillsH();case'bag':return bagH();case'shop':return shopH();case'mod':if(isMod)return modH()}
  return mapH()}
 function render(){
+ if(S&&S.fight&&!S.fight.round)harden(S.fight);
  if(S&&!['fight','nc'].includes(S.view)&&S.log.length){toast(S.log.join(''));S.log=[]}
  const ae=document.activeElement,fk=ae&&ae.dataset&&ae.dataset.a&&ae!==document.body?[ae.dataset.a,ae.dataset.v]:null;
  const ci=document.getElementById('chatin'),cv=ci?ci.value:'',cf=ci&&document.activeElement===ci,fd=document.getElementById('feed'),atB=!fd||fd.scrollHeight-fd.scrollTop-fd.clientHeight<40;
