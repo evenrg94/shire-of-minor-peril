@@ -956,6 +956,7 @@ function ascH(){ascInit(S);const A=S.asc,tab=S.ascTab||'ascend',rw=ascReward(),c
  return`<div class="ph"><h1>Ascension</h1>${seg}</div>${body}`}
 // ---------- what's new ----------
 const NEWS=[
+ {v:35,d:'Dec 4',t:'Auto-adventure fix',i:['Fixed: Auto ×5, ×10 and Until stopped did nothing when your bag was full. They now keep going and new loot goes to Lost & Found (up to 100 items). They only stop when both are full.','When auto-adventure stops early (defeated, out of potions, everything full), a message now pops up telling you why.']},
  {v:34,d:'Dec 4',t:'The monsters are learning',i:['Monsters now learn from how the whole Shire fights them. If players beat a monster too easily, it evolves (up to ★★★): it learns to resist your favourite kind of attack (and becomes weak to another), and picks up tricks. If it starts winning too often, it backs off.','Evolved monsters use tricks: drinking potions, throwing sticky buns (you deal less damage), pocket sand (you might miss), smoke bombs, pot-lid shields, parry stances, rusty shivs (bleeding), munching your MP, slapping a potion out of your hand (you get it back), and flying into a rage. Every trick is announced a round ahead. Stun the monster to cancel it.','Monsters learn mid-fight too: use the same kind of attack three times in a row and it gets used to it. Mix it up! Move sets reshuffle every week.','Fair play: brand-new heroes and easy fights well below your level are never affected, and if a zone beats you twice in a row, its monsters hold back until you win.']},
  {v:33,d:'Dec 4',t:'Monsters are 1.5x tougher',i:['Every monster in the Shire now has 1.5x health and hits 1.5x harder: zones, zone bosses, dungeons, the Abyss, the mob, Ultra Rare strangers and Grumblesnatch. Raid bosses hit 1.5x harder, but their shared health bar is unchanged.','Bring potions, upgrade your gear, and maybe do not fight the goats while Beaten Up.']},
  {v:32,d:'Dec 4',t:'Painted world',i:['Maps and fight scenes now look hand-painted: canvas and brush texture, softly irregular edges, and terrain lit from one side so it has relief.','Ground is full of painted detail: grass, wildflowers, pebbles, and ripples on the water. Skies have soft painted clouds, and sunbeams on the outdoor maps.','Characters and monsters are lit from above with a soft highlight and a subtle texture, so they look like painted figures standing in the scene.']},
@@ -1001,7 +1002,7 @@ function newsH(){const seen=ROS.seenNews||0;ROS.seenNews=NEWSV;
 // ---------- auto-adventure ----------
 let RUN=null,runSum=null,runT=0;
 function runStart(z,n,sub){if(!S||!ZN.find(x=>x.id===z))return;RUN={z,sub:sub||'',left:n===0?999:n,total:n,fights:0,wins:0,xp:0,btn:S.btn,lv:S.lv,bag:new Set(S.bag.map(i=>i.id)),reason:''};runSum=null;clearInterval(runT);runT=setInterval(runTick,380);runTick()}
-function runStop(reason){if(!RUN)return;clearInterval(runT);const got=S.bag.filter(i=>!RUN.bag.has(i.id)).sort((a,b)=>RORD[a.r]-RORD[b.r]);
+function runStop(reason){if(!RUN)return;clearInterval(runT);if(reason&&!/^Finished/.test(reason))setTimeout(()=>toast(`<p><b>Auto-adventure stopped:</b> ${reason}.</p>`),50);const got=S.bag.filter(i=>!RUN.bag.has(i.id)).sort((a,b)=>RORD[a.r]-RORD[b.r]);
  runSum={reason:reason||RUN.reason||'Done',fights:RUN.fights,wins:RUN.wins,xp:RUN.xp,btn:S.btn-RUN.btn,lv:S.lv-RUN.lv,items:got.length,best:got.slice(0,3)};RUN=null;render()}
 function runTick(){if(!RUN||!S||!['fight','nc','map'].includes(S.view))return;const d=D();
  if(S.view==='fight'&&S.fight&&!S.fight.over)return;
@@ -1011,7 +1012,8 @@ function runTick(){if(!RUN||!S||!['fight','nc','map'].includes(S.view))return;co
  if(S.adv<=0&&!M('inf'))return runStop('Out of adventures. Time to sleep');
  if(S.hp<d.hp*.4){const k=['stew','soup'].find(k=>S.cons[k]);if(k&&!hc('nopot')){S.cons[k]--;consHeal(k);return}return runStop('HP is low and you have no potions')}
  if(S.mp<d.mp*.25&&S.cons.grog&&!hc('nopot')){S.cons.grog--;heal(0,CONS.grog.mp)}
- if(S.bag.length>=bagMax())return runStop('Your bag is full. Sell or salvage some loot (extra drops went to Lost & Found)');
+ if(S.bag.length>=bagMax()&&(S.mail||[]).length>=100)return runStop('Your bag and Lost & Found are both full. Sell or salvage some loot');
+ if(S.bag.length>=bagMax()&&!RUN.warned){RUN.warned=1;toast('<p>Your bag is full. Auto-adventure keeps going, and new loot goes to Lost &amp; Found (in the Bag, up to 100 items).</p>')}
  RUN.left--;S.log=[];adventure(RUN.z,RUN.sub);if(S.view==='fight')RUN.fights++;render()}
 function runBar(){if(RUN)return`<div class="runbar"><span><b>Auto-adventuring</b> in ${zoneName(RUN.z)}${RUN.sub&&subOf(RUN.z,RUN.sub)?' · '+subOf(RUN.z,RUN.sub).n:''} · ${RUN.total===0?'until stopped':`${RUN.left} left`} · ${RUN.wins} wins</span><button class="btn sm danger" data-a="runstop">Stop</button></div>`;
  if(runSum){const s=runSum;return`<div class="card pad runsum"><div class="skh"><b>Auto-adventure finished</b><button class="btn sm ghost" data-a="runclose">Close</button></div><p class="soft" style="margin:2px 0 8px">${s.reason}.</p>
