@@ -234,7 +234,10 @@ function gainXP(n){if(S.lv>=LVCAP){S.xp=0;return''}n=Math.round(n*(1+perk('xp')*
 
 // ---------- loot ----------
 function mk(it){if(!it.id)it.id=Math.random().toString(36).slice(2,10);if(it.sock==null&&it.slot)it.sock=sockRoll(it.r);if(!it.gems)it.gems=[];it.v=Math.round((4+it.ilvl*2)*{normal:1,magic:2.5,rare:5,set:8,unique:12,ultra:40,raid:30}[it.r]);return it}
-function rollR(mf){const u=1.5*(1+mf/250),s=3*(1+mf/250),r=9*(1+mf/150),m=30*(1+mf/100);let x=Math.random()*(u+s+r+m+55);
+// live drop-rate settings: admin Combat Lab knobs (server), else these defaults
+const KV=(k,d)=>{const v=typeof KN!=='undefined'?KN[k]:undefined,n=+v;return v!=null&&v!==''&&!isNaN(n)?n:d};
+const DCH=(pct,k)=>Math.min(1,Math.max(0,pct/100*(k?KV(k,100)/100:1)*KV('d_all',100)/100));
+function rollR(mf){const bu=KV('r_unique',1.5),bs=KV('r_set',3),br=KV('r_rare',9),bm=KV('r_magic',30),mm=mf/100,u=bu*(1+mm*KV('mf_unique',40)/100),s=bs*(1+mm*KV('mf_set',40)/100),r=br*(1+mm*KV('mf_rare',67)/100),m=bm*(1+mm*KV('mf_magic',100)/100);let x=Math.random()*(u+s+r+m+Math.max(0,98.5-bu-bs-br-bm));
  if((x-=u)<0)return'unique';if((x-=s)<0)return'set';if((x-=r)<0)return'rare';if((x-=m)<0)return'magic';return'normal'}
 function genItem(il,mf=0,rar,slot,all){rar=rar||rollR(mf);
  if(rar==='unique'){let p=UNQ.filter(u=>(all||(!u.dun&&u.lv<=il+3))&&(!slot||u.slot===slot));const near=p.filter(u=>u.lv>=il-12);if(near.length&&!all)p=near;if(p.length){const u=pick(p);return mk(scaleU({...u,r:'unique',ilvl:il,req:u.lv,mods:{...u.mods}},il,u.lv))}rar='rare'}
@@ -288,14 +291,14 @@ function nextRoom(){const r=S.dun;if(!r||r.dead||r.done)return;const ab=r.id==='
  Object.assign(f,{max:f.hp,z:'dun',dun:1,over:false,round:0,stun:0,dot:null,weak:0,shield:0,absorb:0});S.fight=f;S.view='fight';
  S.log=[`<p>${boss?'<b>The dungeon boss awakens!</b> ':''}${/^The /.test(f.n)?'':`A level ${f.lv} `}<b class="${boss?'r-unique':'r-magic'}">${f.n}</b>${/^The /.test(f.n)?` (level ${f.lv})`:''} blocks the way. <span class="soft">(It ${[...new Set([...f.aff.map(a=>AFD[a]),...(boss?['attacks twice','heals once','enrages at half health']:[])])].join(', ')}.)</span></p>`]}
 function dunLoot(f,d){if(S.dun.id==='abyss')return abyssLoot(f,d);const r=S.dun,df=DIFF[r.di],give=it=>L.push(addItem(it)?`<p>It drops ${nm(it)}! <span class="soft">${RL[it.r]} ${SLOTN[it.slot].toLowerCase()}</span>${upB(it)}</p>`:`<p class="soft">It drops ${nm(it)} but your bag is full.</p>`);
- if(f.boss){const n=3+r.di;for(let i=0;i<n;i++)give(genItem(f.lv,d.mf+300+df.mf));
+ if(f.boss){const n=Math.round(KV('d_dboss_n',3))+r.di;for(let i=0;i<n;i++)give(genItem(f.lv,d.mf+300+df.mf));
   const boost=1+r.di*.5;
-  if(Math.random()<.25*boost||M('mf')){const u=pick(UNQ.filter(x=>x.dun===r.id));give(mk({...u,r:'unique',ilvl:f.lv,req:u.lv,mods:{...u.mods},id:null}))}
-  if(Math.random()<.15*boost||M('mf')){const i=pick(SETS.deep.items);give(mk({...i,set:'deep',r:'set',ilvl:f.lv,req:i.lv,mods:{...i.mods}}))}
+  if(Math.random()<DCH(KV('d_dun_leg',25)*boost)||M('mf')){const u=pick(UNQ.filter(x=>x.dun===r.id));give(mk({...u,r:'unique',ilvl:f.lv,req:u.lv,mods:{...u.mods},id:null}))}
+  if(Math.random()<DCH(KV('d_dun_set',15)*boost)||M('mf')){const i=pick(SETS.deep.items);give(mk({...i,set:'deep',r:'set',ilvl:f.lv,req:i.lv,mods:{...i.mods}}))}
   const k=r.id+':'+r.di;S.clears[k]=(S.clears[k]||0)+1;r.done=1;
   L.push(`<p class="r-unique"><b>Dungeon cleared on ${df.n}!</b> ${r.di<2&&S.clears[k]===1?`${DIFF[r.di+1].n} difficulty is now open.`:''}</p>`)}
- else if(Math.random()<.6)give(genItem(f.lv,d.mf+150+df.mf));
- if(Math.random()<.35){S.cons.stew=(S.cons.stew||0)+1;L.push('<p>It drops a Hearty Stew.</p>')}}
+ else if(Math.random()<DCH(KV('d_dun',60)))give(genItem(f.lv,d.mf+150+df.mf));
+ if(Math.random()<DCH(KV('d_dun_stew',35))){S.cons.stew=(S.cons.stew||0)+1;L.push('<p>It drops a Hearty Stew.</p>')}}
 function allItems(){const o=[];for(const sl in BASES)for(const b of BASES[sl])o.push(mk({slot:sl,base:b[0],name:b[0],r:'normal',ilvl:b[1],req:b[1],mods:{},...(sl==='weapon'?{min:b[2][0],max:b[2][1]}:b[2]?{armor:b[2]}:{})}));
  for(const k in SETS)for(const i of SETS[k].items)o.push(mk({...i,set:k,r:'set',ilvl:i.lv,req:i.lv,mods:{...i.mods}}));
  for(const u of UNQ)o.push(mk({...u,r:'unique',ilvl:u.lv,req:u.lv,mods:{...u.mods}}));return o}
@@ -372,10 +375,10 @@ function win(){if(S.fight.pvp)return pvpEnd(true);if(S.fight.raid){raidEnd(0);S.
  L.push(`<p>${fill(pick(KILL),{n:f.n})}</p><p class="good">You gain ${f.xp} XP and ${b} buttons.</p>`);
  storyKill(f);bountyKill(f);if(f.mob||f.marge)mobWin(f,d);zoneWin(f);if(f.ultra)ultraWin(f);
  if(f.dun){dunLoot(f,d)}else{
- const drops=f.mob||f.ultra||f.marge?0:f.boss?3:f.elite?(Math.random()<.8?1:0)+(Math.random()<.3?1:0):(Math.random()<.35?1:0);
+ const drops=f.mob||f.ultra||f.marge?0:f.boss?Math.round(KV('d_boss_n',3)):f.elite?(Math.random()<DCH(KV('d_elite',80))?1:0)+(Math.random()<DCH(KV('d_elite2',30))?1:0):(Math.random()<DCH(KV('d_zone',35))?1:0);
  for(let i=0;i<drops;i++){const it=f.boss&&i===0&&!S.won?mk({...UNQ[5],r:'unique',ilvl:10,req:9,mods:{...UNQ[5].mods}}):genItem(f.lv,d.mf+(f.elite?100:0)+(f.boss?200:0)+(f.mfb||0));
   L.push(addItem(it)?`<p>It drops ${nm(it)}! <span class="soft">${RL[it.r]} ${SLOTN[it.slot].toLowerCase()}</span>${upB(it)}</p>`:`<p class="soft">It drops ${nm(it)} but your bag is full.</p>`)}
- if(Math.random()<.2){const k=f.lv>=6?'stew':pick(['soup','grog']);S.cons[k]=(S.cons[k]||0)+1;L.push(`<p>It drops ${CONS[k].n}.</p>`)}
+ if(Math.random()<DCH(KV('d_potion',20))){const k=f.lv>=6?'stew':pick(['soup','grog']);S.cons[k]=(S.cons[k]||0)+1;L.push(`<p>It drops ${CONS[k].n}.</p>`)}
  }
  gemDrop(f);
  if(f.key&&Math.random()<f.key){S.key=true;L.push('<p class="r-unique"><b>It drops a Key Made of Spite! The Lair is open.</b></p>')}
@@ -585,12 +588,12 @@ function enterAbyss(t){S.log=[];if(S.hp<=0){S.view='map';S.log=['<p>You are Beat
 function abyssMod(f,r){const t=r.tier;f.hp=Math.round(f.hp*(1+t*.08)*(cur('thick')?1.5:1));f.atk=Math.round(f.atk*(1+t*.05)*(cur('brutal')?1.4:1));
  if(cur('swarm')){const p=Object.keys(AFN).filter(a=>!f.aff.includes(a));if(p.length){const a=pick(p);f.aff=[...f.aff,a];if(!f.boss)f.n=AFN[a]+' '+f.n}}}
 function abyssLoot(f,d){const r=S.dun,t=r.tier,il=Math.min(60,16+t*2),give=it=>L.push(addItem(it)?`<p>It drops ${nm(it)}! <span class="soft">${RL[it.r]} ${SLOTN[it.slot].toLowerCase()}</span>${upB(it)}</p>`:`<p class="soft">It drops ${nm(it)} but your bag is full.</p>`);
- if(f.boss){const n=3+Math.floor(t/4);for(let i=0;i<n;i++)give(genItem(il,d.mf+300+t*20));
-  if(Math.random()<.2+t*.02||M('mf')){const u=pick(UNQ);give(mk({...u,r:'unique',ilvl:il,req:u.lv,mods:{...u.mods}}))}
+ if(f.boss){const n=Math.round(KV('d_dboss_n',3))+Math.floor(t/4);for(let i=0;i<n;i++)give(genItem(il,d.mf+300+t*20));
+  if(Math.random()<DCH(KV('d_aby_leg',20)+t*2)||M('mf')){const u=pick(UNQ);give(mk({...u,r:'unique',ilvl:il,req:u.lv,mods:{...u.mods}}))}
   const sg=2+t;S.sig=(S.sig||0)+sg;const nb=t>(S.abyssBest||0);S.abyssBest=Math.max(S.abyssBest||0,t);r.done=1;L.push(abyssMilestone(t));
   L.push(`<p class="r-unique"><b>Abyss tier ${t} cleared!</b>${nb?' New personal best!':''} +${sg} Abyss Sigils. Tier ${t+1} is open.</p>`)}
- else if(Math.random()<.65)give(genItem(il,d.mf+150+t*10));
- if(Math.random()<.3){S.cons.stew=(S.cons.stew||0)+1;L.push('<p>It drops a Hearty Stew.</p>')}}
+ else if(Math.random()<DCH(KV('d_aby',65)))give(genItem(il,d.mf+150+t*10));
+ if(Math.random()<DCH(KV('d_dun_stew',35)*.86)){S.cons.stew=(S.cons.stew||0)+1;L.push('<p>It drops a Hearty Stew.</p>')}}
 function dunTitle(){const r=S.dun;if(!r)return'';return r.id==='abyss'?`The Abyss · tier ${r.tier}`:`${DUN.find(x=>x.id===r.id).n} · ${DIFF[r.di].n}`}
 // crafting
 const CRAFT={reroll:[5,'Reroll properties'],one:[8,'Reroll one property'],up:[10,'Upgrade rarity'],sock:[15,'Add a socket'],anc:[25,'Make Ancient']};
@@ -665,9 +668,9 @@ function petAct(d){const p=curPet(),f=S.fight;if(!p||!f||f.over||f.hp<=0)return;
  if(f.pois&&f.hp>0){const x=Math.max(1,Math.round(f.pois*(1+p.lv*.5+S.lv*.3)));f.hp-=x;L.push(`<p class="pet soft">Poison eats away <span class="dmg">${x}</span>.</p>`)}}
 function petXP(n){const p=curPet();if(!p||p.lv>=PMAX)return'';p.xp+=Math.ceil(n*.5*(1+perk('pet')*.05));let o='';while(p.lv<PMAX&&p.xp>=petNeed(p.lv)){p.xp-=petNeed(p.lv);p.lv++;o+=`<p class="good">${esc(p.name)} grew to level ${p.lv}! ${pick(['It looks bigger and hungrier.','It ate something to celebrate. You don\'t know what.','It is so proud. It brought you a severed thing.'])}</p>`}return o}
 function petDrops(f){const g=k=>{const p=givePet(k);if(p)L.push(`<p class="r-unique"><b>A rare pet appears: ${PETS[k].n}!</b> It follows you home. You don't get a say. Find it in Hero → Pets.</p>`)};
- const mf=M('mf');if(f.elite&&!f.dun&&baseName(f)==='Goose with Opinions'&&(Math.random()<.1||mf))g('gos');
- if(f.dboss&&S.dun&&S.dun.id==='abyss'&&(Math.random()<.1||mf))g('mimic');
- if(f.dboss&&S.dun&&S.dun.id==='pantry'&&(Math.random()<.2||mf))g('broth');
+ const mf=M('mf');if(f.elite&&!f.dun&&baseName(f)==='Goose with Opinions'&&(Math.random()<.1*KV('d_pets',100)/100||mf))g('gos');
+ if(f.dboss&&S.dun&&S.dun.id==='abyss'&&(Math.random()<.1*KV('d_pets',100)/100||mf))g('mimic');
+ if(f.dboss&&S.dun&&S.dun.id==='pantry'&&(Math.random()<.2*KV('d_pets',100)/100||mf))g('broth');
  const p=curPet();if(p&&p.k==='mimic'&&Math.random()<.2){const it=genItem(Math.max(1,f.lv),D().mf+100);if(addItem(it))L.push(`<p class="pet">${esc(p.name)} coughs up ${nm(it)}. It's only slightly damp.</p>`)}}
 function petsH(){const p=curPet(),own=S.pets||[],ownK=new Set(own.map(x=>x.k)),free=!own.length;
  const card=p?(()=>{const P=PETS[p.k],pas=P.pas(p.lv);return`<div class="card pad heroc" style="margin-bottom:16px"><div class="port">${spr(P.sp,100)}</div><div><h2>${esc(p.name)}</h2><div class="soft">Level ${p.lv} ${P.n} · ${P.role}</div>
@@ -1108,7 +1111,7 @@ function gemMods(it){const m={};if(!it||!it.gems)return m;const add=o=>{for(cons
 function riteOf(it){if(!it||!it.gems||!it.gems.length)return null;const have=it.gems.map(k=>(gp(k)||{}).t).sort().join();
  return RITES.find(r=>(!r.s||r.s===it.slot)&&r.g.slice().sort().join()===have)||null}
 function gemDrop(f){if(!S.gems)S.gems={};const ab=S.dun&&S.dun.id==='abyss';
- const ch=bossy(f)?1:ab?.45:f.dun?.25:f.elite?.3:.07;if(Math.random()>=ch)return;
+ const ch=bossy(f)?1:(ab?.45:f.dun?.25:f.elite?.3:.07)*KV('d_gems',100)/100;if(Math.random()>=Math.min(1,ch))return;
  const lv=f.lv||S.lv,top=lv<6?1:lv<12?2:lv<20?3:4,lo=lv<12?0:lv<20?1:2;let i=R(lo,top);if(ab||f.boss)i=Math.min(4,i+1);if(Math.random()<.6)i=Math.max(0,i-1);
  const k=gk(pick(Object.keys(GEMS)),i);S.gems[k]=(S.gems[k]||0)+1;L.push(`<p>${gdot(k)} It drops a <b>${gname(k)}</b>.</p>`)}
 const gemCount=()=>Object.values(S.gems||{}).reduce((a,b)=>a+b,0);
@@ -1478,12 +1481,12 @@ const unqPiece=n=>{const u=UNQ.find(x=>x.name===n);return mk({...u,r:'unique',il
 function mobWin(f,d){const m=S.mob,y=story(),c=y.cnt,s0=mobStage(),inc=(k,n)=>c[k]=(c[k]||0)+n;
  if(f.marge){m.k=0;m.cyc++;inc('marge',1);const tk=40+m.cyc*5;m.tok+=tk;const th=R(1,2);S.thim=(S.thim||0)+th;
   L.push(`<p class="r-unique"><b>Big Marge is defeated!</b> The Grievance Committee is adjourned. The mob disperses, muttering. Within the hour, a new mob forms. There is always another mob.</p><p class="r-set">+${tk} Grievance Tokens · +${th} Cousin Thimble${th>1?'s':''} (glue 10 into a Mr. Knickknack at the Emporium)</p>`);
-  giveL(setPiece('rabble'));if(Math.random()<.35||M('mf'))giveL(unqPiece('Union Card of the Eternal Strike'));if(Math.random()<.2||M('mf'))giveL(unqPiece("Big Marge's Gavel"));
+  giveL(setPiece('rabble'));if(Math.random()<DCH(KV('d_marge_union',35))||M('mf'))giveL(unqPiece('Union Card of the Eternal Strike'));if(Math.random()<DCH(KV('d_marge_gavel',20))||M('mf'))giveL(unqPiece("Big Marge's Gavel"));
   for(let i=0;i<3;i++)giveL(genItem(f.lv,d.mf+300));storyCheck();return}
  const mb=f.mob;m.k+=mb.n;inc('mobk',mb.n);inc('mobf',1);inc('m:'+mb.m,mb.n);for(let i=0;i<mb.n;i++)collectFor(mb.m);
  const sz=subOf('mob',f.sub),tk=Math.round(R(mb.n,mb.n*2)*(sz&&sz.tok||1)*(f.elite?1.5:1));m.tok+=tk;
  L.push(`<p class="r-set">+${tk} Grievance Tokens <span class="soft">· Unrest ${m.k}${s0<3?' / '+MOBT[s0]:''}</span></p>`);
- const n=(Math.random()<.5?1:0)+(mb.n>=6&&Math.random()<.4?1:0)+(f.elite&&Math.random()<.6?1:0);
+ const n=(Math.random()<DCH(KV('d_mob',50))?1:0)+(mb.n>=6&&Math.random()<DCH(KV('d_mob_big',40))?1:0)+(f.elite&&Math.random()<DCH(60)?1:0);
  for(let i=0;i<n;i++)giveL(genItem(f.lv,d.mf+(f.elite?100:0)+(f.mfb||0)));
  if(Math.random()<.035+(f.elite?.04:0)||M('mf'))giveL(setPiece('rabble'));
  if(Math.random()<.15){S.cons.fund=(S.cons.fund||0)+1;L.push(`<p>Someone drops a ${CONS.fund.n}.</p>`)}
@@ -1536,7 +1539,7 @@ const MFL=({'Mr. Knickknack':'A knickknack of great distinction. Mr. Knickknack\
 function mkUltra(u,il){const k=u.fixed?1:Math.max(.6,.5+il/20),sc=v=>Math.round(v*k),mods={};for(const x in u.mods)mods[x]=x==='bag'?u.mods[x]:sc(u.mods[x]);
  const it={slot:u.slot,base:u.base,name:u.name,r:'ultra',ilvl:Math.max(1,il),req:u.fixed?1:Math.min(LVCAP,Math.max(1,il-3)),mods};if(u.min){it.min=sc(u.min);it.max=sc(u.max)}if(u.armor)it.armor=sc(u.armor);
  S.found=S.found||{};S.found[u.name]=1;return mk(it)}
-const ultraRoll=()=>(S.lv>=2||isMod)&&Math.random()<(M('mf')?.25:1/600);
+const ultraRoll=()=>(S.lv>=2||isMod)&&Math.random()<(M('mf')?.25:1/Math.max(1,KV('d_ultra_1in',600)));
 function ultraFight(id,sz){const z=ZN.find(x=>x.id===id)||{},ml=Math.max(S.lv,(z.ml?R(...z.ml):S.lv)+(sz?sz.lv||0:0)),y=story();y.cnt.ultra=(y.cnt.ultra||0)+1;
  const f={n:'Suspiciously Well-Dressed Stranger',sp:'stranger',lv:ml,hp:Math.round((12+ml*8)*1.6*MS(ml)),atk:Math.round((2+ml*1.4)*.8*MA(ml)),xp:Math.round((6+ml*4)*5),b:[ml*10,ml*20],ultra:1,elite:1};
  Object.assign(f,{max:f.hp,z:id,over:false,round:0,stun:0,dot:null,weak:0,shield:0,absorb:0});S.fight=f;S.view='fight';
@@ -2181,7 +2184,7 @@ async function raidLoad(force){if(!raidOn()){RD.loaded=Date.now();return}if(RD.b
  RD.busy=false;RD.loaded=Date.now();if(S&&(S.view==='raid'||S.view==='map'))render()}
 function raidLoot(c){// c: {dmg,rank,n,boss,gen}
  const lv=Math.max(RAIDLV,S.lv),b=RAIDB[c.boss%RAIDB.length]||RAIDB[0],top3=c.rank<=3,out=[],give=it=>{out.push(addItem(it)?nm(it):`${nm(it)} (sent to Lost & Found)`);setTimeout(()=>powerUp(it,0,'Raid gear!'),300)};
- give(raidPiece(lv));if(top3||Math.random()<.2||M('mf'))give(raidWeapon(lv));if(c.rank===1)give(raidPiece(lv));
+ give(raidPiece(lv));if(top3||Math.random()<KV('d_raid_wpn',20)/100||M('mf'))give(raidWeapon(lv));if(c.rank===1)give(raidPiece(lv));
  const btn=Math.round(lv*150*(top3?2:1)*(1+(c.gen-1)*.1)),sig=top3?5:3;S.btn+=btn;S.sig=(S.sig||0)+sig;cntInc('raids',1);
  S.raidLog=[`<b>${b.n}</b> (generation ${c.gen}) is down! You placed #${c.rank} of ${c.n} with ${(+c.dmg).toLocaleString()} damage.`,`You get ${out.join(', ')}, ${btn.toLocaleString()} buttons and ${sig} sigils.`];
  toast(`<p class="r-raid"><b>Raid victory!</b></p><p>${S.raidLog.join(' ')}</p>`)}
