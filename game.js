@@ -375,8 +375,8 @@ function win(){if(S.fight.pvp)return pvpEnd(true);if(S.fight.raid){raidEnd(0);S.
  L.push(`<p>${fill(pick(KILL),{n:f.n})}</p><p class="good">You gain ${f.xp} XP and ${b} buttons.</p>`);
  storyKill(f);bountyKill(f);if(f.mob||f.marge)mobWin(f,d);zoneWin(f);if(f.ultra)ultraWin(f);
  if(f.dun){dunLoot(f,d)}else{
- const drops=f.mob||f.ultra||f.marge?0:f.boss?Math.round(KV('d_boss_n',3)):f.elite?(Math.random()<DCH(KV('d_elite',80))?1:0)+(Math.random()<DCH(KV('d_elite2',30))?1:0):(Math.random()<DCH(KV('d_zone',35))?1:0);
- for(let i=0;i<drops;i++){const it=f.boss&&i===0&&!S.won?mk({...UNQ[5],r:'unique',ilvl:10,req:9,mods:{...UNQ[5].mods}}):genItem(f.lv,d.mf+(f.elite?100:0)+(f.boss?200:0)+(f.mfb||0));
+ const drops=f.mob||f.ultra||f.marge?0:f.boss?Math.round(KV('d_boss_n',3)):f.elite?(Math.random()<DCH(KV('d_elite',80))?1:0)+(Math.random()<DCH(KV('d_elite2',30))?1:0):(Math.random()<DCH(f.z==='hoard'?KV('d_hoard',50):KV('d_zone',35))?1:0);
+ for(let i=0;i<drops;i++){const it=f.boss&&i===0&&!S.won?mk({...UNQ[5],r:'unique',ilvl:10,req:9,mods:{...UNQ[5].mods}}):(f.z==='hoard'&&typeof hoardItem==='function'?hoardItem:genItem)(f.lv,d.mf+(f.elite?100:0)+(f.boss?200:0)+(f.mfb||0));
   L.push(addItem(it)?`<p>It drops ${nm(it)}! <span class="soft">${RL[it.r]} ${SLOTN[it.slot].toLowerCase()}</span>${upB(it)}</p>`:`<p class="soft">It drops ${nm(it)} but your bag is full.</p>`)}
  if(Math.random()<DCH(KV('d_potion',20))){const k=f.lv>=6?'stew':pick(['soup','grog']);S.cons[k]=(S.cons[k]||0)+1;L.push(`<p>It drops ${CONS[k].n}.</p>`)}
  }
@@ -959,6 +959,7 @@ function ascH(){ascInit(S);const A=S.asc,tab=S.ascTab||'ascend',rw=ascReward(),c
  return`<div class="ph"><h1>Ascension</h1>${seg}</div>${body}`}
 // ---------- what's new ----------
 const NEWS=[
+ {v:41,d:'Dec 5',t:'The Magpie Hoard',i:['New in the Underneath: the Magpie Hoard (level 24+), where the magpies keep everything shiny the Shire ever lost. Monsters here drop items more often (50%), and three quarters of the loot is rings, necklaces and earrings.','Two areas: the Magpie Nests, and the Glitter Pile (harder, +80% magic find, monsters around level 30–34 that can drop the endgame Legendary jewelry).','New jewelry set found only here: The Magpie\'s Finery (necklace, earring and two rings), with magic find, crit and damage bonuses. Plus three new Legendaries only found here: The Magpie King\'s Monocle, Ring of Someone Else\'s Wedding, and the Choker of Every Lost Button.']},
  {v:40,d:'Dec 5',t:'Auto-delve',i:['Dungeons now have Auto ×5, ×10 and Until stopped. Pick a difficulty and your hero clears room after room, boss included, then starts the next run.','The Abyss has Auto ×5 and Until stopped for the tier you pick, plus Push deeper: each clear takes you one tier further down until something stops you.','Between rooms your hero drinks a potion if HP drops below 45%, and tops up before starting a new run, since HP does not refill inside a dungeon. Runs stop if you are defeated, run out of potions, or your bag and Lost & Found are both full.']},
  {v:39,d:'Dec 5',t:'Behind the scenes',i:['The Shire now keeps a record of what drops and where, so the loot can be tuned (and magic find checked) using real numbers.']},
  {v:38,d:'Dec 4',t:'Set viewer',i:['Tap View full set on any set item to open the whole set: a picture and stats for every piece, which ones you are wearing or carrying, where the set drops, and each bonus tier with how many more pieces you need.']},
@@ -1931,6 +1932,12 @@ Z('deepdark','The Very Deep Dark',26,[26,30],'cave','Below everything, where the
   {id:'below',n:'Below the Edge',d:'Nothing to see. Plenty to hear. All of it hungry.',lv:3,mf:100,ch:.25,tag:'Hardest · best loot'}],
  [nc('A Voice in the Dark','A voice whispers your name. Your full name. Your middle name too.',['Answer it',{xp:500,hp:-40,t:'It tells you a secret. It costs you some HP. Worth it.'}],['Run',{hp:50,t:'You run. Sensible. You live a little longer.'}])]);
 
+Z('hoard','The Magpie Hoard',24,[26,30],'cave','A cavern where the Shire\'s magpies have stashed every shiny thing anyone ever lost: rings, earrings, lockets, three wedding bands and one very confused tiara. The magpies would like you to leave. The jewelry would like to be worn.',
+ [['Thieving Magpie','bird',1,1.1,'double'],['Hoard Goblin','goblin',1.15,1.1],['Jewelry Box Mimic','p_mimic',1.3,1.15,'drain'],['Crow of Ill Repute','bird',1.05,1.2],['Glitter Golem','golem',1.4,1]],
+ [{id:'nests',n:'The Magpie Nests',d:'Twigs, string and about four hundred earrings. Every nest has a magpie in it, and every magpie has opinions.',lv:0,tag:'Mostly jewelry'},
+  {id:'pile',n:'The Glitter Pile',d:'The heart of the hoard: a hill of rings, lockets and chains. Something enormous is sleeping under it, and it is wearing all of it.',lv:4,mf:80,ch:.25,tag:'Hardest · endgame jewelry'}],
+ [nc('A Magpie Offers a Trade','A magpie lands on your shoulder, drops a ring in your hand, and points at your buttons.',['Trade 500 buttons',{cost:500,xp:300,t:'It takes the buttons and flaps off. The ring was a curtain ring. Classic magpie.'}],['Keep your buttons',{xp:120,t:'The magpie takes the ring back and sulks. You feel richer, somehow.'}])]);
+
 // ---------- The Grim Badlands ----------
 Z('ruins','The Ruins of the First Tax Office',20,[20,24],'bad','The first tax office in the Shire, abandoned when it taxed itself out of existence. The forms are still filing themselves.',
  [['Ancient Auditor','goblin',1.1,1.1,'steal'],['Paperwork Wraith','paper',1,1.2,'drain'],['Tax Golem','golem',1.5,1,'tank']],
@@ -1965,7 +1972,7 @@ const REG=[
  {id:'isle',n:'The Isle of Feuds',s:'Isle',biome:'isle',lv:16,x:345,y:355,need:'ferry',d:'An island where the druids and the rugby club have feuded for 300 years. Also, a volcano. Needs a ferry ticket.',
   locs:[['druids',115,210],['rugby',300,215],['battle',205,190],['volcano',210,108]]},
  {id:'under',n:'The Underneath',s:'Underneath',biome:'sewer',lv:8,x:225,y:390,d:'Beneath the Shire: sewers, the mob, the Bottomless Pantry, the Abyss, and a dark so deep it has its own weather.',
-  locs:[['sewer',80,112],['mob',230,115],['pantry',345,168],['fungus',135,212],['abyss',258,242],['deepdark',55,272]]},
+  locs:[['sewer',80,112],['mob',230,115],['pantry',345,168],['fungus',135,212],['abyss',258,242],['deepdark',55,272],['hoard',352,270]]},
  {id:'bad',n:'The Grim Badlands',s:'Badlands',biome:'bad',lv:9,x:62,y:72,d:'North-west of everything good. Grumblesnatch\'s lair, the Endless Queue, and a tower full of questions.',
   locs:[['lair',80,232],['queue',215,242],['ruins',330,185],['wastes',110,132],['tower',245,122]]}];
 const LOCMETA={town:['Pumpernickel Village','Village Square','town'],camp:['The Campground','Campground','camp'],arena:['The Arena','Arena','arena'],abyss:['The Abyss','Abyss','abyss'],socks:['The Sock Catacombs','Catacombs','dun'],vault:['The Audit Vaults','Vaults','dun'],pantry:['The Bottomless Pantry','Pantry','dun']};
@@ -2236,6 +2243,23 @@ function raidH(){if(raidOn()&&Date.now()-RD.loaded>15000)setTimeout(()=>raidLoad
  <h3 class="sh" style="margin:18px 0 8px">Raid loot · at your level</h3><div class="rlootl">${loot}</div>
  <div class="card pad" style="margin-top:10px"><b class="r-raid">${SETS.raid.n}</b> set bonus<br>${Object.entries(SETS.raid.bon).map(([n,b])=>`<span class="soft">${n} pieces: ${Object.entries(b).map(([k,v])=>fm(k,v)).join(', ')}</span>`).join('<br>')}</div>`}
 function raidAct(a){if(a==='raidgo')raidGo();if(a==='raidref'){RD.err='';raidLoad(true)}}
+// ---------- The Magpie Hoard: a jewelry farm in the Underneath ----------
+SETS.magpie={dun:'hoard',n:"The Magpie's Finery",items:[
+ {slot:'neck',base:'Necklace',name:'Necklace of Borrowed Things',lv:24,mods:{all:7,mf:30,crit:5}},
+ {slot:'ear',base:'Earring',name:'Earring That Was Definitely Yours',lv:24,mods:{sass:12,dodge:6,gf:30}},
+ {slot:'ring',base:'Ring',name:'Ring of Finders Keepers',lv:24,mods:{mf:35,brawn:8,ls:3}},
+ {slot:'ring',base:'Band',name:'Band of Shiny Distraction',lv:24,mods:{weird:10,spellP:12,dbl:4}}],
+ bon:{2:{mf:40,gf:40},3:{crit:8,all:8},4:{dmgP:20,spellP:20,dbl:8,mf:40}}};
+UNQ.push(
+ {name:"The Magpie King's Monocle",slot:'ear',base:'Monocle',lv:28,dun:'hoard',mods:{crit:14,mf:60,sass:14,dodge:6}},
+ {name:"Ring of Someone Else's Wedding",slot:'ring',base:'Ring',lv:29,dun:'hoard',mods:{all:12,hpP:12,ls:5}},
+ {name:'Choker of Every Lost Button',slot:'neck',base:'Choker',lv:31,dun:'hoard',mods:{gf:120,mf:50,dmgP:18,crit:8}});
+const HOARDJ=['neck','ear','ring','ring'];
+// what a monster in the hoard drops: mostly jewelry, with its own set and Legendaries
+function hoardItem(il,mf){const rar=rollR(mf),jewel=Math.random()<KV('d_hoard_jewel',75)/100,slot=jewel?pick(HOARDJ):null;
+ if(rar==='set'&&jewel){const ps=SETS.magpie.items.filter(i=>i.slot===slot);const i=pick(ps.length?ps:SETS.magpie.items);return mk(scaleU({...i,set:'magpie',r:'set',ilvl:il,req:Math.min(LVCAP,i.lv),mods:{...i.mods}},il,i.lv))}
+ if(rar==='unique'&&jewel&&Math.random()<.5){const ps=UNQ.filter(u=>u.dun==='hoard'&&u.lv<=il+3);if(ps.length){const u=pick(ps);return mk(scaleU({...u,r:'unique',ilvl:il,req:u.lv,mods:{...u.mods}},il,u.lv))}}
+ return genItem(il,mf,rar,slot||undefined)}
 // ---------- Monster Intelligence: combat logging, shared learning, evolving move sets ----------
 // Knobs come from the server (admin Combat Lab) when online, these are the defaults.
 const KN={hard:1.5,ai_on:true,target_win:.9,max_tier:3,sample:.35,move_every:3,mercy:2};
@@ -2410,6 +2434,7 @@ const LM={
  ruins:()=>`<path d="M-34 0h68v-4h-68z" fill="#a89a80"/>${[[-26,-30],[-10,-18],[6,-34],[22,-12]].map(([x,h])=>`<path d="M${x-4} -4v${h}h8v${-h}z" fill="#c8bca0"/><path d="M${x-2}-4v${h}M${x+2}-4v${h}" stroke="#a89a80"/>`).join('')}<path d="M-30-34h20l-2-4h-16z" fill="#c8bca0"/><path d="M8-12l20 10l-4 4l-20-10z" fill="#b8aa90"/><text x="16" y="-4" font-size="5" fill="#6a5a40" stroke="none" font-weight="900" transform="rotate(26 16 -4)">TAX</text><g class="a-drift">${[[-14,-42],[12,-48],[26,-38]].map(([x,y])=>`<path d="M${x} ${y}l6-2l1 7l-6 2z" fill="#f2ecd8"/>`).join('')}</g>`,
  wastes:()=>`<path d="M-36 0q36-12 72 0z" fill="#c8945a"/><path d="M-10-2h20M-10-30h20" stroke="#8a5a2a" stroke-width="3"/><path d="M-8-30q8 12 0 14q8 2 8 14M8-30q-8 12 0 14q-8 2-8 14" fill="#f2e8d0" opacity=".9"/><path d="M-3-6q3-4 6 0z" fill="#e0b070"/><path d="M0-14v6" stroke="#e0b070" class="a-flk"/>${TG(-24,-2,1,`<path d="M0 0q-2-10 4-12q8 0 6 8q-2 6-10 4z" fill="#f2ecd8"/><path d="M3-8v3l2 1" stroke="${OL}" fill="none"/>`)}${TG(24,0,.7,PR.bone())}${TG(30,0,.9,PR.cactus())}`,
  tower:()=>`<path d="M-12 0l2-56h20l2 56z" fill="#5a4a6a" transform="rotate(4)"/>${[-14,-28,-42].map(y=>`<rect x="-3" y="${y}" width="6" height="7" rx="3" fill="#ffd36b" opacity=".85" class="a-flk" transform="rotate(4)"/>`).join('')}<path d="M-14-56h28l-14-12z" fill="#3a2a4a" transform="rotate(4)"/><text x="5" y="-72" font-size="18" text-anchor="middle" fill="#ffd84a" stroke="${OL}" stroke-width="1" font-weight="900" class="a-glow" font-family="Georgia,serif">?</text><g class="a-drift"><text x="-22" y="-40" font-size="9" fill="#d0b0ff" stroke="none" font-weight="900">?</text><text x="22" y="-28" font-size="7" fill="#d0b0ff" stroke="none" font-weight="900">?</text></g>`};
+LM.hoard=()=>`<path d="M-34 0q6-26 34-30q28 4 34 30z" fill="#c8962a"/><path d="M-26 0q4-18 26-21q22 3 26 21" fill="#e0b040"/>${[[-20,-6,'#d83a3a'],[-8,-14,'#3a8ae0'],[6,-18,'#3ad07a'],[18,-8,'#c070e0'],[-2,-6,'#ffd84a'],[12,-2,'#ff7ad9']].map(([x,y,c])=>`<path d="M${x} ${y-3}l3 3l-3 3l-3-3z" fill="${c}"/>`).join('')}${[[-14,-12],[2,-10],[16,-14]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="4" ry="3" fill="none" stroke="#fff2a8" stroke-width="1.6"/>`).join('')}<path d="M-30-2q8-8 14-2" stroke="#e8e0cc" stroke-width="1.5" fill="none"/>${TG(4,-30,1,`<path d="M-8 0q0-10 10-10q8 0 10 6l8 1l-8 3q-2 6-10 6q-10 0-10-6z" fill="#1d1d2a"/><path d="M-2-6q6-2 12 2q-6 4-12 2z" fill="#f2f2f6"/><path d="M-8 0l-10 6l8-1z" fill="#2a3a6a"/><circle cx="10" cy="-6" r="1.4" fill="#ffd84a"/><path d="M0 6l-2 4M4 6l1 4" stroke="#3a3a42" stroke-width="1.5"/><path d="M18-4l4-1" stroke="#d8a040" stroke-width="1.6"/>`)}<g class="a-glow">${[[-24,-16],[10,-26],[26,-10]].map(([x,y])=>`<path d="M${x} ${y-4}v8M${x-4} ${y}h8" stroke="#fffbe0" stroke-width="1.4"/>`).join('')}</g>`;
 // ---- region terrains, 400 x 300 ----
 const TER={
  village:r=>{let s=bands(0,0,400,90,'#2a1838','#c8704a')+`<circle cx="330" cy="70" r="20" fill="#ffb060" opacity=".9"/>`+Array.from({length:14},()=>`<circle cx="${(r()*400).toFixed(0)}" cy="${(r()*40).toFixed(0)}" r=".9" fill="#fff" opacity=".6"/>`).join('');
