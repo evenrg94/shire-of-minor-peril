@@ -215,7 +215,8 @@ const nm=it=>`<b class="r-${it.r}">${enm(it)}</b>`;
 function fresh(name,cls){S={ver:VER,name,cls,lv:1,xp:0,st:{...CLS[cls].base},sp:0,skp:1,sk:{},hp:1,mp:1,btn:25,adv:MAXADV,day:1,cons:{soup:3},bag:[],eq:{weapon:null,offhand:null,head:null,body:null,legs:null,neck:null,ear:null,ring1:null,ring2:null,trinket:null},key:false,taxFights:0,clears:{},mod:{},dun:null,won:false,view:'map',fight:null,nc:null,log:[],stock:[]};
  S.tips={};S.eq.weapon=mk({slot:'weapon',base:'Rusty Ladle',name:STARTW[cls]||'Rusty Ladle',r:'normal',ilvl:1,req:1,min:2,max:5,mods:{}});restock();const d=D();S.hp=d.hp;S.mp=d.mp}
 function mods(){const m={},add=o=>{for(const k in o)m[k]=(m[k]||0)+o[k]},cnt={};
- for(const s in S.eq){const it=S.eq[s];if(!it)continue;add(it.mods||{});if(it.gems&&it.gems.length)add(gemMods(it));if(it.armor)add({armor:it.armor});if(it.set)cnt[it.set]=(cnt[it.set]||0)+1}
+ for(const s in S.eq){const it=S.eq[s];if(!it)continue;add(it.mods||{});if(it.gems&&it.gems.length)add(gemMods(it));if(it.armor)add({armor:it.armor});if(it.set)(cnt[it.set]=cnt[it.set]||new Set()).add(it.name)}
+ for(const k in cnt)cnt[k]=cnt[k].size;
  for(const k in cnt){const b=SETS[k].bon;for(const n in b)if(cnt[k]>=+n)add(b[n])}
  for(const s of SK[S.cls])if(s.t==='p'&&rk(s.id)){const o=s.mod(er(rk(s.id)));for(const k in o)o[k]=Math.round(o[k]);add(o)};
  const pp=petPassive();if(pp)add(pp);ascMods(add);if(rested()&&home().mf)add({mf:home().mf});
@@ -237,7 +238,7 @@ function mk(it){if(!it.id)it.id=Math.random().toString(36).slice(2,10);if(it.soc
 // live drop-rate settings: admin Combat Lab knobs (server), else these defaults
 const KV=(k,d)=>{const v=typeof KN!=='undefined'?KN[k]:undefined,n=+v;return v!=null&&v!==''&&!isNaN(n)?n:d};
 const DCH=(pct,k)=>Math.min(1,Math.max(0,pct/100*(k?KV(k,100)/100:1)*KV('d_all',100)/100));
-function rollR(mf){const bu=KV('r_unique',1.5),bs=KV('r_set',3),br=KV('r_rare',9),bm=KV('r_magic',30),mm=mf/100,u=bu*(1+mm*KV('mf_unique',40)/100),s=bs*(1+mm*KV('mf_set',40)/100),r=br*(1+mm*KV('mf_rare',67)/100),m=bm*(1+mm*KV('mf_magic',100)/100);let x=Math.random()*(u+s+r+m+Math.max(0,98.5-bu-bs-br-bm));
+function rollR(mf){const bu=KV('r_unique',1.5),bs=KV('r_set',3),br=KV('r_rare',9),bm=KV('r_magic',30),mm=mf/100,u=bu*(1+mm*KV('mf_unique',150)/100),s=bs*(1+mm*KV('mf_set',150)/100),r=br*(1+mm*KV('mf_rare',67)/100),m=bm*(1+mm*KV('mf_magic',100)/100);let x=Math.random()*(u+s+r+m+Math.max(0,98.5-bu-bs-br-bm));
  if((x-=u)<0)return'unique';if((x-=s)<0)return'set';if((x-=r)<0)return'rare';if((x-=m)<0)return'magic';return'normal'}
 function genItem(il,mf=0,rar,slot,all){rar=rar||rollR(mf);
  if(rar==='unique'){let p=UNQ.filter(u=>(all||(!u.dun&&u.lv<=il+3))&&(!slot||u.slot===slot));const near=p.filter(u=>u.lv>=il-12);if(near.length&&!all)p=near;if(p.length){const u=pick(p);return mk(scaleU({...u,r:'unique',ilvl:il,req:u.lv,mods:{...u.mods}},il,u.lv))}rar='rare'}
@@ -355,7 +356,7 @@ function act(a){const f=S.fight;if(!f||f.over)return;harden(f);const d=D(),c=CLS
  if(f.round>=60&&!f.over){f.over=true;f.fled=1;L.push('<p class="soft">Sixty rounds in, you and your opponent are both exhausted. It wanders off to lie down. So do you.</p>')}
  S.log=S.log.concat(L)}
 function enemy(d){const f=S.fight;if(cur('regen')&&f.hp>0&&f.hp<f.max){const h=Math.ceil(f.max*.02);f.hp=Math.min(f.max,f.hp+h)}
- if(typeof aiTurn==='function'&&!f.pvp&&aiTurn(f,d))return;
+ f._rd=0;if(typeof aiTurn==='function'&&!f.pvp&&aiTurn(f,d))return;
  if(f.stun>0){f.stun--;L.push(`<p>${f.n} is stunned and stares into the middle distance.</p>`);return}
  if(f.boss&&/^Grumblesnatch/.test(f.n)&&f.round%3===0&&f.hp<f.max){const h=Math.round(f.max*.1);f.hp=Math.min(f.max,f.hp+h);L.push(`<p>${f.n} eats a whole slice of the Shire\'s toast and heals <span class="good">${h}</span>. <span class="soft">(Stun him to stop his toast breaks.)</span></p>`);return}
  if((f.spc==='heal'&&f.hp<f.max*.5&&Math.random()<.3)||(f.spc==='boss'&&f.hp<f.max*.3&&!f.healed)){const h=Math.round(f.max*.2);f.hp+=h;f.healed=1;L.push(`<p>${f.n} eats a snack and heals <span class="good">${h}</span>.</p>`);return}
@@ -363,7 +364,7 @@ function enemy(d){const f=S.fight;if(cur('regen')&&f.hp>0&&f.hp<f.max){const h=M
  if(f.raid)raidMech(f);const mbn=f.mob?mobRound(f):0;if(f.ultra&&f.round>=5){f.over=true;L.push(`<p class="soft">${f.n} checks a pocket watch, sighs, and leaves. Whatever it was carrying, it took with it.</p>`);return}
  const n=mbn||(((f.spc==='double'&&Math.random()<.25)||(f.spc==='boss'&&Math.random()<.3)||(has(f,'fast')&&Math.random()<.35))?2:1);if(n>1&&!f.mob)L.push(`<p>${f.n} attacks twice!</p>`);
  for(let i=0;i<n;i++){if(Math.random()*100<d.dodge){L.push(`<p>${fill(pick(DODGE),{n:f.n})}</p>`);continue}
-  let x=f.atk*R(80,120)/100*(f.weak?.75:1)*(has(f,'fire')?1.3:1)*(1-(f.pvp?d.red:d.armor/(d.armor+40+BAL.arm*Math.max(0,f.lv))));if(f.shield)x*=.5;x=Math.max(1,Math.round(x));if(M('god'))x=0;
+  let x=f.atk*R(80,120)/100*(f.weak?.75:1)*(has(f,'fire')?1.3:1)*(1-(f.pvp?d.red:d.armor/(d.armor+40+BAL.arm*Math.max(0,f.lv))));if(f.shield)x*=.5;x=Math.max(1,Math.round(x));{const cap=Math.max(1,Math.round(d.hp*KV('max_hit',60)/100));x=Math.min(x,Math.max(1,cap-(f._rd||0)));f._rd=(f._rd||0)+x}if(M('god'))x=0;
   if(f.absorb){const ab=Math.min(f.absorb,x);f.absorb-=ab;x-=ab;if(ab)L.push(`<p class="soft">Your shelter absorbs ${ab}.</p>`)}
   if(has(f,'vamp')&&x){const v=Math.round(x*.5);f.hp=Math.min(f.max,f.hp+v)}
   S.hp-=x;L.push(`<p>${f.n} ${f.pvp?pick([`uses ${f.osk} on`,'swings at','lunges at','throws something sharp at']):pick(EVB)} you for <span class="dmg">${x}</span> damage.</p>`);
@@ -959,6 +960,7 @@ function ascH(){ascInit(S);const A=S.asc,tab=S.ascTab||'ascend',rw=ascReward(),c
  return`<div class="ph"><h1>Ascension</h1>${seg}</div>${body}`}
 // ---------- what's new ----------
 const NEWS=[
+ {v:42,d:'Dec 5',t:'Audit fixes',i:['Magic find now really boosts Legendary and Set drops. At 300% magic find you get about 2.4× as many Legendaries and Sets as with none (it used to be almost no difference).','No monster can take more than 60% of your max HP in a single round any more, so bosses on Nightmare and Hell can no longer kill you from full health before you can react.','The Hero screen now shows how much your armor really blocks against monsters your level. It used to show the number for PvP, which was much higher.','Fixed: wearing two copies of the same set ring counted as two set pieces.']},
  {v:41,d:'Dec 5',t:'The Magpie Hoard',i:['New in the Underneath: the Magpie Hoard (level 24+), where the magpies keep everything shiny the Shire ever lost. Monsters here drop items more often (50%), and three quarters of the loot is rings, necklaces and earrings.','Two areas: the Magpie Nests, and the Glitter Pile (harder, +80% magic find, monsters around level 30–34 that can drop the endgame Legendary jewelry).','New jewelry set found only here: The Magpie\'s Finery (necklace, earring and two rings), with magic find, crit and damage bonuses. Plus three new Legendaries only found here: The Magpie King\'s Monocle, Ring of Someone Else\'s Wedding, and the Choker of Every Lost Button.']},
  {v:40,d:'Dec 5',t:'Auto-delve',i:['Dungeons now have Auto ×5, ×10 and Until stopped. Pick a difficulty and your hero clears room after room, boss included, then starts the next run.','The Abyss has Auto ×5 and Until stopped for the tier you pick, plus Push deeper: each clear takes you one tier further down until something stops you.','Between rooms your hero drinks a potion if HP drops below 45%, and tops up before starting a new run, since HP does not refill inside a dungeon. Runs stop if you are defeated, run out of potions, or your bag and Lost & Found are both full.']},
  {v:39,d:'Dec 5',t:'Behind the scenes',i:['The Shire now keeps a record of what drops and where, so the loot can be tuned (and magic find checked) using real numbers.']},
@@ -2835,7 +2837,7 @@ function ncH(){const n=NC[S.nc.z][S.nc.i];return`${runBar()}<div class="fhead"><
 function heroH(){const d=D(),tab=S.heroTab||'stats',c=CLS[S.cls];
  const head=`<div class="card pad heroc"><div class="port">${heroSpr(S.cls,100,S.eq)}</div><div><h2>${esc(S.name)} <button class="btn sm ghost" data-a="renm" aria-label="Change name" style="vertical-align:middle">Rename</button></h2><div class="soft">Level ${S.lv} ${c.n} · day ${S.day}</div>${auraLabel(S.eq)?`<div class="aura-l">${auraLabel(S.eq)}</div>`:''}<div style="margin-top:8px;max-width:360px"><div class="bar"><div class="row"><span>XP</span><span>${S.xp} / ${xpNeed()}</span></div>${meter(S.xp,xpNeed(),'xp')}</div></div></div></div>`;
  let body;
- if(tab==='stats'){const rows=[['Melee damage',`${d.dmin}–${d.dmax}`],['Spell and verbal power',`×${d.sp.toFixed(2)}`],['Hit chance',`${Math.round(hitCh(d,S.lv)*100)}%`],['Crit chance',d.crit+'%'],['Dodge',d.dodge+'%'],['Armor',`${d.armor} · blocks ${Math.round(d.red*100)}%`],['Max HP and MP',`${d.hp} / ${d.mp}`],['Regen per round',`${d.hpr} HP · ${d.mpr} MP`],['Life steal',d.ls+'%'],['Damage reflected',d.refl+'%'],['Act twice',d.dbl+'%'],['Magic find',d.mf+'%'],['Buttons found',d.gf+'%']];
+ if(tab==='stats'){const rows=[['Melee damage',`${d.dmin}–${d.dmax}`],['Spell and verbal power',`×${d.sp.toFixed(2)}`],['Hit chance',`${Math.round(hitCh(d,S.lv)*100)}%`],['Crit chance',d.crit+'%'],['Dodge',d.dodge+'%'],['Armor',`${d.armor} · blocks ${Math.round(d.armor/(d.armor+40+BAL.arm*S.lv)*100)}% vs level ${S.lv} monsters`],['Max HP and MP',`${d.hp} / ${d.mp}`],['Regen per round',`${d.hpr} HP · ${d.mpr} MP`],['Life steal',d.ls+'%'],['Damage reflected',d.refl+'%'],['Act twice',d.dbl+'%'],['Magic find',d.mf+'%'],['Buttons found',d.gf+'%']];
   body=`<div class="two"><div class="card pad"><div class="ph" style="margin-bottom:4px"><h3>Attributes</h3><span class="${S.sp?'good':'soft'}">${S.sp?`${S.sp} points to spend`:'5 points per level'}</span></div>
   ${Object.keys(STATS).map(k=>{const b=d.st[k]-S.st[k];return`<div class="attr"><div><b>${STATS[k]}</b><div class="soft">${STD[k]}</div></div><div class="val">${d.st[k]}${b?`<div class="soft" style="font-family:Nunito;font-size:12px">${S.st[k]} + ${b} gear</div>`:''}</div><div class="step"><button class="btn sm" data-a="stat" data-v="${k}" ${S.sp?'':'disabled'} aria-label="Add 1 ${STATS[k]}">+1</button><button class="btn sm" data-a="stat5" data-v="${k}" ${S.sp>=5?'':'disabled'} aria-label="Add 5 ${STATS[k]}">+5</button></div></div>`}).join('')}</div>
   <div class="card pad"><h3 style="margin-bottom:6px">Combat numbers</h3><table class="dt">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div></div>`}
