@@ -320,6 +320,7 @@ button.dslot{cursor:pointer;border-style:dashed;align-content:center}
 .svbn{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--card);border:1px solid var(--line)}.svb.on .svbn{background:var(--grn);color:#06140b;border-color:var(--grn)}
 .svps{display:grid;gap:8px}.svp{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:12px;opacity:.8}.svp.own{opacity:.95}.svp.on{opacity:1;border-color:var(--grn)}.svpb{display:grid;gap:3px;min-width:0}.svst{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13.5px}
 body.noscroll{overflow:hidden}
+.drun{margin-top:6px;gap:6px;flex-wrap:wrap}
 .r-raid{color:light-dark(#b3261e,#ff5a4f);text-shadow:0 0 10px light-dark(#ff5a4f44,#ff5a4f66);font-weight:700}
 .r-b-raid{border-color:light-dark(#ff8a80,#a32018)!important;box-shadow:0 0 16px light-dark(#ff5a4f44,#ff5a4f40)}
 .raidban{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 14px;margin:0 0 14px;border:1px solid light-dark(#ff8a80,#a32018);background:linear-gradient(90deg,light-dark(#fff1f0,#2a0f0e),var(--card));cursor:pointer;color:inherit;font:inherit}
@@ -410,7 +411,7 @@ h1,h2,h3,.hand{font-family:Kalam,"Segoe Print","Bradley Hand","Comic Sans MS",sy
 <script>
 // Online mode: Supabase accounts, saves, arena, chat and crier, shaped like the capabilities the game already uses.
 (function(){
-const SB_URL='https://crtzczfsftlvwnwmzxba.supabase.co',SB_KEY='sb_publishable_9VDfrCvpjxOJYwSt2Z-74g_5jD3KeiQ',VERSION='1796480636';
+const SB_URL='https://crtzczfsftlvwnwmzxba.supabase.co',SB_KEY='sb_publishable_9VDfrCvpjxOJYwSt2Z-74g_5jD3KeiQ',VERSION='1796480788';
 let sb=null,UID=null,EMAIL='',REV=0;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
