@@ -956,6 +956,7 @@ function ascH(){ascInit(S);const A=S.asc,tab=S.ascTab||'ascend',rw=ascReward(),c
  return`<div class="ph"><h1>Ascension</h1>${seg}</div>${body}`}
 // ---------- what's new ----------
 const NEWS=[
+ {v:39,d:'Dec 5',t:'Behind the scenes',i:['The Shire now keeps a record of what drops and where, so the loot can be tuned (and magic find checked) using real numbers.']},
  {v:38,d:'Dec 4',t:'Set viewer',i:['Tap View full set on any set item to open the whole set: a picture and stats for every piece, which ones you are wearing or carrying, where the set drops, and each bonus tier with how many more pieces you need.']},
  {v:37,d:'Dec 4',t:'See your set bonuses',i:['Open any set item (including Raid gear) to see the whole set: every piece, which ones you are wearing (✓) or carrying, how many you need, and every bonus, with the active ones lit up.']},
  {v:36,d:'Dec 4',t:'Bigger bags, better bulk',i:['Your bag now holds 100 items (up from 40), plus any extra space from perks and gear.','Bulk sell and bulk salvage now have a checkbox for every rarity, from Common to Raid, with a count of how many of each you are carrying. Tick the ones you want gone. Keep upgrades still protects anything better than what you are wearing, and you are warned before selling Set, Legendary, Ultra Rare or Raid items.']},
@@ -2289,6 +2290,18 @@ function aiLog(f){if(!f||f.logged||!f.over||f.pvp)return;f.logged=1;
  if(AIQ.length>=25)aiFlush()}
 // wrap the fight loop: note what you did, log the fight when it ends
 {const _act=act;act=function(a){const f=S.fight,live=f&&!f.over;if(live)harden(f);const r0=f?f.round:0,r=_act(a);if(live&&f.round>r0){const k=aiKind(a);if(k)aiNote(f,k)}if(S.fight&&S.fight.over)aiLog(S.fight);return r}}
+
+// ---------- drop tracking: every item that drops from a fight ----------
+let DROPCTX=null,DQ=[];
+function dropSrc(f){return f.raid?'raid':f.ultra?'ultra':f.marge?'marge':f.mob?'mob':f.dun?(S.dun&&S.dun.id==='abyss'?'abyss':f.boss?'dboss':'dungeon'):(f.boss||f.zboss)?'boss':f.elite?'elite':'zone'}
+function dropNote(it){if(!aiOn()||!DROPCTX||!it||!it.slot)return;const hi=!['normal','magic'].includes(it.r);if(!hi&&Math.random()>.25)return;
+ DQ.push({who:(S.name||'').slice(0,24),cls:S.cls,lv:S.lv,mf:Math.round(D().mf||0),src:DROPCTX.src,zone:DROPCTX.zone||'',monster:(DROPCTX.monster||'').slice(0,60),item:(it.name||it.base||'').slice(0,80),base:it.base||'',slot:it.slot,r:it.r,ilvl:it.ilvl||0,set:it.set||null,w:hi?1:4});
+ if(DQ.length>=40)dropFlush()}
+async function dropFlush(){if(!aiOn()||!DQ.length||!window.SUPA.ai.drops)return;const rows=DQ.splice(0,80);try{await window.SUPA.ai.drops(rows)}catch(e){if(DQ.length<400)DQ.unshift(...rows)}}
+setInterval(dropFlush,45*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')dropFlush()});
+{const _ai=addItem;addItem=function(it){const r=_ai.apply(this,arguments);try{dropNote(it)}catch(e){}return r}}
+{const _act2=act;act=function(a){const f=S.fight;DROPCTX=f&&!f.over?{src:dropSrc(f),zone:f.dun&&S.dun?S.dun.id:f.z,monster:f.n}:null;try{return _act2(a)}finally{DROPCTX=null}}}
+if(typeof raidLoot==='function'){const _rl=raidLoot;raidLoot=function(c){DROPCTX={src:'raid',zone:'raid',monster:(RAIDB[c.boss%RAIDB.length]||{}).n};try{return _rl(c)}finally{DROPCTX=null}}}
 // ---------- illustrated world: landmarks, region terrains, kingdom medallions, zone backdrops ----------
 const OL='#140e0b';
 const hx=(a,b,t)=>'#'+[0,2,4].map(i=>Math.round(parseInt(a.substr(1+i,2),16)*(1-t)+parseInt(b.substr(1+i,2),16)*t).toString(16).padStart(2,'0')).join('');

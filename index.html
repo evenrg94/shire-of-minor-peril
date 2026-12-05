@@ -410,7 +410,7 @@ h1,h2,h3,.hand{font-family:Kalam,"Segoe Print","Bradley Hand","Comic Sans MS",sy
 <script>
 // Online mode: Supabase accounts, saves, arena, chat and crier, shaped like the capabilities the game already uses.
 (function(){
-const SB_URL='https://crtzczfsftlvwnwmzxba.supabase.co',SB_KEY='sb_publishable_9VDfrCvpjxOJYwSt2Z-74g_5jD3KeiQ',VERSION='1796421949';
+const SB_URL='https://crtzczfsftlvwnwmzxba.supabase.co',SB_KEY='sb_publishable_9VDfrCvpjxOJYwSt2Z-74g_5jD3KeiQ',VERSION='1796480636';
 let sb=null,UID=null,EMAIL='',REV=0;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -445,6 +445,7 @@ function makeShim(){
   ai:{
    knobs:async()=>{const{data,error}=await sb.from('game_knobs').select('k,v');if(error)throw error;const o={};(data||[]).forEach(r=>o[r.k]=r.v);return o},
    meta:async()=>{const{data,error}=await sb.rpc('monster_meta');if(error)throw error;return data||{}},
+   drops:async rows=>{const{data,error}=await sb.rpc('log_drops',{p_rows:rows});if(error)throw error;return data},
    log:async rows=>{const{data,error}=await sb.rpc('log_combat',{p_rows:rows});if(error)throw error;return data}},
   market:{
    list:async()=>{const{data,error}=await sb.from('market').select('id,seller,seller_name,item,price,created_at').is('buyer',null).order('created_at',{ascending:false}).limit(200);if(error)throw error;return data||[]},
